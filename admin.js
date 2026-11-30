@@ -64,6 +64,14 @@
     (g.subs || []).forEach(function (s) { s.items.forEach(function (t) { TABS.push(t); }); });
   });
   var TITLES = {}; TABS.forEach(function (t) { TITLES[t[0]] = t[1]; });
+  MT.adm = MT.adm || {};
+  var DEV = !!(window.MT_CONFIG && MT_CONFIG.devOpenAdmin);
+  /* Extra pages (admin-modules/pages.js). def: { html(), after(), preview(), split, lang, sub } */
+  var EXTRA = {};
+  function addPage(id, title, icon, def) {
+    EXTRA[id] = def || {}; TITLES[id] = title; TABS.push([id, title, icon]);
+    if (def && def.lang && EDIT_LANG_TABS.indexOf(id) < 0) EDIT_LANG_TABS.push(id);
+  }
 
   function tabHtml(t, sub) {
     return '<a class="tab' + (sub ? ' sub' : '') + '" data-tab="' + t[0] + '" href="#/admin/' + t[0] + '">' + ic(t[2]) + '<span>' + esc(t[1]) + '</span>' +
@@ -80,7 +88,7 @@
   function panelBox(title, body, note) {
     return '<section class="panel"><h3>' + esc(title) + '</h3>' + (note ? '<p class="muted">' + esc(note) + '</p>' : '') + body + '</section>';
   }
-  var TPL = { pillars: { t: '', d: '' }, programmes: { t: '', d: '', more: '' }, figures: { n: '', s: '', l: '' }, how: { t: '', d: '' }, testimonials: { name: '', role: '', text: '' }, videos: { t: '', url: '', d: '' } };
+  var TPL = { pillars: { t: '', d: '' }, programmes: { t: '', d: '', more: '' }, figures: { n: '', s: '', l: '' }, how: { t: '', d: '' }, testimonials: { name: '', role: '', text: '' }, videos: { t: '', url: '', d: '' }, faq: { q: '', a: '' }, helplines: { n: '', v: '', d: '' } };
 
   /* a list of editable cards. pick: true adds a "preview this" button. */
   function listEd(g, fields, noun, pick) {
@@ -178,7 +186,7 @@
       });
     }
     CMD = TABS.map(function (t) { return { label: t[1], sub: groupOf(t[0]), go: 'tab:' + t[0] }; }).concat([
-      { label: 'Preview the site', sub: 'Action', go: 'preview' }, { label: 'View the website', sub: 'Action', go: 'site' }, { label: 'Sign out', sub: 'Action', go: 'out' }]);
+      { label: 'Preview the site', sub: 'Action', go: 'preview' }, { label: 'Open the history', sub: 'Action', go: 'history' }, { label: 'View the website', sub: 'Action', go: 'site' }].concat(DEV ? [] : [{ label: 'Sign out', sub: 'Action', go: 'out' }]));
     $('#cmdkq').value = '';
     renderCmd('');
     $('#cmdk').showModal();
@@ -194,6 +202,7 @@
     if (go.indexOf('tab:') === 0) location.hash = '#/admin/' + go.slice(4);
     else if (go === 'preview') openPreview('desktop');
     else if (go === 'site') location.hash = '#/';
+    else if (go === 'history') { if (MT.adm.openHistory) MT.adm.openHistory(); }
     else if (go === 'out') signOut();
   }
   document.addEventListener('keydown', function (e) {
@@ -217,27 +226,19 @@
       '<div class="shell" id="ashell" hidden>' +
       '<header class="mtop"><button type="button" class="ibtn" id="menuBtn" aria-label="Open menu" aria-controls="side" aria-expanded="false">' + ic(P.menu) + '</button>' +
       '<span class="ttl" id="mttl"></span><a class="ibtn" href="#/" aria-label="View the website" title="View the website">' + ic(P.site) + '</a>' +
-      '<button type="button" class="ibtn" id="mout" aria-label="Sign out" title="Sign out">' + ic(P.out) + '</button></header>' +
+      (DEV ? '' : '<button type="button" class="ibtn" id="mout" aria-label="Sign out" title="Sign out">' + ic(P.out) + '</button>') + '</header>' +
       '<div class="scrim" id="scrim"></div>' +
-      '<aside class="side" id="side" aria-label="Admin navigation">' +
-      '<a class="brand" href="#/admin/overview"><img src="icons/logo.png" alt="" id="alogo"><span>Miale ya Tumaini</span></a>' +
-      '<a class="tab" href="#/" id="tosite" style="color:var(--blue)">' + ic(P.site) + '<span>Back to the website</span></a>' +
-      GROUPS.map(function (g) {
-        if (g.items) return '<div class="grp">' + esc(g.g) + '</div>' + g.items.map(function (t) { return tabHtml(t, false); }).join('');
-        return '<div class="grp">' + esc(g.g) + '</div>' + g.subs.map(function (s) {
-          return '<div class="sub-h">' + esc(s.s) + '</div>' + s.items.map(function (t) { return tabHtml(t, true); }).join('');
-        }).join('');
-      }).join('') +
-      '<span class="sp"></span><div class="sofoot"><button type="button" class="tab signout" id="signout">' + ic(P.out) + '<span>Sign out</span></button></div></aside>' +
+      sideHtml() +
       '<main class="amain" id="apanel"></main></div>';
     $('#aform').onsubmit = submitSignIn;
     $('#sform').onsubmit = submitSetup;
     $('#eye').onclick = function () { var p = $('#ap'), s = p.type === 'password'; p.type = s ? 'text' : 'password'; this.innerHTML = s ? I.eyeoff : I.eye; this.setAttribute('aria-pressed', s); };
-    $('#signout').onclick = signOut;
-    $('#mout').onclick = signOut;
+    if ($('#signout')) $('#signout').onclick = signOut;
+    if ($('#mout')) $('#mout').onclick = signOut;
+    if ($('#kbtn')) $('#kbtn').onclick = openPalette;
     $('#menuBtn').onclick = function () { setDrawer(!$('#side').classList.contains('open')); };
     $('#scrim').onclick = function () { setDrawer(false); };
-    $('#side').addEventListener('click', function (e) { if (e.target.closest('a.tab')) setDrawer(false); });
+    $('#side').addEventListener('click', function (e) { if (e.target.closest('a.tab, a.nitem[data-tab]')) setDrawer(false); });
     var Pn = $('#apanel');
     Pn.addEventListener('input', onInput);
     Pn.addEventListener('change', onChange);
@@ -252,6 +253,15 @@
       if (d.dataset.audio) pickAudio(e.dataTransfer.files[0]);
       else upImgs(d.dataset.drop, e.dataTransfer.files);
     });
+  }
+  function sideHtml() {
+    return '<aside class="side" id="side" aria-label="Admin navigation">' +
+      '<a class="brand" href="#/admin/overview"><img src="icons/logo.png" alt="" id="alogo"><span>Miale ya Tumaini</span></a>' +
+      '<a class="tab" href="#/" id="tosite" style="color:var(--blue)">' + ic(P.site) + '<span>Back to the website</span></a>' +
+      '<nav class="navview" id="navview" aria-label="Sections"></nav>' +
+      '<div class="sofoot"><button type="button" class="tab" id="kbtn">' + ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>') + '<span>Search the admin</span><kbd class="kbd">Ctrl K</kbd></button>' +
+      (DEV ? '<div class="devchip" role="note"><b>Testing mode</b><span>Sign-in is switched off.</span></div>'
+           : '<button type="button" class="tab signout" id="signout">' + ic(P.out) + '<span>Sign out</span></button>') + '</div></aside>';
   }
   function setDrawer(on) {
     $('#side').classList.toggle('open', on); $('#scrim').classList.toggle('on', on);
@@ -291,8 +301,8 @@
     return out;
   }
   function head(tab, sub) {
-    return '<div class="ahead"><div><p class="crumb">' + esc(groupOf(tab)) + '</p><h2>' + esc(TITLES[tab]) + '</h2>' + (sub ? '<p class="muted" style="margin:6px 0 0">' + sub + '</p>' : '') + '</div>' +
-      '<div class="ahead-r">' + (EDIT_LANG_TABS.indexOf(tab) >= 0 ? editingNote() : '') +
+    return '<div class="ahead"><div>' + (MT.adm.crumbs ? MT.adm.crumbs(tab) : '<p class="crumb">' + esc(groupOf(tab)) + '</p>') + '<h2>' + esc(TITLES[tab]) + '</h2>' + (sub ? '<p class="muted" style="margin:6px 0 0">' + sub + '</p>' : '') + '</div>' +
+      '<div class="ahead-r">' + (EDIT_LANG_TABS.indexOf(tab) >= 0 ? editingNote() : '') + (MT.adm.tools ? MT.adm.tools(tab) : '') +
       '<button type="button" class="btn btn-sm btn-ghost" data-preview="desktop">' + ic(P.eye) + ' Preview</button><span class="saved" id="saved" role="status" aria-live="polite"></span></div></div>';
   }
   function split(editor) {
@@ -327,14 +337,17 @@
       case 'contact': body = contactHtml(); break;
       case 'appearance': body = appearanceHtml(); break;
       case 'data': body = dataHtml(); break;
+      default: if (EXTRA[tab]) body = EXTRA[tab].split ? split(EXTRA[tab].html()) : EXTRA[tab].html();
     }
     Pn.innerHTML = head(tab, sub) + body;
     MT.placeSeg();
     if (tab === 'audio') initWaves();
     if (tab === 'images') { /* focus stage is live */ }
     renderPreview();
+    if (EXTRA[tab] && EXTRA[tab].after) EXTRA[tab].after();
     if (tab === 'inbox') markInboxSeenSoon();
     MT.updateBadge && MT.updateBadge();
+    if (MT.adm.onPanel) MT.adm.onPanel(tab);
   }
   function subOf(tab) {
     return { overview: 'What visitors do, counted in this browser for now. Connect a backend to count everyone.', inbox: 'Comments, donation clicks, social taps and early visits, newest first.',
@@ -344,7 +357,7 @@
       contact: 'Shown in the Visit section and in the footer.', give: 'Donation details. Leave a field empty to hide it.', brand: 'Name, logo colours and palette.',
       type: 'Typefaces and text size for the whole site. The preview uses each typeface as it would look.', shapes: 'How cards, buttons and panels look. Fifteen styles, and glass can be turned off.',
       motion: 'How much things move as visitors scroll. Less is also a valid choice.', sounds: 'Clicks, success, errors and alerts. Each sound can be tested here.',
-      language: 'Choose which language you are editing.', appearance: 'How the admin looks on this device.', data: 'Export everything in one file, or reset the site to its original state.' }[tab] || '';
+      language: 'Choose which language you are editing, and see what is still untranslated.', appearance: 'How the admin looks on this device.', data: 'Export everything in one file, or reset the site to its original state.' }[tab] || (EXTRA[tab] && EXTRA[tab].sub) || '';
   }
 
   /* Overview: stats, mini calendar, rankings, a guided tour until it is dismissed */
@@ -385,7 +398,7 @@
         return '<div class="rank-row"><span>' + esc(r[0]) + '</span><small>' + r[1] + (r[1] === 1 ? ' open' : ' opens') + '</small><div class="rank-track"><i style="--s:' + Math.round(r[1] / topMax * 100) + '"></i></div></div>';
       }).join('') : '<p class="muted" style="margin:0">Nothing yet. Opens appear here once visitors click a programme card.</p>') + '</div></section>';
     var tour = MT.jget('mt-tour-done', false) ? '' : tourHtml();
-    return tour + statsHtml + '<div class="ovgrid">' + mini + ranking + '</div>';
+    return tour + (MT.adm.attention ? MT.adm.attention() : '') + statsHtml + '<div class="ovgrid">' + mini + ranking + '</div>';
   }
 
   /* guided tour: four short steps, shown until it is finished or skipped */
@@ -456,7 +469,8 @@
       return e.k === curInbox;
     }).slice(0, 150);
     var rows = list.map(function (e) {
-      var k = KIND[e.k] || [e.k, '', P.overview], isNew = e.t > seenAt;
+      var gift = e.k === 'donate' && /^Gift sent/.test(e.d || '');
+      var k = gift ? ['Gift reported', null, P.give] : (KIND[e.k] || [e.k, '', P.overview]), isNew = e.t > seenAt;
       var sub = k[1] === null ? e.d : (e.k === 'donate' && e.d ? 'Via ' + e.d : k[1]);
       return '<article class="note-row' + (isNew ? ' new' : '') + '"><span class="nb">' + ic(k[2]) + '</span><div><b>' + esc(k[0]) + (e.d && k[1] === null ? '' : '') + '</b><small>' + esc(sub || '') + '</small></div>' +
         '<time datetime="' + new Date(e.t).toISOString() + '">' + esc(new Date(e.t).toLocaleString('en-KE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</time></article>';
@@ -469,19 +483,26 @@
   function markInboxSeenSoon() { /* the list is marked read only when the button is pressed, so nothing is lost by opening it */ }
 
   /* ---------- content and programmes ---------- */
+  function humanKey(k) { var t = k.replace(/^[a-z]+_/, '').replace(/_/g, ' '); return k.split('_')[0] + ': ' + t; }
+  var curArea = 'hero';
+  var AREAS = [['hero', 'Home hero'], ['org', 'Organisation'], ['mission', 'Mission'], ['pillars', 'What we do'], ['how', 'How we work'], ['safety', 'Safety and privacy'], ['foot', 'Footer'], ['sec', 'Section titles']];
   function contentHtml() {
     var H = get('hero'), M = get('mission'), sc = get('sec'), keys = Object.keys(MT.SECS.en);
     var labels = { nav_work: 'Menu: our work', nav_impact: 'Menu: impact', nav_give: 'Menu: give', nav_gallery: 'Menu: gallery', nav_voices: 'Menu: voices', nav_videos: 'Menu: videos', nav_how: 'Menu: how we work', nav_visit: 'Menu: visit', pil_t: 'What we do title', prog_t: 'Programmes title', prog_i: 'Programmes intro', imp_t: 'Impact title', imp_i: 'Impact intro', give_t: 'Donate title', give_i: 'Donate intro', give_btn: 'Donate button', give_call: 'Give by phone title', gal_t: 'Gallery title', gal_i: 'Gallery intro', voi_t: 'Voices title', voi_i: 'Voices intro', vid_t: 'Videos title', vid_i: 'Videos intro', tes_t: 'Kind words title', how_t: 'How we work title', vis_t: 'Visit title', con_t: 'Comment panel title', con_i: 'Comment panel text', c_name: 'Comment: name label', c_msg: 'Comment: message label', c_consent: 'Comment: consent text', c_sig: 'Comment: signature label', c_sig_clear: 'Comment: clear signature', c_send: 'Comment: button', c_e1: 'Comment: empty message error', c_e2: 'Comment: consent error', c_e3: 'Comment: signature error', c_ok: 'Comment: thank-you message', ph: 'Phone label', em: 'Email label', find: 'Places title', more: 'Programme card link', powered: 'Footer: powered by', quick: 'Footer: explore', reach: 'Footer: reach us', follow: 'Footer: follow us', all: 'Gallery: all filter', mg_see: 'Menu: open programme link', mg_take: 'Menu: take part heading', mg_explore: 'Menu: explore heading', mg_prog: 'Menu: programmes heading', mg_comment: 'Menu: leave a comment link' };
-    return panelBox('Hero', F('hero', 'Headline', H.h1, { k: 'h1', area: 1, rows: 2 }) + F('hero', 'Short line under the headline', H.lead, { k: 'lead' }) + '<div class="row2">' + F('hero', 'Main button', H.cta1, { k: 'cta1' }) + F('hero', 'Second button', H.cta2, { k: 'cta2' }) + '</div>') +
-      panelBox('Organisation', '<div class="row2">' + F('brand', 'Name', get('brand').name, { k: 'name' }) + F('brand', 'Tagline (shown under the logo)', get('brand').tag, { k: 'tag' }) + '</div>') +
-      panelBox('Mission', F('mission', 'Mission statement', M.text, { k: 'text', area: 1, rows: 4 })) +
-      panelBox('What we do', listEd('pillars', [['t', 'Title'], ['d', 'Short line']], 'pillar'), 'The four pillars sit under the hero.') +
-      panelBox('How we work', listEd('how', [['t', 'Title'], ['d', 'Text', 1]], 'item')) +
-      panelBox('Footer', F('foot', 'Short line under the name', get('foot').blurb, { k: 'blurb' }) + F('foot', 'Copyright line', get('foot').copy, { k: 'copy' })) +
-      '<details class="panel"><summary style="font:700 1.05rem var(--fd);cursor:pointer">Section titles and labels</summary><p class="muted" style="margin:8px 0 14px">Advanced. Change only if a heading needs different words.</p><div class="row2">' +
-      keys.map(function (k) { return F('sec', labels[k] || k, sc[k] !== undefined ? sc[k] : MT.SECS[MT.lang()][k], { k: k }); }).join('') + '</div></details>';
+    var A = curArea, out = '<div class="chips" role="group" aria-label="Content area">' + AREAS.map(function (x) { return '<button type="button" data-area="' + x[0] + '" aria-pressed="' + (A === x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>';
+    var SF = get('safety');
+    if (A === 'hero') out += panelBox('Hero', F('hero', 'Headline', H.h1, { k: 'h1', area: 1, rows: 2 }) + F('hero', 'Short line under the headline', H.lead, { k: 'lead' }) + '<div class="row2">' + F('hero', 'Main button', H.cta1, { k: 'cta1' }) + F('hero', 'Second button', H.cta2, { k: 'cta2' }) + '</div>');
+    if (A === 'org') out += panelBox('Organisation', '<div class="row2">' + F('brand', 'Name', get('brand').name, { k: 'name' }) + F('brand', 'Tagline (shown under the logo)', get('brand').tag, { k: 'tag' }) + '</div>');
+    if (A === 'mission') out += panelBox('Mission', F('mission', 'Mission statement', M.text, { k: 'text', area: 1, rows: 4 }));
+    if (A === 'pillars') out += panelBox('What we do', listEd('pillars', [['t', 'Title'], ['d', 'Short line']], 'pillar'), 'The four pillars sit under the hero.');
+    if (A === 'how') out += panelBox('How we work', listEd('how', [['t', 'Title'], ['d', 'Text', 1]], 'item'));
+    if (A === 'foot') out += panelBox('Footer', F('foot', 'Short line under the name', get('foot').blurb, { k: 'blurb' }) + F('foot', 'Copyright line', get('foot').copy, { k: 'copy' }));
+    if (A === 'sec') out += '<section class="panel"><h3>Section titles and labels</h3><p class="muted" style="margin:8px 0 14px">Advanced. Change only if a heading needs different words.</p><div class="row2">' +
+      keys.map(function (k) { return F('sec', labels[k] || humanKey(k), sc[k] !== undefined ? sc[k] : MT.SECS[MT.lang()][k], { k: k }); }).join('') + '</div></section>';
+    if (A === 'safety') out += panelBox('Quick exit', '<label class="tog"><input type="checkbox" data-gb="safety.exitOn" ' + (SF.exitOn ? 'checked' : '') + '><span>Show the Leave quickly button on every page</span></label>' + F('safety', 'Where the button takes the visitor', SF.exitUrl, { k: 'exitUrl' }), 'A visitor who may be watched can leave in one tap, or by pressing Esc three times. Use a neutral page such as a search engine.') +
+      panelBox('Privacy text', F('safety', 'One paragraph per line', SF.privacy.join('\n'), { k: 'privacy', lines: 1, area: 1, rows: 10 }), 'This is what the Privacy link says. It must match what the site really stores. Keep it true.');
+    return out;
   }
-
   /* ---------- stories and comments ---------- */
   function storiesHtml() {
     var cl = MT.comments();
@@ -524,9 +545,11 @@
       return '<div class="tile"><img src="' + MT.urlOf(m) + '" alt="">' + '<button type="button" class="rm" data-delimg="' + m.id + '" aria-label="Remove image">' + ic(P.x) + '</button>' +
         '<div class="cap"><small>' + esc(m.cat ? MT.labelOf(m.cat) : 'Unfiled') + '</small>' + (hidden ? '<span class="tag warn">Hidden: no consent</span>' : '') +
         (needs ? '<label class="tog" style="font-size:.8rem"><input type="checkbox" data-consent="' + m.id + '"' + (m.consent ? ' checked' : '') + '><span>Consent</span></label>' : '') + '</div>' +
-        '<div style="padding:0 12px 12px"><select class="in" data-movecat="' + m.id + '" aria-label="Category" style="padding:8px 10px;font-size:.85rem">' + MT.CATS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === m.cat ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select></div></div>';
+        '<div style="padding:0 12px 12px;display:grid;gap:8px"><div class="field"><label for="alt' + m.id + '">Description for screen readers <span class="newtag">New</span></label><input class="in" id="alt' + m.id + '" data-au="' + m.id + '" data-f="desc" value="' + esc(m.desc || '') + '" placeholder="Describe what the photo shows" style="padding:8px 10px;font-size:.85rem"></div><select class="in" data-movecat="' + m.id + '" aria-label="Category" style="padding:8px 10px;font-size:.85rem">' + MT.CATS.map(function (c) { return '<option value="' + c[0] + '"' + (c[0] === m.cat ? ' selected' : '') + '>' + esc(c[1]) + '</option>'; }).join('') + '</select></div></div>';
     }).join('') + '</div>' : '<p class="muted" style="margin:14px 0 0">No photos here yet. Drop some into a group above.</p>';
-    return focusHtml() +
+    var hid = all.filter(function (m) { return MT.CONSENT_CATS.indexOf(m.cat) >= 0 && !m.consent; }).length;
+    var reg = '<section class="panel newpanel"><h3>Consent register <span class="newtag">New</span></h3><p class="muted" style="margin:0">' + (hid ? hid + (hid === 1 ? ' photo is' : ' photos are') + ' hidden from visitors because consent is not ticked. Tick it only when you hold the written consent of the person and their guardian.' : 'Every photo that needs consent has it, or there are no such photos yet.') + '</p><div class="chips"><button type="button" data-filter="all" aria-pressed="false">Show every photo</button></div></section>';
+    return reg + focusHtml() +
       '<div class="section-h" style="margin-top:34px"><div><h3>Image slots</h3><p>One photo for each place on the site.</p></div></div><div class="slots">' + slotHtml + '</div>' +
       '<div class="section-h" style="margin-top:34px"><div><h3>Photo catalogue</h3><p>Photos of children show on the site only after <b>Consent</b> is ticked.</p></div></div><div class="slots">' + catHtml + '</div>' +
       '<div class="section-h" style="margin-top:34px"><div><h3>Library</h3><p>Every photo, grouped by where it is used.</p></div></div>' + lib + tiles;
@@ -754,13 +777,14 @@
   function languageHtml() {
     var l = MT.lang();
     return panelBox('Editing language', '<p class="muted" style="margin:0">English and Kiswahili are edited separately. The site shows the language a visitor chooses.</p>' +
-      '<div class="seg" role="group" aria-label="Editing language" style="width:max-content" id="langseg"><span class="th"></span><button type="button" data-el="en" aria-pressed="' + (l === 'en') + '" style="padding:0 16px;font-weight:700;min-width:0;height:36px">English</button><button type="button" data-el="sw" aria-pressed="' + (l === 'sw') + '" style="padding:0 16px;font-weight:700;min-width:0;height:36px">Kiswahili</button></div>');
+      '<div class="seg" role="group" aria-label="Editing language" style="width:max-content" id="langseg"><span class="th"></span><button type="button" data-el="en" aria-pressed="' + (l === 'en') + '" style="padding:0 16px;font-weight:700;min-width:0;height:36px">English</button><button type="button" data-el="sw" aria-pressed="' + (l === 'sw') + '" style="padding:0 16px;font-weight:700;min-width:0;height:36px">Kiswahili</button></div>') + (MT.adm.langProgress ? MT.adm.langProgress() : '');
   }
 
   /* ---------- donations, contact, video ---------- */
   function giveHtml() {
     var G = get('give');
-    return panelBox('Donation card', F('give', 'Title (leave empty to use the default)', G.title || '', { k: 'title' }) + F('give', 'Text under the title', G.text, { k: 'text', area: 1, rows: 3 }) + F('give', 'Suggested amounts, separated by ·', G.amounts, { k: 'amounts' }) + F('give', 'Donation link (opens in a new tab)', G.link, { k: 'link' }), 'If the link is empty, the button calls the first phone number instead.') +
+    return panelBox('M-Pesa details (shown as steps)', '<div class="row2">' + F('give', 'Till number (Buy Goods)', G.till || '', { k: 'till' }) + F('give', 'Send-money phone number', G.phone || '', { k: 'phone' }) + '</div><div class="row2">' + F('give', 'Paybill business number', G.paybill || '', { k: 'paybill' }) + F('give', 'Paybill account number', G.paybillAcct || '', { k: 'paybillAcct' }) + '</div>' + F('give', 'Name shown on M-Pesa for the phone number (so donors can check it)', G.phoneName || '', { k: 'phoneName' }), 'Fill in only what the organisation really has. Each filled method becomes a tab with step-by-step instructions and a Copy button. Empty methods are hidden. No sample numbers are ever shown to visitors.') +
+      panelBox('Donation card', F('give', 'Title (leave empty to use the default)', G.title || '', { k: 'title' }) + F('give', 'Text under the title', G.text, { k: 'text', area: 1, rows: 3 }) + F('give', 'Suggested amounts, separated by ·', G.amounts, { k: 'amounts' }) + F('give', 'Donation link (opens in a new tab)', G.link, { k: 'link' }), 'If the link is empty, the button calls the first phone number instead.') +
       panelBox('Other ways to give', '<div class="row2">' + F('give', 'M-Pesa details', G.mpesa, { k: 'mpesa' }) + F('give', 'Bank account details', G.account, { k: 'account' }) + '</div>', 'Shown in the card only when filled in.');
   }
   function contactHtml() {
@@ -800,6 +824,7 @@
   function emptyMsg(t) { return '<p class="muted" style="margin:0">' + esc(t || 'Nothing to preview yet. Add an item to see it here.') + '</p>'; }
   function renderPreview() {
     var b = $('#pvBody'); if (!b) return;
+    if (EXTRA[curTab] && EXTRA[curTab].preview) { b.innerHTML = EXTRA[curTab].preview(); return; }
     var h = '';
     if (curTab === 'content') {
       var H = get('hero');
@@ -824,11 +849,7 @@
         h = t ? '<div class="pv-site">' + MT.storyHtml({ name: t.name, role: t.role, text: t.text || 'What they said appears here.', plain: true }) + '</div>' : emptyMsg('Add a testimonial, or approve a visitor comment.');
       }
     } else if (curTab === 'give') {
-      var G = get('give');
-      h = '<div class="pv-site"><div class="card donate-card" style="background:var(--accent);color:var(--accent-ink);border-color:transparent"><h2 style="font-size:1.6rem;color:inherit">' + esc(G.title || sec0('give_t')) + '</h2><p style="color:inherit;opacity:.9">' + esc(G.text) + '</p>' +
-        '<div class="amounts">' + esc(G.amounts).split('·').map(function (a) { return '<span style="color:inherit">' + esc(a.trim()) + '</span>'; }).join('') + '</div>' +
-        '<span class="btn btn-b" style="background:var(--accent-ink);color:var(--accent)">' + esc(get('sec').give_btn || MT.SECS.en.give_btn) + '</span></div></div>' +
-        (G.mpesa || G.account ? '<p class="muted" style="font-size:.9rem;margin:0">Also shown: ' + [G.mpesa ? 'M-Pesa' : '', G.account ? 'bank account' : ''].filter(Boolean).join(' and ') + '.</p>' : '');
+      h = '<div class="pv-site">' + MT.giveHtml(get('give'), '', { C: get('contact') }, true) + '</div><p class="muted" style="margin:0;font-size:.85rem">A method is shown on the site only when its field is filled in. With nothing filled in, visitors are asked to call.</p>';
     } else if (curTab === 'video') {
       var V = get('videos'), v = V[curVid], src = v ? MT.parseVideo(v.url) : null;
       h = !v ? emptyMsg('Add a video to preview it here.') : src ? '<div class="pv-site"><div class="video"><iframe src="' + esc(src) + '" title="' + esc(v.t) + '" loading="lazy" allowfullscreen></iframe></div><h3 style="margin:12px 0 4px">' + esc(v.t || 'Untitled') + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + '</div>' : '<div class="card" style="border-color:#E9B4AE"><p class="err" style="margin:0">This link is not a YouTube or Vimeo link, so it cannot be shown. Paste the normal share link.</p></div>';
@@ -845,8 +866,7 @@
       var val = el.dataset.lines ? el.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean) : el.value;
       if (i !== undefined && k) v[i][k] = val; else if (i !== undefined) v[i] = val; else if (k) v[k] = val; else v = val;
       MT.setG(g, v);
-      if (g === 'sec' || g === 'hero' || g === 'brand' || g === 'programmes' || g === 'figures' || g === 'testimonials' || g === 'videos' || g === 'give') renderPreview();
-      if (g === 'videos') renderPreview();
+      renderPreview();
     } else if (el.dataset.col) {
       var s = S(); s.col = s.col || {}; s.col[el.dataset.col] = el.value; MT.saveS(); MT.applyColors(); MT.flash();
       if (curTab === 'brand') { var sel = $('#apanel'); }
@@ -881,6 +901,7 @@
     if (el.dataset.up && el.files.length) upImgs(el.dataset.up, el.files);
     else if (el.dataset.audioInput) pickAudio(el.files[0]);
     else if (el.dataset.consent) setImg(el.dataset.consent, { consent: el.checked }, 'Consent saved');
+    else if (el.dataset.gb) { var gq = el.dataset.gb.split('.'), gv = MT.clone(get(gq[0])); gv[gq[1]] = el.checked; MT.setG(gq[0], gv); renderPreview(); }
     else if (el.dataset.movecat) moveImg(el.dataset.movecat, el.value);
     else if (el.dataset.sev) {
       var sd = MT.clone(MT.look().sound); sd.ev = sd.ev || {}; sd.ev[el.dataset.sev] = el.checked; MT.setLook('sound', sd); MT.toast('Saved', 'ok');
@@ -904,6 +925,7 @@
     }
     else if (b.dataset.pick) { var pk = b.dataset.pick.split('|'); if (pk[0] === 'programmes') curProg = +pk[1]; if (pk[0] === 'testimonials') { curStory = +pk[1]; curComment = null; } if (pk[0] === 'videos') curVid = +pk[1]; panel(tab); }
     else if (b.dataset.cpick) { curComment = b.dataset.cpick; panel(tab); }
+    else if (b.dataset.area) { curArea = b.dataset.area; panel(tab); }
     else if (b.dataset.visitor !== undefined) MT.openDlg(+b.dataset.visitor);
     else if (b.dataset.filter) { curFilter = b.dataset.filter; panel(tab); }
     else if (b.dataset.delimg) deleteImg(b.dataset.delimg);
@@ -1063,6 +1085,8 @@
   }
 
   /* ---------- global hooks ---------- */
+  Object.assign(MT.adm, { F: F, panelBox: panelBox, listEd: listEd, split: split, TPL: TPL, ic: ic, P: P, panel: panel, addPage: addPage, tabs: function () { return TABS; }, titles: TITLES,
+    cur: function () { return curTab; }, DEV: DEV, openPalette: openPalette, openPreview: openPreview, signOut: signOut, setDrawer: setDrawer, refreshPreview: renderPreview, groupOf: groupOf, setArea: function (a) { curArea = a; } });
   MT.enterAdmin = enterAdmin;
   MT.refreshAdmin = function () { panel(curTab); MT.placeSeg(); };
 })();

@@ -112,4 +112,64 @@ create policy "media public read consented" on public.media for select using (co
 drop policy if exists "media admin write" on public.media;
 create policy "media admin write" on public.media for all using (public.is_admin()) with check (public.is_admin());
 
-drop policy if exists "comments visitor insert" on public.
+-- =====================================================================================================
+-- PART 2 · access rules for comments, analytics and storage
+-- The original file was cut off at this point (mid-statement). This part was rewritten from the rules in
+-- JOURNEY.md section 6 and 7 and DATA.md. It was NOT applied by the person who wrote it.
+-- BEFORE RUNNING: compare with the live project (Supabase > Authentication > Policies). Each statement is safe to
+-- re-run (drop policy if exists, then create).
+-- =====================================================================================================
+
+-- comments: anyone may send one, it starts hidden; the public reads only approved ones; only an admin changes or deletes.
+drop policy if exists "comments visitor insert" on public.comments;
+create policy "comments visitor insert" on public.comments for insert to anon, authenticated
+  with check (approved = false and consent = true and approved_at is null);
+drop policy if exists "comments public read approved" on public.comments;
+create policy "comments public read approved" on public.comments for select to anon, authenticated
+  using (approved = true or public.is_admin());
+drop policy if exists "comments admin update" on public.comments;
+create policy "comments admin update" on public.comments for update to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+drop policy if exists "comments admin delete" on public.comments;
+create policy "comments admin delete" on public.comments for delete to authenticated
+  using (public.is_admin());
+-- the signature is for admins only: the public role is not allowed to read that column at all
+revoke select on public.comments from anon;
+grant select (id, name, message, approved, created_at, approved_at) on public.comments to anon;
+
+-- events, visits and visitor preferences: visitors may add rows, only an admin may read them.
+-- NOTE: events.detail can now hold a donor's phone number ("Gift sent KSh 1,000 via till . 0712...") when a visitor
+-- chooses to add one on the giving card. It is personal data. Keep it admin-read-only and delete old rows (see DATA.md).
+drop policy if exists "events visitor insert" on public.events;
+create policy "events visitor insert" on public.events for insert to anon, authenticated with check (true);
+drop policy if exists "events admin read" on public.events;
+create policy "events admin read" on public.events for select to authenticated using (public.is_admin());
+drop policy if exists "events admin delete" on public.events;
+create policy "events admin delete" on public.events for delete to authenticated using (public.is_admin());
+
+drop policy if exists "visits visitor insert" on public.visits;
+create policy "visits visitor insert" on public.visits for insert to anon, authenticated with check (true);
+drop policy if exists "visits admin read" on public.visits;
+create policy "visits admin read" on public.visits for select to authenticated using (public.is_admin());
+
+drop policy if exists "prefs visitor insert" on public.visitor_prefs;
+create policy "prefs visitor insert" on public.visitor_prefs for insert to anon, authenticated with check (true);
+drop policy if exists "prefs admin read" on public.visitor_prefs;
+create policy "prefs admin read" on public.visitor_prefs for select to authenticated using (public.is_admin());
+
+-- function access: claim_admin only for signed-in users; the three helpers the policies call stay callable
+revoke all on function public.claim_admin() from public, anon;
+grant execute on function public.claim_admin() to authenticated;
+grant execute on function public.is_admin(), public.admin_exists(), public.increment_plays(uuid) to anon, authenticated;
+
+-- storage: one public bucket called media. Anyone can open a file by its address; only an admin can add, change or remove files.
+insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
+drop policy if exists "media files admin insert" on storage.objects;
+create policy "media files admin insert" on storage.objects for insert to authenticated
+  with check (bucket_id = 'media' and public.is_admin());
+drop policy if exists "media files admin update" on storage.objects;
+create policy "media files admin update" on storage.objects for update to authenticated
+  using (bucket_id = 'media' and public.is_admin()) with check (bucket_id = 'media' and public.is_admin());
+drop policy if exists "media files admin delete" on storage.objects;
+create policy "media files admin delete" on storage.objects for delete to authenticated
+  using (bucket_id = 'media' and public.is_admin());

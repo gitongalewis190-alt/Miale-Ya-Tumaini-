@@ -1,5 +1,91 @@
 # CHANGES · this version
 
+## Round 4 · the two redesigns merged, self-contained, and 49 additions (this version)
+
+### What this round is
+The new landing page and the new admin redesign (two prototype files) were merged into the working site. Nothing that already worked was removed. The prototypes' sample data was not copied: every feature below is wired to the real store, edits from the admin, and falls back to browser storage when there is no database.
+
+### Done
+1. **Self-contained.** The site now loads nothing from another website. 10 font families are in `fonts/`, supabase-js and a QR generator are in `vendor/`. `_headers` allows only `'self'` for scripts, styles and fonts. Checked in a browser: the only network calls are to the Supabase project.
+2. **Sign-in is off for testing.** `devOpenAdmin: true` stays. The login screen cannot appear, the Sign out buttons are hidden, and the admin shows a "Testing mode" note. The Launch checklist reminds the owner to turn it on.
+3. **Landing page merged** (public): notice bar, pillar ticker, scroll-pinned chapters, three-step giving card, FAQ, help section, sticky give bar, share dialog with QR, hero figures and photo dots, and the rest of the list below.
+4. **Admin merged**: drill-down sidebar, breadcrumbs, pins, recents, History with Restore, Needs-attention list, Consent register, translation progress, Site notice, FAQ, Help lines, Team roster, Activity log, Launch checklist, Help and shortcuts.
+5. **Modular**: `modules/` (public) and `admin-modules/` (admin), a small registry in `app.js`, and a page registry in `admin.js`. See ARCHITECTURE.md.
+6. **Documentation**: AGENTS.md rewritten, ARCHITECTURE.md and CONTENT-TODO.md added, README, DATA, JOURNEY and UPLOAD-GUIDE updated.
+
+### The additions (49). All were seen working in a headless browser unless marked (device)
+**Public**
+1. Site notice bar, editable, dismissible, off until written
+2. Comfort panel: motion level for the visitor (Still, Subtle, Rich, Max)
+3. Comfort: text size A− to A++
+4. Comfort: high-contrast mode
+5. First-visit question "Sensitive to motion?" (never shown when the device already asks for reduced motion)
+6. Kiswahili chosen automatically on the first visit when the browser is set to Swahili
+7. **Leave quickly** button and Esc three times (opens a neutral page in a new tab, clears session data)
+8. "If a child is in danger" help-lines section, with the organisation's own numbers under it
+9. Volunteer / partner card that opens WhatsApp with the first words already written
+10. Privacy dialog that lists exactly what the site stores
+11. Pillar ticker band
+12. Scroll-pinned chapters (a plain grid in Still motion)
+13. Hero figures strip (first three impact figures)
+14. Hero photo dots, slow zoom, pause on hover
+15. Three-step giving card (Amount, Pay, Confirm)
+16. M-Pesa Till, Paybill and Send-money tabs with step-by-step instructions and Copy buttons; empty methods hidden
+17. "I have sent it" gift report, phone optional and only with a consent tick, recorded in the Inbox
+18. FAQ accordion with FAQPage structured data
+19. Sticky Give bar on phones
+20. Share dialog with a QR code drawn on the device (no outside service), WhatsApp, Facebook, X, copy, system share
+21. Give button in the navbar and scroll-spy highlight of the current section
+22. "Next ·" links at the end of the main sections
+23. Copy-address and Open-map links for every place
+24. Gallery lightbox with arrow keys, counter, and photo descriptions as alt text
+25. Stories empty state that explains consent
+26. Print stylesheet (clean page, no moving parts, link addresses shown)
+27. Install-the-app link where the browser offers it (device)
+28. NGO structured data, title and description built from the content, in the visitor's language
+29. Offline banner, and visited pages and images kept for offline use
+**Admin**
+30. Drill-down navigation, one level at a time
+31. Breadcrumbs above every page
+32. Pinned pages
+33. Recent pages
+34. History with Restore (this session)
+35. Activity log (kept with the content, last 100)
+36. "Needs your attention" list on Statistics
+37. Consent register on Images
+38. Photo descriptions for screen readers
+39. Translation progress with "Edit in Kiswahili" links
+40. Launch checklist
+41. Site notice editor with preview
+42. FAQ editor with preview
+43. Help-lines editor with a verification gate
+44. Donations editor: till, paybill, phone, with live preview of the real giving card
+45. Content, one area at a time, plus a Safety and privacy editor
+46. Team roster (a record; it does not grant access)
+47. Help and shortcuts page; P opens preview, Esc goes up a menu level
+48. Testing-mode note while sign-in is off
+49. "Saved hh:mm" label
+
+### Bugs found and fixed while merging (they were already in the code)
+- **Phones: every section was 32px wider than the screen** (no `box-sizing` rule), so content was clipped on the right. Fixed in `styles.css`.
+- **Back-to-top** showed a stretched, rotated arrow. Fixed.
+- **`supabase/schema.sql` was cut off mid-statement** at the comments policy. Part 2 (comments, events, visits, preferences, function grants, storage) was rewritten from JOURNEY.md and DATA.md. **It has not been applied.** Compare with the live project before running.
+- The hero stat chips on the photo were replaced by the figures strip (design from the new landing page).
+- Fonts were loaded from Google; now local.
+
+### Not done / still open
+- **Not tested on a real phone or with real sound.** Layout was checked at 390px and 1360px in a headless browser. Haptics and install prompt need a device.
+- **Giving does not take money.** It shows the organisation's details and records "I have sent it". A card or STK-push payment needs a payment provider and a backend function; that is a separate decision.
+- Donor phone numbers (optional) are stored in `events.detail`. Keep that table admin-read-only (part 2 does) and delete old rows. See DATA.md.
+- Team roster is a record only. Real roles (Editor, Viewer) need a schema change.
+- Video file upload and video thumbnails (unchanged from before).
+- Public photo URLs are reachable by address (public bucket).
+- The help-line numbers, privacy text and Kiswahili need the organisation's confirmation. See CONTENT-TODO.md.
+- `sitemap.xml` and the Open Graph tags still say REPLACE-WITH-DOMAIN.
+- Online saving still needs sign-in switched on (by design while testing).
+
+---
+
 ## Round 3 (this ZIP)
 Done:
 1. Contents: one area at a time (Home hero, Organisation, Mission, What we do, How we work, Footer, Section titles). Pill buttons switch areas. Premium button style across the admin.

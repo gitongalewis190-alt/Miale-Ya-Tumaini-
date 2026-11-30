@@ -28,7 +28,8 @@ The `_headers` file uses the Netlify and Cloudflare Pages format, so either work
 - Clear your own browser cache, or open the site in a private window to confirm the change.
 
 ## 6. Important limits (read before going live)
-- Content, photos, comments and statistics are saved **in each visitor's browser**, not on a server. Real visitors will not see the changes you make in the admin until the backend is connected. Statistics count only the browser they were recorded in.
+- While sign-in is off (`devOpenAdmin: true` in `config.js`), changes you make in the admin are saved **on your device only**. Visitors see them once sign-in is on and the database accepts your saves. Statistics count only the browser they were recorded in until then.
+- Upload the **whole folder**, including `css/`, `modules/`, `admin-modules/`, `fonts/` and `vendor/`. The site loads nothing from other websites, so a missing folder means a missing feature.
 - Photos of children show only when consent is ticked. Comments show only when approved.
 - The sounds and the layouts were built without being tested on a device. Please report anything that sounds wrong or sits in the wrong place.
 - Haptic (vibration) feedback does not work on iPhone.

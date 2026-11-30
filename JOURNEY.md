@@ -62,3 +62,11 @@ A static site (HTML, CSS, vanilla JavaScript) with a public page for visitors an
 - Photos in the public bucket are reachable by their address. Addresses are random identifiers, but anyone with the address can open the file, even if consent is withdrawn. A private bucket with time-limited links would close this gap.
 - The first admin account is claimed by whoever signs up first while no admin exists. Set it up immediately after launch.
 - Haptic (vibration) feedback does not work on iPhone.
+
+## 10. Round 4: merging the two redesigns
+- Two prototypes (a new landing page and a new admin) were merged into the working site rather than replacing it. Prototype sample data was dropped; each feature was wired to the real store.
+- The site was made self-contained: local fonts, local supabase-js and QR code, a strict Content-Security-Policy.
+- New public features and new admin pages were written as modules with a small registry, so the next features can be added without editing `app.js` or `admin.js`.
+- Sign-in was kept off for testing, on purpose. It is step 7 of ARCHITECTURE.md and a line in the Launch checklist.
+- Found on the way: a missing `box-sizing` rule that clipped every section on phones, a stretched back-to-top arrow, and a truncated `schema.sql`.
+- 49 additions are listed in CHANGES.md. Safety additions (Leave quickly, help lines, Privacy text) are flagged in CONTENT-TODO.md for the organisation to confirm.

@@ -14,6 +14,22 @@ The schema is in `supabase/schema.sql`. It has been written but not yet applied 
 | Comments | id, name, message, date, approved, signature (admin only) | localStorage `mt-comments` |
 | Events | time, kind (comment, donate, social, call, prog, play, early), detail | localStorage `mt-events` |
 | Visits | time, device kind (m or d), device hash, language | table `visits` |
-| Admin session | signed-in flag | sessionStorage `mt-admin` (replace with a real session) |
+| Admin session | signed-in flag | sessionStorage `mt-admin` (set automatically while `devOpenAdmin` is true) |
+| Notice | on, text, link, linkText (per language) | `c.en.notice`, `c.sw.notice` |
+| FAQ | list of q, a (per language) | `c.*.faq` |
+| Help section | on, verified, t, d, volT, volD, volBtn, volMsg (per language) | `c.*.help` |
+| Help lines | list of n, v, d (per language) | `c.*.helplines` |
+| Safety | exitOn, exitUrl, privacy paragraphs (per language) | `c.*.safety` |
+| Giving | title, text, amounts, link, mpesa, account, **till, paybill, paybillAcct, phone, phoneName** | `c.*.give` |
+| Photo description | `media.descr` (also used as alt text on the gallery) | media table |
+| Roster, activity log, launch ticks | `team`, `log` (last 100), `launch` | `mt-s` and the content row |
+| Visitor choices | motion, text size, contrast | localStorage `mt-vmotion`, `mt-vsize`, `mt-vcontrast` (device only, never sent) |
 
 Suggested tables when the time comes: content_entries (locale, key, value JSON), settings (key, value JSON), media (id, kind, storage_url, cat, consent, metadata), comments (id, status, approved_by, approved_at), events (id, kind, detail, created_at, device_hash), visits (id, created_at, device_hash, device_kind, locale). Keep signatures in a restricted store. Do not publish them.
+
+
+## New in round 4
+- **events** now also receives a `donate` row when a visitor taps "I have sent it": `detail = "Gift sent KSh 1,000 via till · 0712 345 678"`. The phone number is optional and only added with a consent tick. **It is personal data** (Kenya Data Protection Act, 2019): keep `events` admin-read-only (part 2 of `schema.sql` does), and delete old rows. A scheduled delete after 90 days is suggested. Not implemented.
+- Everything else is stored inside the existing `site_settings` row `content`; **no schema change is needed for the new content blocks**.
+- Roles: only the owner exists in the database. Editor and Viewer need a `role` column on `admins` and policies that read it. Not done.
+- `supabase/schema.sql` was truncated in the repository; part 2 was restored (not applied). Compare with the live project first.

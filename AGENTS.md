@@ -1,38 +1,48 @@
 # AGENTS.md · brief for any agent working on Miale ya Tumaini
 
+Read this first. Then read ARCHITECTURE.md (how the code is organised and how to add to it) and CONTENT-TODO.md (what is still a placeholder).
+
 ## Goal
-A premium, calm website and admin for a Kenyan children's and family charity. Visitors read, listen, watch and give. The charity's staff edit everything themselves, with live previews, and never need a developer for routine changes.
+A premium, calm website and admin for a Kenyan children's and family charity. Visitors read, listen, watch and give. The charity's staff edit everything themselves, with live previews, and never need a developer for routine changes. A new visitor should always know what to do next; a new editor should never ask "where do I start?".
 
 ## Rules that do not change
-1. **Facts come from the organisation.** Do not invent figures, names, programme details, or testimonials. Default copy is what the organisation supplied. Anything new is a placeholder and must be flagged.
-2. **Consent first.** Photos of children are hidden on the public site until consent is ticked. Do not weaken this.
+1. **Facts come from the organisation.** Do not invent figures, names, programme details, or testimonials. Default copy is what the organisation supplied. Anything new is a placeholder and must be flagged in CONTENT-TODO.md and, where a visitor could rely on it, gated in the admin Launch checklist.
+2. **Consent first.** Photos of children are hidden on the public site until consent is ticked. Do not weaken this. Where a child must be protected, no front-facing face is shown.
 3. **Solid, not generic.** Surfaces are solid colours. Glass is an option the owner can turn off (Settings > Shapes & glass). No gradients on brand surfaces. The blue is flat.
-4. **Every change has a visible result.** Editors show a live preview beside them. Saves confirm with the "Saved" label. Errors use the error sound and a short vibration.
-5. **Motion is the owner's choice.** Four levels: Still, Subtle, Rich (default), Maximum. Everything must work with Still. Respect prefers-reduced-motion on top of this.
+4. **Every change has a visible result.** Editors show a live preview beside them. Saves confirm with the "Saved" label (it shows the time). Errors use the error sound and a short vibration.
+5. **Motion is the owner's choice, and the visitor's.** Four levels: Still, Subtle, Rich (default), Maximum. The owner sets the default; a visitor can change it for themselves under Comfort. Everything must work with Still. A device that asks for reduced motion is always treated as Still.
 6. **Sound is synthesised.** `ux.js` builds every sound with the Web Audio API. Do not add audio files for UI sounds unless asked. Browsers need one tap before sound can start, so nothing plays on load.
 7. **No new frameworks.** The project is static HTML, CSS and vanilla JS. Keep it that way until the backend decision is made.
-8. **Storage is Supabase.** `supabase-client.js` (window.MTDB) is the only place that talks to the database. If config.js is empty, the site falls back to browser storage. Never put the service-role key in the site.
-9. **Row-level security is the access control.** Change `supabase/schema.sql` deliberately and re-run it. Keep the rules for consent and comment approval intact.
+8. **Self-contained.** The site loads nothing from another website: fonts are in `fonts/`, supabase-js and the QR generator are in `vendor/`, and `_headers` allows only `'self'` for scripts, styles and fonts. Do not add a CDN, an analytics tag, a social widget or a web font link. Outbound *links* (WhatsApp, maps, social pages) are fine; outbound *loads* are not.
+9. **Storage is Supabase.** `supabase-client.js` (window.MTDB) is the only place that talks to the database. If config.js is empty, the site falls back to browser storage. Never put the service-role key in the site.
+10. **Row-level security is the access control.** Change `supabase/schema.sql` deliberately and re-run it. Keep the rules for consent and comment approval intact. Part 2 of that file was restored after the original was cut off; compare it with the live project before applying (see CHANGES.md).
+11. **Sign-in stays OFF until the owner says otherwise.** `config.js` has `devOpenAdmin: true` while the site is being tested, so nobody has to log in. Do not remove that switch, do not add a login wall, and do not start "fixing" the banner that says changes stay on the device. Turning sign-in on is a launch step with its own checklist (ARCHITECTURE.md, "Turning sign-in on").
+12. **Additions go in modules.** New public features go in `modules/`, new admin pages in `admin-modules/`, each registering itself on `MT`. Do not grow `app.js` or `admin.js` with feature code. See ARCHITECTURE.md.
+13. **Safety features are part of the product.** The Leave quickly button, the help lines, the Privacy text and the consent rules protect real children and families. Do not hide, shrink or remove them to make a layout look cleaner.
 
-## Architecture
-- `app.js` owns the store (`S`), defaults, the public site render, and `window.MT` (the API the other files use).
+## Architecture (short version; the long version is ARCHITECTURE.md)
+- `app.js` owns the store (`S`), defaults, the public render, the module registry (`MT.slot`, `MT.on`, `MT.defaults`, `MT.strings`) and `window.MT`.
 - `ux.js` owns sound, haptics, click sounds and banners. It reads settings from `MT.look().sound`.
-- `admin.js` owns the admin. It only talks to the rest of the site through `MT`.
-- Looks live in `S.look`: `morph` (one of 15 shapes), `glass` (on/off), `font` (one of 6 pairings), `size`, `motion`, `sound`. `MT.applyLook()` writes them to `<html data-*>` and CSS variables.
-- Shape styles are CSS variable sets keyed by `[data-morph=name]` in styles.css. The admin uses `.mp[data-morph=…]` to preview each one.
-- Events: `MT.track(kind, detail)` writes to the `events` table when connected, and to `mt-events` on the device. Kinds: comment, donate, social, call, prog, play, early. Preview and admin sessions are not tracked.
+- `admin.js` owns the admin shell and the original editors. Pages added later live in `admin-modules/pages.js`; the sidebar and breadcrumbs live in `admin-modules/shell.js`. The admin only talks to the rest of the site through `MT`.
+- `modules/*.js` are the public features: comfort and safety, notice, chapters and ticker, the giving card, FAQ, help lines, share and QR, small polish.
+- Looks live in `S.look`: `morph` (one of 15 shapes), `glass` (on/off), `font` (one of 6 pairings), `size`, `motion`, `sound`. `MT.applyLook()` writes them to `<html data-*>` and CSS variables. A visitor's own motion, text size and contrast choices are read there too (`mt-vmotion`, `mt-vsize`, `mt-vcontrast`).
+- Every edit goes through `MT.setG(key, value)`. That one function saves, updates History (this session), and writes the Activity log. Do not write to `S.c` directly.
+- Events: `MT.track(kind, detail)` writes to the `events` table when connected, and to `mt-events` on the device. Kinds: comment, donate, social, call, prog, play, early. Admin sessions and previews are not tracked (so while testing, public clicks in the same browser tab session after visiting the admin are not counted).
 
 ## Decisions taken (and why)
-- Floating navbar with a mega menu for "Our work". The fourth column shows the programme under the pointer, as in the brief. Touch devices open the menu on tap.
-- The top edge line is the reveal cue. When the navbar is tucked away, a thin accent line runs the full width. Hovering it brings the navbar back, and leaving the navbar hides it again.
-- Statistics leads with simple counts. Recordings, plays and listening time moved to Media > Audio, where they belong.
-- The calendar is a 14-day strip on the page. The full five-week calendar opens in a dialog.
+- Floating navbar with a mega menu for "Our work". The fourth column shows the programme under the pointer. Touch devices open the menu on tap.
+- The top edge line is the reveal cue when the navbar is tucked away.
+- The back-to-top button is a square with a thin progress edge (the owner replaced the ring on purpose). Do not bring the ring back.
+- The admin sidebar is a drill-down: one level at a time with a Back button, a path (breadcrumbs) above every page, Pinned and Recent at the top. There are never more than ~7 things on screen in the menu.
+- Statistics leads with simple counts and a "Needs your attention" list. Recordings, plays and listening time live in Media > Audio.
 - Settings are grouped under Identity, Experience, Business and Admin, so each page has one job.
-- Audio cutting writes a new WAV and keeps the original until restored. Cutting is destructive for the public, so the original is kept.
-- The guided tour is four steps, shown on Statistics until finished or skipped.
+- Audio cutting writes a new WAV and keeps the original until restored.
+- The giving card does not take money. It shows the organisation's own M-Pesa details and records "I have sent it" so staff can match gifts. Nothing is processed on the site.
+- Help-line numbers were added by the developer from public information and are gated by a "verified" tick in the admin.
 
 ## Working on this
-- Run `node --check` on the JS files after edits. Test in a browser before shipping: the sound design and the mobile layout were built without listening or seeing them on a device.
-- When shell files change, bump `CACHE_NAME` in sw.js.
-- Update CHANGES.md with what you did and what is still open.
-- Do not start the database work unless asked. DATA.md is the contract to build from.
+- Run `node --check` on every JS file after edits.
+- Test in a browser before shipping. There is a headless recipe in ARCHITECTURE.md ("Testing"). Sounds and real-phone layout still need a human with a device.
+- When any shell file changes (HTML, CSS, JS, fonts), bump `CACHE_NAME` in `sw.js` and add new files to its `SHELL` list.
+- Update CHANGES.md with what you did and what is still open. Update CONTENT-TODO.md if you added any words or numbers the organisation did not supply.
+- The database schema is in `supabase/schema.sql`; DATA.md is the contract. Do not start database work unless asked.

@@ -1,8 +1,11 @@
 /* Miale ya Tumaini · service worker
    Precaches the shell and serves offline.html for navigations when offline.
    Bump CACHE_NAME whenever a shell file changes. */
-const CACHE_NAME = 'miale-shell-v8';
-const SHELL = ['./', './index.html', './styles.css', './config.js', './supabase-client.js', './app.js', './ux.js', './admin.js', './offline.html',
+const CACHE_NAME = 'miale-shell-v9';
+const SHELL = ['./', './index.html', './styles.css', './css/site.css', './css/admin2.css', './config.js', './supabase-client.js', './app.js', './ux.js', './admin.js', './offline.html',
+  './modules/comfort.js', './modules/notice.js', './modules/story.js', './modules/give.js', './modules/faq.js', './modules/help.js', './modules/share.js', './modules/polish.js',
+  './admin-modules/pages.js', './admin-modules/shell.js', './vendor/supabase.min.js', './vendor/qrcode.js',
+  './fonts/fonts.css', './fonts/bricolage-grotesque-latin-wght-normal.woff2', './fonts/figtree-latin-wght-normal.woff2',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/logo.png'];
 
 self.addEventListener('install', (event) => {
@@ -18,5 +21,9 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fetch(req).catch(() => caches.match('./offline.html')));
     return;
   }
-  event.respondWith(caches.match(req).then((hit) => hit || fetch(req)));
+  /* anything else from this site: cached copy first, refreshed in the background, kept for offline use */
+  event.respondWith(caches.open(CACHE_NAME).then((c) => c.match(req).then((hit) => {
+    const net = fetch(req).then((res) => { if (res && res.ok && res.type === 'basic') c.put(req, res.clone()); return res; }).catch(() => hit);
+    return hit || net;
+  })));
 });

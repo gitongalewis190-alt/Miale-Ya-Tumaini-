@@ -1,0 +1,86 @@
+/* Miale ya Tumaini · css/admin2.css
+   Admin shell v2: a full-width drill-down sidebar (one level at a time), breadcrumbs, and the new panels.
+   Loaded after styles.css; it replaces the old hover-rail behaviour and only adds the rest.
+   Uses the admin's existing tokens, so dark mode and the owner's palette apply. */
+
+/* ---- shell: a steady sidebar, not a hover rail ---- */
+.shell { grid-template-columns: 284px minmax(0, 1fr); }
+.side { width: 284px !important; padding: 14px 12px; gap: 8px; box-shadow: none !important; }
+.side .brand span, .side .grp, .side .sub-h, .side .tab span, .side .badge, .side .sofoot span, .side .acc-t { opacity: 1 !important; }
+.side:hover { box-shadow: none; }
+.navview { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; margin: 0 -4px; padding: 0 4px; }
+.lvl { display: grid; gap: 4px; animation: lvlIn .28s var(--out); }
+.lvl.back { animation-name: lvlBack; }
+@keyframes lvlIn { from { opacity: 0; transform: translateX(24px); } }
+@keyframes lvlBack { from { opacity: 0; transform: translateX(-24px); } }
+.lvl-h { display: grid; gap: 2px; padding: 4px 4px 10px; }
+.lvl-h h2 { font-size: 1.35rem; padding: 0 8px; margin: 0; }
+.lvl-h p { margin: 0; padding: 0 8px; font-size: .85rem; color: var(--muted); }
+.backbtn { display: inline-flex; gap: 6px; align-items: center; border: 0; background: none; color: var(--blue); font-weight: 700; padding: 6px 8px; border-radius: 10px; justify-self: start; cursor: pointer; }
+.backbtn:hover { background: var(--surface-2); }
+.backbtn svg { width: 18px; height: 18px; }
+.nitem { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 11px 12px; border: 0; background: none; border-radius: 12px; font-weight: 600; color: var(--ink); text-decoration: none; cursor: pointer; position: relative; transition: background-color .2s; }
+.nitem svg { width: 20px; height: 20px; flex: none; }
+.nitem:hover { background: var(--surface-2); }
+.nitem .lbl { flex: 1; min-width: 0; }
+.nitem .chev { opacity: .5; width: 16px; height: 16px; }
+.nitem .cnt { font-size: .75rem; font-weight: 700; color: var(--muted); background: var(--surface-2); border-radius: 99px; padding: 1px 8px; }
+.nitem[aria-current=page] { background: var(--blue); color: var(--blue-ink); }
+.nitem.open-path { background: var(--surface-2); color: var(--blue); }
+.nitem .badge { margin-left: auto; background: var(--accent); color: var(--accent-ink); font-size: .72rem; font-weight: 800; border-radius: 99px; padding: 1px 8px; }
+.nitem .badge[hidden] { display: none; }
+.newtag { font-size: .65rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--sun); color: var(--brown); border-radius: 6px; padding: 1px 6px; vertical-align: middle; }
+.sofoot .kbd, .kbd { font: 600 .78rem ui-monospace, monospace; background: var(--surface-2); border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: 6px; padding: 1px 7px; margin-left: auto; }
+.sofoot .tab span { flex: 1; }
+.devchip { display: grid; gap: 1px; padding: 10px 12px; border-radius: 12px; background: var(--warn-bg, #FFE9C7); color: var(--warn, #9A5B00); font-size: .82rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .devchip { background: #3B2C10; color: #FFC36B; } }
+[data-theme=dark] .devchip { background: #3B2C10; color: #FFC36B; }
+
+/* ---- header: crumbs on the left, tools on the right ---- */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; font-size: .88rem; margin-bottom: 6px; }
+.crumbs button { border: 0; background: none; color: var(--muted); padding: 4px 6px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+.crumbs button:hover { background: var(--surface-2); color: var(--blue); }
+.crumbs b { padding: 4px 6px; }
+.crumbs .sep { opacity: .4; }
+.ahead-r .btn svg { width: 16px; height: 16px; }
+.ahead-r .btn[aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
+.ahead-r .btn[aria-pressed=true] svg { fill: currentColor; }
+.saved { opacity: 0; transition: opacity .3s; background: var(--good-bg, #DDF0E4); color: var(--good, #1F7A4D); padding: 5px 12px; border-radius: 99px; font-weight: 700; font-size: .85rem; }
+.saved.on { opacity: 1; }
+.saved:empty { padding: 0; }
+
+/* ---- new panels ---- */
+.newpanel { border-style: dashed !important; border-color: var(--accent) !important; }
+.attn { display: grid; gap: 8px; margin-top: 10px; }
+.attn-row { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.dot { width: 12px; height: 12px; border-radius: 50%; background: var(--warn, #9A5B00); }
+.dot.ok { background: var(--good, #1F7A4D); }
+.dot.bad { background: var(--bad, #B3261E); }
+.meter { height: 10px; background: var(--surface-2); border-radius: 9px; overflow: hidden; margin: 10px 0 4px; }
+.meter i { display: block; height: 100%; background: var(--good, #1F7A4D); border-radius: 9px; transition: width .5s var(--out); }
+.tw { overflow-x: auto; margin-top: 8px; }
+.tw table { width: 100%; border-collapse: collapse; }
+.tw td, .tw th { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.tw th { font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tag.bad { background: var(--bad-bg, #F9DDD9); color: var(--bad, #B3261E); }
+.hlist { display: grid; gap: 8px; margin-top: 8px; max-height: 56vh; overflow: auto; }
+.hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+.hrow small { display: block; color: var(--muted); }
+details.item summary { list-style: none; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .shell { grid-template-columns: 1fr; }
+  .side { width: min(86vw, 320px) !important; }
+  .attn-row { grid-template-columns: auto 1fr; }
+  .attn-row > :last-child { grid-column: 1 / -1; justify-self: start; }
+}
+@media (prefers-reduced-motion: reduce) { .lvl, .lvl.back { animation: none; } }
+
+/* ---- layout fixes ---- */
+.row2 > *, .field, .field .in, .field textarea { min-width: 0; }
+.field .in, .field textarea { width: 100%; box-sizing: border-box; }
+.nitem .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nitem .newtag, .nitem .badge, .nitem .cnt { flex: none; }
+/* public-only floating parts stay out of the admin */
+.in-admin .qexit, .in-admin .sgb, .in-admin .moask, .in-admin .offbar, .in-admin #privdlg, .in-admin .totop { display: none !important; }

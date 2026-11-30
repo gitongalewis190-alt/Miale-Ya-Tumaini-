@@ -1,36 +1,29 @@
 # Miale ya Tumaini website
 
-Static site. Upload the CONTENTS of this folder to the repository root.
+A calm, premium site and admin for a children's and family charity in Kware, Ongata Rongai, Kenya. Static HTML, CSS and vanilla JS. **No build step and no outside requests**: fonts and libraries are in the repository. Upload the CONTENTS of this folder to the repository root, or serve it with any static server (`python3 -m http.server`).
 
-Files
-- `index.html`: page shell (public site and admin mount point), script order: app.js, ux.js, admin.js
-- `styles.css`: all styling. Sections: tokens, 15 shape styles, motion levels, public site, admin
-- `app.js`: public site, shared store, looks, mega menu, edge reveal, event tracking, router
-- `ux.js`: sounds (synthesised, no files), haptics, click sounds, swipe-to-dismiss banners, admin alerts
-- `admin.js`: admin panel (sign-in, navigation, editors with previews, audio, images, settings)
+Start here: `AGENTS.md` (rules), `ARCHITECTURE.md` (how it is built and how to add to it), `CONTENT-TODO.md` (what the organisation must still confirm), `CHANGES.md` (what changed, what is open).
+
+## Files
+- `index.html`: page shell (public site, admin mount point, script order)
+- `styles.css`, `css/site.css`, `css/admin2.css`: styling (tokens, 15 shapes, motion levels, public, admin)
+- `app.js`: store, defaults, public render, module registry, `window.MT`
+- `modules/`: public features (comfort and safety, notice, chapters and ticker, giving card, FAQ, help lines, share and QR, polish)
+- `admin.js`, `admin-modules/`: the admin (original editors; extra pages; drill-down sidebar and history)
+- `ux.js`: synthesised sounds, haptics, banners
+- `supabase-client.js`, `config.js`, `supabase/schema.sql`: database
+- `fonts/`, `vendor/`: local fonts, supabase-js, QR generator
 - `sw.js`, `_headers`, `manifest.webmanifest`, `offline.html`, `robots.txt`, `sitemap.xml`, `icons/`
-- `AGENTS.md`: the brief for anyone changing this project. Read it first.
-- `CHANGES.md`: what changed in this version and what is still open.
-- `DATA.md`: the data the backend will need to store. No SQL has been written or run.
 
 ## Admin
-Open `index.html#/admin`, or use the person icon in the header. Sign in (see the backend hook below).
-Navigation groups: Overview (Statistics, Inbox), Website (Content, Programmes, Impact figures, Stories & comments),
-Media (Images, Audio, Video), Settings (Identity: Brand, Typography, Shapes & glass; Experience: Motion, Sounds & haptics,
-Language; Business: Donations, Contact & social; Admin: Admin look, Data & backup).
-"Back to the website" and "Preview" are always visible. On a phone the same menu opens from the top bar.
+Open `index.html#/admin`, the Admin link in the footer, or the person icon in the header. **Sign-in is switched off while the site is tested** (`devOpenAdmin: true` in `config.js`), so the admin opens straight away and saves on the device. Turn it on before launch: ARCHITECTURE.md, section 7.
 
-Photos of children show on the public site only after **Consent** is ticked on each photo.
-Visitor comments show only after **Approve and show**. The signature is visible to admins only and is never published.
+Menu (one level at a time): Statistics, Inbox, Website (Content, Programmes, Impact figures, Stories & comments, Site notice, Questions, Help lines), Media (Images, Audio, Video), Settings (Identity, Experience, Business, Admin), Help & shortcuts. Ctrl K searches every page. Every editor has a live preview. History (top right) undoes edits made this session.
 
-## For the backend developers
-Content, photos, comments, statistics and admin accounts are stored in Supabase once `config.js` is filled in (see JOURNEY.md, section 8). Without it, the site falls back to browser storage.
-Replace these, all marked BACKEND in the code:
-- `app.js`: `saveS`, `mPut` / `mDel` / `loadMedia` (media), the comment store (`mt-comments`), the event log (`mt-events`), the visit log (`mt-visit-log`).
-- `admin.js`: `adminLogin`. **Until this is replaced, anyone can open the admin.** Do not publish with it open.
-- Donation link and M-Pesa / bank details are set in Admin > Donations and are empty until filled in.
+Photos of children show only after **Consent** is ticked. Visitor comments show only after **Approve and show**. A comment's signature is for admins only.
+
+## Giving
+The site does not take money. The giving card shows the organisation's M-Pesa till, paybill or phone number (Settings > Business > Donations; empty methods are hidden), and lets a visitor tell the team "I have sent it". That appears in the Inbox. See `modules/give.js`.
 
 ## Hosting
-`_headers` sets the Content-Security-Policy. It allows `blob:` images and audio, the admin preview frame (`frame-ancestors 'self'`), and embedded YouTube (youtube-nocookie) and Vimeo players.
-`sw.js` precaches the shell; bump `CACHE_NAME` whenever shell files change.
-Set the real domain in `sitemap.xml` (currently `REPLACE-WITH-DOMAIN`).
+`_headers` sets the Content-Security-Policy: scripts, styles and fonts only from this site; images and media from this site and the Supabase project; YouTube and Vimeo players only if a film is embedded. `sw.js` precaches the shell and keeps visited pages for offline use; bump `CACHE_NAME` whenever a shell file changes and add new files to `SHELL`. Set the real domain in `sitemap.xml` and the Open Graph tags (currently `REPLACE-WITH-DOMAIN`).

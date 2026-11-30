@@ -18,7 +18,7 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var phone = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
   var IS_PREVIEW = !!window.MT_PREVIEW_MODE || /[?&]preview=1/.test(location.search);
-  var lang = LS.get('mt-lang') === 'sw' ? 'sw' : 'en';
+  var lang = LS.get('mt-lang') ? (LS.get('mt-lang') === 'sw' ? 'sw' : 'en') : (/^sw/i.test(navigator.language || '') ? 'sw' : 'en');
   var view = 'site';
 
   /* ---------- the choices an admin can make ---------- */
@@ -40,12 +40,12 @@
     ['editorial', 'Editorial', 'Open layout. Only a thick accent rule marks each block.']
   ];
   var FONTS = [
-    { id: 'bricolage', n: 'Bricolage & Figtree', fd: '"Bricolage Grotesque"', fb: 'Figtree', fwh: 800, q: 'family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700', d: 'Warm and modern. The current default.' },
-    { id: 'instrument', n: 'Instrument Serif & Sans', fd: '"Instrument Serif"', fb: '"Instrument Sans"', fwh: 400, q: 'family=Instrument+Serif&family=Instrument+Sans:wght@400;500;600;700', d: 'Editorial and calm. Headings read like a magazine.' },
-    { id: 'fraunces', n: 'Fraunces & Inter', fd: 'Fraunces', fb: 'Inter', fwh: 600, q: 'family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700', d: 'Soft serif headings with a clear text face.' },
-    { id: 'dm', n: 'DM Serif & DM Sans', fd: '"DM Serif Display"', fb: '"DM Sans"', fwh: 400, q: 'family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700', d: 'Classic display serif, friendly sans for reading.' },
-    { id: 'jakarta', n: 'Plus Jakarta Sans', fd: '"Plus Jakarta Sans"', fb: '"Plus Jakarta Sans"', fwh: 800, q: 'family=Plus+Jakarta+Sans:wght@400;500;600;700;800', d: 'One family, confident and simple.' },
-    { id: 'manrope', n: 'Manrope', fd: 'Manrope', fb: 'Manrope', fwh: 800, q: 'family=Manrope:wght@400;500;600;700;800', d: 'Geometric and precise. Good for data-heavy pages.' }
+    { id: 'bricolage', n: 'Bricolage & Figtree', fd: '"Bricolage Grotesque"', fb: 'Figtree', fwh: 800, d: 'Warm and modern. The current default.' },
+    { id: 'instrument', n: 'Instrument Serif & Sans', fd: '"Instrument Serif"', fb: '"Instrument Sans"', fwh: 400, d: 'Editorial and calm. Headings read like a magazine.' },
+    { id: 'fraunces', n: 'Fraunces & Inter', fd: 'Fraunces', fb: 'Inter', fwh: 600, d: 'Soft serif headings with a clear text face.' },
+    { id: 'dm', n: 'DM Serif & DM Sans', fd: '"DM Serif Display"', fb: '"DM Sans"', fwh: 400, d: 'Classic display serif, friendly sans for reading.' },
+    { id: 'jakarta', n: 'Plus Jakarta Sans', fd: '"Plus Jakarta Sans"', fb: '"Plus Jakarta Sans"', fwh: 800, d: 'One family, confident and simple.' },
+    { id: 'manrope', n: 'Manrope', fd: 'Manrope', fb: 'Manrope', fwh: 800, d: 'Geometric and precise. Good for data-heavy pages.' }
   ];
   var MOTIONS = [
     ['off', 'Still', 'No movement. Everything appears at once.'],
@@ -116,7 +116,7 @@
       programmes: [['Feeding', 'Daily hot meals for school-going children.', 'A hot meal every school day helps children stay in class, concentrate and grow.'], ['Holiday', 'Life-skills activities during school holidays.', 'Holidays are filled with life-skills activities so children keep learning and stay safe.'], ['Empowerment Training', 'Practical skills for parents and guardians.', 'Parents and guardians gain practical skills that help their families earn a steady living.'], ['Parental Conversations', 'Forums for parents.', 'Open forums where parents share experiences and support one another.'], ['Home Visits', 'We assess family needs and arrange support.', 'Our team visits families at home, listens, and arranges the support they need.'], ['Counseling', 'Sessions with trained professionals.', 'Children and families meet trained professionals in a safe, private space.']].map(function (p) { return { t: p[0], d: p[1], more: p[2] }; }),
       socials: [], figures: [{ n: '17000', s: '+', l: 'Meals a month' }, { n: '350', s: '+', l: 'Children a day' }, { n: '2014', s: '', l: 'Working since' }],
       give: { title: '', link: '', mpesa: '', account: '', amounts: 'KSh 500 · KSh 1,000 · KSh 2,500', text: 'Your gift pays for hot meals, counselling sessions and school-holiday activities.' },
-      how: [{ t: 'Honest numbers', d: 'Every figure we publish comes from our own records.' }, { t: 'Consent first', d: 'We share a photograph or story only with the written consent of the person and their guardian.' }, { t: 'Data protection', d: 'Personal data is handled under the Kenya Data Protection Act, 2019.' }],
+      how: [{ t: 'Honest numbers', d: 'Every figure we publish comes from our own records.' }, { t: 'Consent first', d: 'We share a photograph or story only with the written consent of the person and their guardian.' }, { t: 'Data protection', d: 'Personal data is handled under the Kenya Data Protection Act, 2019.' }, { t: 'Protecting every child', d: 'Where a child must be protected, we never show a front-facing face. A photo appears only with the right consent.' }],
       testimonials: [],
       videos: [],
       contact: Object.assign({ places: ['Junction of Mayor Road and Gataka Road, Kware', 'KenyaWorks Foundation, along Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
@@ -135,7 +135,7 @@
       programmes: [['Lishe', 'Milo ya moto ya kila siku kwa watoto wanaosoma shuleni.', 'Mlo wa moto kila siku ya shule huwasaidia watoto kubaki darasani, kuzingatia na kukua.'], ['Likizo', 'Shughuli za stadi za maisha wakati wa likizo za shule.', 'Likizo hujazwa shughuli za stadi za maisha ili watoto waendelee kujifunza na kuwa salama.'], ['Mafunzo ya Uwezeshaji', 'Stadi za vitendo kwa wazazi na walezi.', 'Wazazi na walezi hupata stadi za vitendo zinazosaidia familia kupata kipato cha uhakika.'], ['Mazungumzo ya Wazazi', 'Majukwaa ya mazungumzo kwa wazazi.', 'Majukwaa ya wazi ambapo wazazi hushiriki uzoefu na kusaidiana.'], ['Ziara za Nyumbani', 'Tunatathmini mahitaji ya familia na kupanga msaada.', 'Timu yetu hutembelea familia nyumbani, husikiliza, na kupanga msaada wanaohitaji.'], ['Ushauri', 'Vikao na wataalamu waliofunzwa.', 'Watoto na familia hukutana na wataalamu waliofunzwa katika nafasi salama na ya faragha.']].map(function (p) { return { t: p[0], d: p[1], more: p[2] }; }),
       socials: [], figures: [{ n: '17000', s: '+', l: 'Milo kwa mwezi' }, { n: '350', s: '+', l: 'Watoto kila siku' }, { n: '2014', s: '', l: 'Tangu mwaka' }],
       give: { title: '', link: '', mpesa: '', account: '', amounts: 'KSh 500 · KSh 1,000 · KSh 2,500', text: 'Mchango wako hulipia milo ya moto, vikao vya ushauri na shughuli za likizo.' },
-      how: [{ t: 'Takwimu za kweli', d: 'Kila takwimu tunayochapisha inatoka kwenye rekodi zetu wenyewe.' }, { t: 'Idhini kwanza', d: 'Tunashiriki picha au hadithi tu kwa idhini ya maandishi ya mhusika na mlezi wake.' }, { t: 'Ulinzi wa data', d: 'Taarifa binafsi zinashughulikiwa chini ya Sheria ya Ulinzi wa Data ya Kenya, 2019.' }],
+      how: [{ t: 'Takwimu za kweli', d: 'Kila takwimu tunayochapisha inatoka kwenye rekodi zetu wenyewe.' }, { t: 'Idhini kwanza', d: 'Tunashiriki picha au hadithi tu kwa idhini ya maandishi ya mhusika na mlezi wake.' }, { t: 'Ulinzi wa data', d: 'Taarifa binafsi zinashughulikiwa chini ya Sheria ya Ulinzi wa Data ya Kenya, 2019.' }, { t: 'Kumlinda kila mtoto', d: 'Pale mtoto anapohitaji kulindwa, hatuonyeshi uso wake. Picha huonekana tu kwa idhini sahihi.' }],
       testimonials: [],
       videos: [],
       contact: Object.assign({ places: ['Makutano ya Mayor Road na Gataka Road, Kware', 'KenyaWorks Foundation, kando ya Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
@@ -143,7 +143,21 @@
     }
   };
   var SECS = { en: SEC_EN, sw: SEC_SW };
+  function defaults(key, en, sw) { DEF.en[key] = en; DEF.sw[key] = sw === undefined ? en : sw; }
+  function strings(en, sw) { Object.assign(SEC_EN, en); Object.assign(SEC_SW, sw || en); }
   DEF.en.sec = SEC_EN; DEF.sw.sec = SEC_SW;
+
+  /* ---------- module registry ----------
+     Modules (modules/*.js, admin-modules/*.js) plug in here instead of editing app.js.
+       MT.slot(name, fn, order)   html a module adds to a page position ('after:hero', 'after:how', ...)
+       MT.on(event, fn)           'site:rendered' fires after every public render
+       MT.defaults(key, en, sw)   default content for a new editable block (admins can then edit it)
+       MT.strings(en, sw)         new labels. They appear in Content > Section titles automatically. */
+  var SLOTS = {}, HOOKS = {};
+  function slot(name, fn, order) { (SLOTS[name] = SLOTS[name] || []).push({ fn: fn, o: order || 0 }); }
+  function fill(name, ctx) { return (SLOTS[name] || []).slice().sort(function (a, b) { return a.o - b.o; }).map(function (x) { try { return x.fn(ctx) || ''; } catch (e) { console.error('[slot ' + name + ']', e); return ''; } }).join(''); }
+  function on(ev, fn) { (HOOKS[ev] = HOOKS[ev] || []).push(fn); }
+  function emit(ev, a) { (HOOKS[ev] || []).forEach(function (fn) { try { fn(a); } catch (e) { console.error('[hook ' + ev + ']', e); } }); }
 
   /* ---------- store ---------- */
   var S = jget('mt-s', {});
@@ -162,15 +176,47 @@
       clearTimeout(saveT);
       saveT = setTimeout(function () {
         MTDB.saveContent(S).catch(function () {
-          if (MT.banner && !warnedOnline) { warnedOnline = true; MT.banner({ kind: 'error', title: 'Saved on this device', body: 'Online saving needs an admin sign-in. Changes stay here until it is switched on.' }); }
+          if (MT.banner && !warnedOnline) { warnedOnline = true; MT.banner({ kind: 'ok', title: 'Saved on this device', body: 'Sign-in is off while the site is tested, so changes stay on this device for now.' }); }
         });
       }, 700);
     }
   }
   function getLang() { return lang; }
   function setLangValue(l) { lang = l === 'sw' ? 'sw' : 'en'; LS.set('mt-lang', lang); document.documentElement.lang = lang; savePrefs(); }
-  function get(k) { var v = S.c[lang][k]; return v !== undefined ? v : DEF[lang][k]; }
-  function setG(k, v) { S.c[lang][k] = v; saveS(); flash(); }
+  /* get: the saved value, with any missing fields filled from the defaults (so a new field never shows as undefined) */
+  function get(k) {
+    var v = S.c[lang][k], d = DEF[lang][k];
+    if (v === undefined) return d;
+    if (v && d && typeof v === 'object' && typeof d === 'object' && !Array.isArray(v) && !Array.isArray(d)) return Object.assign({}, d, v);
+    return v;
+  }
+  /* History (this session, in memory) and the activity log (kept with the content). Both are written by setG, so every editor gets them for free. */
+  var HIST = [], KEYLAB = { hero: 'Home hero', brand: 'Organisation', mission: 'Mission', pillars: 'What we do', programmes: 'Programmes', figures: 'Impact figures', give: 'Donations', how: 'How we work', testimonials: 'Testimonials', videos: 'Videos', contact: 'Contact', foot: 'Footer', sec: 'Section titles', socials: 'Social links' };
+  function keyLabel(k, t) { if (t) KEYLAB[k] = t; return KEYLAB[k] || k; }
+  function setG(k, v) {
+    var from = clone(S.c[lang][k] !== undefined ? S.c[lang][k] : DEF[lang][k]), now = Date.now();
+    S.c[lang][k] = v;
+    var h = HIST[0], lab = keyLabel(k) + (lang === 'sw' ? ' (Kiswahili)' : '');
+    if (h && h.k === k && h.lang === lang && now - h.t < 6000) { h.to = clone(v); h.t = now; }
+    else { HIST.unshift({ k: k, lang: lang, label: lab, from: from, to: clone(v), t: now }); HIST.length = Math.min(HIST.length, 60); }
+    if (adminOn()) {
+      S.log = S.log || [];
+      var a = S.log[0];
+      if (a && a.what === 'Edited ' + lab && now - a.t < 6000) a.t = now; else S.log.unshift({ t: now, what: 'Edited ' + lab });
+      S.log.length = Math.min(S.log.length, 100);
+    }
+    saveS(); flash();
+  }
+  function history() { return HIST; }
+  function restoreHist(i) {
+    var h = HIST[i]; if (!h) return false;
+    var was = lang; lang = h.lang;
+    var cur = clone(S.c[lang][h.k] !== undefined ? S.c[lang][h.k] : DEF[lang][h.k]);
+    S.c[lang][h.k] = clone(h.from);
+    HIST.unshift({ k: h.k, lang: h.lang, label: 'Restored ' + h.label, from: cur, to: clone(h.from), t: Date.now() });
+    S.log = S.log || []; S.log.unshift({ t: Date.now(), what: 'Restored ' + h.label }); S.log.length = Math.min(S.log.length, 100);
+    lang = was; saveS(); flash(); return true;
+  }
   function getIn(l, k) { return (S.c[l] && S.c[l][k] !== undefined) ? S.c[l][k] : DEF[l][k]; }
   /* item photos are shared by both languages, so the same id is written to each */
   function setItemImg(k, i, id) {
@@ -185,7 +231,7 @@
   function setSpeakerPic(aid, mid) { S.speakerPics = S.speakerPics || {}; if (mid) S.speakerPics[aid] = mid; else delete S.speakerPics[aid]; saveS(); }
   function speakerPic(aid) { return S.speakerPics && S.speakerPics[aid]; }
   var ft;
-  function flash() { var e = $('#saved'); if (e) { e.textContent = 'Saved'; clearTimeout(ft); ft = setTimeout(function () { e.textContent = ''; }, 1400); } }
+  function flash() { var e = $('#saved'); if (e) { var d = new Date(); e.textContent = 'Saved ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); e.classList.add('on'); clearTimeout(ft); ft = setTimeout(function () { e.classList.remove('on'); }, 2600); } }
   var tt;
   /* kind: 'ok' (plays the success sound), 'err' (error sound and vibration), or nothing */
   function toast(m, kind) {
@@ -196,6 +242,7 @@
   }
 
   /* looks: resolved with defaults, so a missing setting never breaks the page */
+  function IS_ADMINVIEW() { return view === 'admin'; }
   function look() {
     var L = S.look || {};
     return {
@@ -205,23 +252,18 @@
     };
   }
   function setLook(key, val) { S.look = S.look || {}; S.look[key] = val; saveS(); applyLook(); }
-  var loadedFonts = {};
+  /* Fonts are local (fonts/fonts.css). Nothing is requested from another site. */
   function loadFont(id) {
-    var f = FONTS.filter(function (x) { return x.id === id; })[0] || FONTS[0];
-    if (!loadedFonts[f.id]) {
-      loadedFonts[f.id] = true;
-      var l = document.createElement('link'); l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?' + f.q + '&display=swap';
-      document.head.appendChild(l);
-    }
-    return f;
+    return FONTS.filter(function (x) { return x.id === id; })[0] || FONTS[0];
   }
   function applyLook() {
     var L = look(), h = document.documentElement, f = loadFont(L.font);
     h.dataset.morph = L.morph;
     h.dataset.glass = L.glass ? 'on' : 'off';
-    h.dataset.motion = L.motion;
-    h.style.setProperty('--size', L.size + '%');
+    var vm = LS.get('mt-vmotion'), vs = parseInt(LS.get('mt-vsize') || '0', 10) || 0;
+    h.dataset.motion = reduce ? 'off' : (['off', 'subtle', 'rich', 'max'].indexOf(vm) >= 0 && !IS_ADMINVIEW() ? vm : L.motion);
+    h.dataset.contrast = LS.get('mt-vcontrast') === '1' && !IS_ADMINVIEW() ? 'high' : '';
+    h.style.setProperty('--size', Math.max(85, Math.min(135, L.size + (IS_ADMINVIEW() ? 0 : vs * 8))) + '%');
     h.style.setProperty('--fd', f.fd); h.style.setProperty('--fb', f.fb); h.style.setProperty('--fwh', f.fwh);
     var m = $('#hdr'); if (m) m.dataset.morph = L.morph;
   }
@@ -436,14 +478,21 @@
     var extra = (S.heroSlides || []).map(function (id) { return imgUrl(id, ''); }).filter(Boolean);
     var all = [hero].concat(extra);
     if (all.length === 1) return '<img src="' + hero + '" alt="" style="' + style + '">';
-    return all.map(function (u, i) { return '<img class="hs' + (i === 0 ? ' on' : '') + '" src="' + u + '" alt="" style="' + style + '">'; }).join('');
+    heroTick = 0;
+    return all.map(function (u, i) { return '<img class="hs' + (i === 0 ? ' on' : '') + '" src="' + u + '" alt="" style="' + style + '">'; }).join('') +
+      '<div class="hdots" role="group" aria-label="Photos">' + all.map(function (u, i) { return '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-hs="' + i + '" aria-label="Photo ' + (i + 1) + ' of ' + all.length + '"></button>'; }).join('') + '</div>';
   }
-  var heroTick = 0;
-  function cycleHero() {
-    var sl = $$('.frame .hs'), mo = document.documentElement.dataset.motion;
-    if (sl.length < 2 || mo === 'off') return;
-    heroTick = (heroTick + 1) % sl.length;
+  var heroTick = 0, heroHold = false;
+  function heroGo(n) {
+    var sl = $$('.frame .hs'); if (sl.length < 2) return;
+    heroTick = (n + sl.length) % sl.length;
     sl.forEach(function (x, i) { x.classList.toggle('on', i === heroTick); });
+    $$('.hdots button').forEach(function (b, i) { b.classList.toggle('on', i === heroTick); });
+  }
+  function cycleHero() {
+    var mo = document.documentElement.dataset.motion;
+    if ($$('.frame .hs').length < 2 || mo === 'off' || heroHold || document.hidden) return;
+    heroGo(heroTick + 1);
   }
   function spkHtml(id) { var m = S.speakerPics && S.speakerPics[id], u = m ? imgUrl(m, '') : ''; return u ? '<img class="spk" src="' + u + '" alt="">' : ''; }
   function extraSocials() {
@@ -479,7 +528,9 @@
     var wa = 'https://wa.me/' + String(C.wa).replace(/\D/g, '');
     var telOf = function (p) { return 'tel:+254' + p.replace(/\D/g, '').replace(/^0/, ''); };
     var vids = VD.map(function (v) { return { t: v.t, d: v.d, src: parseVideo(v.url) }; }).filter(function (v) { return v.src; });
+    var ctx = { B: B, H: H, M: M, PL: PL, P: P, F: F, GV: GV, HW: HW, C: C, T: T, FT: FT, voices: voices, gal: gal, stories: stories, vids: vids, telOf: telOf, wa: wa, lang: lang };
 
+    var ng = $('#navgive'); if (ng) { ng.textContent = H.cta1; ng.setAttribute('data-track', 'donate'); ng.setAttribute('data-d', 'nav'); }
     $('#brand').innerHTML = '<img src="' + logo + '" alt=""><span>' + esc(B.name) + '</span>';
     var nav = [['programmes', 'nav_work', P.length], ['impact', 'nav_impact', 1], ['give', 'nav_give', 1], ['gallery', 'nav_gallery', gal.length], ['voices', 'nav_voices', voices.length], ['videos', 'nav_videos', vids.length], ['how', 'nav_how', 1], ['visit', 'nav_visit', 1]].filter(function (n) { return n[2]; });
     var megaTrig = '<button class="mg-trig" id="mgTrig" aria-expanded="false" aria-controls="mega">' + esc(sec('nav_work')) + I.chev + '</button>';
@@ -509,23 +560,24 @@
     var h = '';
     h += '<section class="hero wrap" id="top"><div class="hgrid lay-' + (H.layout || 'right') + ' anim-' + (H.anim || 'words') + '"><div><p class="eyebrow">' + esc(B.tag) + '</p><h1 id="h1" aria-label="' + esc(H.h1) + '">' +
       H.h1.split(' ').map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--k:' + i + '">' + esc(w) + '</span></span> '; }).join('') +
-      '</h1><p class="lead">' + esc(H.lead) + '</p><div class="acts"><a class="btn btn-p" href="#give" data-track="donate" data-d="hero">' + esc(H.cta1) + '</a><a class="btn btn-s" href="#programmes">' + esc(H.cta2) + '</a></div></div>' +
+      '</h1><p class="lead">' + esc(H.lead) + '</p><div class="acts"><a class="btn btn-p" href="#give" data-track="donate" data-d="hero">' + esc(H.cta1) + '</a><a class="btn btn-s" href="#programmes">' + esc(H.cta2) + '</a></div>' +
+      (F.length ? '<dl class="figs">' + F.slice(0, 3).map(function (f) { var yr = /^\d{4}$/.test(f.n); return '<div><dt class="count" data-count="' + esc(f.n) + '" data-suffix="' + esc(f.s) + '"' + (yr ? ' data-plain="1"' : '') + '>' + esc(yr ? f.n : Number(f.n).toLocaleString('en-US')) + esc(f.s) + '</dt><dd>' + esc(f.l) + '</dd></div>'; }).join('') + '</dl>' : '') + '</div>' +
       '<div class="frame-wrap"><div class="frame r-' + (H.ratio || 'portrait') + (hero ? '' : ' empty') + '">' + heroFrame(hero, focusStyle('hero'), B.name) + ovlHtml('hero') + '</div>' +
-      (F[0] ? '<div class="stat-chip a"><b class="count" data-count="' + esc(F[0].n) + '" data-suffix="' + esc(F[0].s) + '">' + esc(Number(F[0].n).toLocaleString('en-US')) + esc(F[0].s) + '</b><small>' + esc(F[0].l) + '</small></div>' : '') +
-      (F[1] ? '<div class="stat-chip b"><b>' + esc(Number(F[1].n).toLocaleString('en-US')) + esc(F[1].s) + '</b><small>' + esc(F[1].l) + '</small></div>' : '') +
       '</div></div></section>';
-    h += '<div class="pillars wrap-full" aria-label="' + esc(sec('pil_t')) + '">' + PL.map(function (p) { return '<div class="reveal">' + (p.img && imgUrl(p.img, '') ? '<img class="pil-img" src="' + imgUrl(p.img, '') + '" alt="" loading="lazy">' : '') + '<b>' + esc(p.t) + '</b><span>' + esc(p.d) + '</span></div>'; }).join('') + '</div>';
+    h += fill('after:hero', ctx);
     h += '<section class="wrap sec" id="mission"><p class="mission" id="mtext">' + M.text.split(' ').map(function (w) { return '<span class="mw">' + esc(w) + '</span>'; }).join(' ') + '</p></section>';
+    h += fill('after:mission', ctx);
     h += '<section class="wrap sec" id="programmes"><h2 class="title reveal">' + esc(sec('prog_t')) + '</h2><p class="intro reveal">' + esc(sec('prog_i')) + '</p><div class="grid g3 bento">' +
       P.map(function (p, i) { return cardHtml(p, i, false); }).join('') + '</div></section>';
     h += '<section class="sec" id="impact"><div class="band"><div class="wrap" style="padding-block:clamp(56px,8vw,92px)"><h2 class="title reveal">' + esc(sec('imp_t')) + '</h2><p class="intro reveal">' + esc(sec('imp_i')) + '</p><div class="grid g3 fig-grid">' +
       F.map(function (f, i) { return '<div class="card reveal" style="--i:' + i + '"><p class="fig count" data-count="' + esc(f.n) + '" data-suffix="' + esc(f.s) + '"' + (/^\d{4}$/.test(f.n) ? ' data-plain="1"' : '') + '>0</p><p class="fig-label">' + esc(f.l) + (f.src ? '<small class="fig-src">' + esc(f.src) + '</small>' : '') + '</p></div>'; }).join('') + '</div></div></div></section>';
-    h += '<section class="wrap sec" id="give"><div class="donate">' + donateInner(GV, donateImg).replace('class="card donate-card"', 'class="card donate-card reveal"') +
+    h += '<section class="wrap sec" id="give"><div class="donate">' + (MT.giveHtml ? MT.giveHtml(GV, donateImg, ctx) : donateInner(GV, donateImg)).replace('class="card donate-card"', 'class="card donate-card reveal"') +
       '<div class="card reveal"><h3>' + esc(sec('give_call')) + '</h3>' + C.phones.map(function (p) { return '<a class="clink" href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + I.phone + '<span>' + esc(p) + '</span></a>'; }).join('') +
       (GV.mpesa ? '<p style="margin-top:14px"><b>M-Pesa:</b> ' + esc(GV.mpesa) + '</p>' : '') + (GV.account ? '<p><b>Account:</b> ' + esc(GV.account) + '</p>' : '') + '</div></div></section>';
+    h += fill('after:give', ctx);
     if (gal.length) {
       h += '<section class="wrap sec" id="gallery"><h2 class="title reveal">' + esc(sec('gal_t')) + '</h2><p class="intro reveal">' + esc(sec('gal_i')) + '</p><div class="gal">' +
-        gal.map(function (g) { return '<figure data-src="' + urlOf(g.m) + '" data-cat="' + esc(labelOf(g.cat)) + '"><img src="' + urlOf(g.m) + '" alt="" loading="lazy"><figcaption>' + esc(labelOf(g.cat)) + '</figcaption></figure>'; }).join('') + '</div></section>';
+        gal.map(function (g) { return '<figure data-src="' + urlOf(g.m) + '" data-cat="' + esc(labelOf(g.cat)) + '"><img src="' + urlOf(g.m) + '" alt="' + esc(g.m.desc || '') + '" loading="lazy" decoding="async"><figcaption>' + esc(labelOf(g.cat)) + '</figcaption></figure>'; }).join('') + '</div></section>';
     }
     if (voices.length) {
       h += '<section class="wrap sec" id="voices"><h2 class="title reveal">' + esc(sec('voi_t')) + '</h2><p class="intro reveal">' + esc(sec('voi_i')) + '</p><div class="grid g2">' +
@@ -540,6 +592,7 @@
     }
     h += '<section class="wrap sec" id="how"><h2 class="title reveal">' + esc(sec('how_t')) + '</h2><div class="grid g3 how">' +
       HW.map(function (x, i) { return '<div class="card lift reveal"><span class="num">0' + (i + 1) + '</span><h3>' + esc(x.t) + '</h3><p class="muted" style="margin:0">' + esc(x.d) + '</p></div>'; }).join('') + '</div></section>';
+    h += fill('after:how', ctx);
     h += '<section class="wrap sec" id="visit"><h2 class="title reveal">' + esc(sec('vis_t')) + '</h2><div class="grid g2" style="margin-top:1.2em"><div class="card reveal">' +
       C.phones.map(function (p) { return '<a class="clink" href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + I.phone + '<span>' + esc(p) + '</span></a>'; }).join('') +
       '<a class="clink" href="mailto:' + esc(C.email) + '">' + I.mail + '<span>' + esc(C.email) + '</span></a>' +
@@ -551,7 +604,9 @@
       '<div class="field"><span class="lbl">' + esc(sec('c_sig')) + '</span><div class="sig-box"><canvas id="sig" aria-label="Signature pad"></canvas><button type="button" class="sig-clear" id="sigclr">' + esc(sec('c_sig_clear')) + '</button></div><p class="err" id="sige" hidden></p></div>' +
       '<div class="check"><input type="checkbox" id="cc"><label for="cc">' + esc(sec('c_consent')) + '</label><span></span><p class="err" id="cce" hidden></p></div>' +
       '<button class="btn btn-b" type="submit" style="justify-self:start">' + esc(sec('c_send')) + '</button></form></div></section>';
+    h += fill('after:share', ctx);
     $('#main').innerHTML = h;
+    $('#topslot').innerHTML = fill('top', ctx);
     $('#h1').classList.add('x');
     langMenu();
     afterRender();
@@ -587,6 +642,7 @@
     onScroll();
     applyTheme(LS.get('mt-theme') || 'system');
     if (location.hash && location.hash.charAt(1) !== '/') { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    emit('site:rendered', { lang: lang });
   }
 
   /* mega menu: opens on hover (fine pointers), on tap (touch), closes on leave or Escape */
@@ -791,6 +847,7 @@
     var h = location.hash, adm = h.indexOf('#/admin') === 0, was = view;
     $('#site').hidden = adm;
     $('#admin').hidden = !adm;
+    document.body.classList.toggle('in-admin', adm);
     if (adm) { view = 'admin'; document.body.classList.remove('nav-hidden'); if (window.MT && MT.enterAdmin) MT.enterAdmin(); scrollTo(0, 0); }
     else {
       view = 'site';
@@ -808,6 +865,7 @@
     applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, loadFont: loadFont, focusStyle: focusStyle,
     themeSeg: themeSeg, placeSeg: placeSeg, langMenu: langMenu, labelOf: labelOf, reduce: reduce, phone: phone, IS_PREVIEW: IS_PREVIEW,
     cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, track: track, events: events, visits: visits, dayKey: dayKey,
+    slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
     renderSite: renderSite, route: route, adminOn: adminOn, syncDarkBtn: syncDarkBtn, savePrefs: savePrefs, uuid: uuid,
     comments: function () { return window.__MT_ADMIN_COMMENTS || jget('mt-comments', []); }, sec: sec, SECS: SECS, setHidden: setHidden, deviceId: deviceId, svgp: svgp, PICO: PICO
   };

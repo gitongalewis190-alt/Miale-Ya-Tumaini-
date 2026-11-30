@@ -157,6 +157,7 @@ html[data-glass=off] .tinted-card { background: var(--surface-2) !important; }
 [data-motion=off] .mission .mw { opacity: 1; }
 
 /* ============ 4 · BASE ============ */
+*, *::before, *::after { box-sizing: border-box; }   /* without this, every .wrap section was 32px wider than a phone screen */
 html { scroll-behavior: smooth; scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; font-size: var(--size, 100%); }
 body {
   margin: 0; font: 400 1rem/1.65 var(--fb); color: var(--ink); background: var(--bg);
