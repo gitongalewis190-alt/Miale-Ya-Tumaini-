@@ -1,5 +1,18 @@
 # CHANGES · this version
 
+## Database set up (2026-12-01): new project, production-shaped, admin still open for testing
+
+- Project **Miale ua tumaini** (ref `jgnzncnhogxqivqbdqpl`, eu-west-1) was empty. Built from scratch: 8 tables, 5 indexes, 8 functions, row-level security on every table, explicit privileges, and a public `media` storage bucket (50 MB, images and audio only). The exact SQL is `supabase/schema.sql`.
+- `config.js` now points at the new project (publishable key only).
+- **Testing switch.** With login off, "admin only" rules would refuse every save. So `public.is_admin()` also returns true while `app_config.dev_open_admin = true`. Saves, uploads and moderation all really work. One SQL line turns it off (ARCHITECTURE.md section 7). While on, the database-level privacy of unapproved comments, unconsented photo rows and events is suspended; the website itself still hides them.
+- Comment **signatures** are now unreadable through the table API for every role. Admins read them through `admin_comments()`; `supabase-client.js` was changed to do so.
+- New data-management functions: `purge_events(days)` and `redact_event_phones()` (admin only), wrapped as `MTDB.purgeEvents` and `MTDB.redactPhones`.
+- Found: new Supabase projects give the API roles no table access by default; grants were added on purpose, and default privileges for future tables stay closed.
+- **Tested** at the database level as the anonymous role with the switch on (16 checks: event insert, comment send, no self-approval, signature blocked, content save, media insert, private table hidden, purge) and with it off (production rules: no unconsented media, no unapproved comments, no event reads, no writes). All passed and the test data was rolled back. Advisor: no errors; the warnings are the intended callable functions.
+- **Not tested:** the website talking to the database over the network. This sandbox cannot reach Supabase. First real check: open the site and `/#/admin`, change a headline, reload in a private window.
+
+---
+
 ## Round 5 · from UI to UX: return visits, data management, current web features
 
 Checked in headless Chromium (recipe in ARCHITECTURE.md section 8): zero page errors, all 28 admin pages open, 390px has no horizontal scroll (public, Storage, Records), Still motion works, English and Kiswahili. Not checked: a real phone, sound, and how the View Transition cross-fade actually looks (it runs without errors; it was not inspected by eye).

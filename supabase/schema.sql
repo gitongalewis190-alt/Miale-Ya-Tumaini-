@@ -1,11 +1,26 @@
--- Miale ya Tumaini · database schema
--- Run once in Supabase > SQL Editor (or apply as a migration). Safe to re-run.
+-- Miale ya Tumaini · database schema (project "Miale ua tumaini", ref jgnzncnhogxqivqbdqpl, eu-west-1)
+-- APPLIED to the live project on 2026-12-01 and tested. This file is the exact record of what was applied. Safe to re-run.
+--
+-- TESTING SWITCH: public.app_config key 'dev_open_admin' = true makes public.is_admin() true for everyone, so the admin works
+-- without signing in and every save is really stored. While it is on, anyone holding the site's public key can edit content and
+-- read unapproved comments, unconsented photo rows and the event log through the API. The website still hides them from visitors.
+-- To go to production (the LAST step, together with devOpenAdmin:false in config.js):
+--     update public.app_config set value = 'false'::jsonb where key = 'dev_open_admin';
+-- Nothing else changes: the same policies then require a real admin account.
 
+-- ===== tables =====
 create table if not exists public.admins (
   user_id uuid primary key references auth.users(id) on delete cascade,
   email text,
   created_at timestamptz not null default now()
 );
+
+create table if not exists public.app_config (          -- private: no API access, read only by the functions below
+  key text primary key,
+  value jsonb not null,
+  updated_at timestamptz not null default now()
+);
+insert into public.app_config (key, value) values ('dev_open_admin', 'true'::jsonb) on conflict (key) do nothing;
 
 create table if not exists public.site_settings (
   key text primary key,
@@ -45,30 +60,42 @@ create table if not exists public.comments (
 create table if not exists public.events (
   id bigint generated always as identity primary key,
   kind text not null check (char_length(kind) <= 30),
-  detail text check (char_length(detail) <= 200),
-  device_hash text,
+  detail text check (char_length(detail) <= 200),     -- a gift report may hold a donor phone number: personal data
+  device_hash text check (char_length(device_hash) <= 80),
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.visits (
   id bigint generated always as identity primary key,
-  device_hash text,
+  device_hash text check (char_length(device_hash) <= 80),
   device_kind text check (device_kind in ('m','d')),
-  lang text,
+  lang text check (char_length(lang) <= 8),
   created_at timestamptz not null default now()
 );
 
 create table if not exists public.visitor_prefs (
   id bigint generated always as identity primary key,
-  device_hash text,
-  prefs jsonb not null default '{}'::jsonb,
+  device_hash text check (char_length(device_hash) <= 80),
+  prefs jsonb not null default '{}'::jsonb check (pg_column_size(prefs) <= 2000),
   created_at timestamptz not null default now()
 );
 
--- helper functions
+create index if not exists comments_approved_created_idx on public.comments (approved, created_at desc);
+create index if not exists events_created_idx on public.events (created_at desc);
+create index if not exists events_kind_created_idx on public.events (kind, created_at desc);
+create index if not exists visits_created_idx on public.visits (created_at desc);
+create index if not exists media_kind_created_idx on public.media (kind, created_at);
+
+-- ===== functions =====
+create or replace function public.dev_mode() returns boolean
+language sql stable security definer set search_path = public as $$
+  select coalesce((select (value)::text = 'true' from public.app_config where key = 'dev_open_admin'), false);
+$$;
+
+-- every "admin only" rule asks this: a signed-in admin, or anyone while dev mode is on
 create or replace function public.is_admin() returns boolean
 language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.admins where user_id = auth.uid());
+  select public.dev_mode() or exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
 create or replace function public.admin_exists() returns boolean
@@ -76,14 +103,13 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.admins);
 $$;
 
--- the first signed-in account becomes the admin. Works only while no admin exists.
+-- the first signed-in account becomes the owner. Works only while no admin exists.
 create or replace function public.claim_admin() returns boolean
 language plpgsql security definer set search_path = public as $$
 begin
   if auth.uid() is null then raise exception 'Create the account first'; end if;
   if exists (select 1 from public.admins) then return false; end if;
-  insert into public.admins (user_id, email)
-  select u.id, u.email from auth.users u where u.id = auth.uid();
+  insert into public.admins (user_id, email) select u.id, u.email from auth.users u where u.id = auth.uid();
   return true;
 end $$;
 
@@ -92,8 +118,38 @@ language sql security definer set search_path = public as $$
   update public.media set plays = plays + 1 where id = p_id and kind = 'audio';
 $$;
 
--- row level security
-alter table public.admins enable row level security;          -- no policies: only the functions read it
+-- admin reads of comments including the private signature
+create or replace function public.admin_comments() returns setof public.comments
+language sql stable security definer set search_path = public as $$
+  select * from public.comments where public.is_admin() order by created_at desc limit 500;
+$$;
+
+-- data management
+create or replace function public.purge_events(p_days integer) returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  if p_days is null or p_days < 1 then raise exception 'Give a number of days of 1 or more'; end if;
+  delete from public.events where created_at < now() - make_interval(days => p_days);
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+create or replace function public.redact_event_phones() returns integer
+language plpgsql security definer set search_path = public as $$
+declare n integer;
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  update public.events set detail = regexp_replace(detail, '\s·\s[+0-9]{9,14}$', ' · (phone removed)')
+   where kind = 'donate' and detail ~ '\s·\s[+0-9]{9,14}$';
+  get diagnostics n = row_count;
+  return n;
+end $$;
+
+-- ===== row level security =====
+alter table public.admins enable row level security;          -- no policies: nobody reads it through the API
+alter table public.app_config enable row level security;      -- no policies: private
 alter table public.site_settings enable row level security;
 alter table public.media enable row level security;
 alter table public.comments enable row level security;
@@ -106,104 +162,82 @@ create policy "settings public read" on public.site_settings for select using (t
 drop policy if exists "settings admin write" on public.site_settings;
 create policy "settings admin write" on public.site_settings for all using (public.is_admin()) with check (public.is_admin());
 
--- photos without consent are hidden from the public by this policy
+-- photos without consent are hidden from the public by the database itself
 drop policy if exists "media public read consented" on public.media;
 create policy "media public read consented" on public.media for select using (consent = true or public.is_admin());
 drop policy if exists "media admin write" on public.media;
 create policy "media admin write" on public.media for all using (public.is_admin()) with check (public.is_admin());
 
--- =====================================================================================================
--- PART 2 · access rules for comments, analytics and storage
--- The original file was cut off at this point (mid-statement). This part was rewritten from the rules in
--- JOURNEY.md section 6 and 7 and DATA.md. It was NOT applied by the person who wrote it.
--- BEFORE RUNNING: compare with the live project (Supabase > Authentication > Policies). Each statement is safe to
--- re-run (drop policy if exists, then create).
--- =====================================================================================================
-
--- comments: anyone may send one, it starts hidden; the public reads only approved ones; only an admin changes or deletes.
+-- comments: anyone may send one (it starts hidden); the public reads approved ones; an admin moderates
 drop policy if exists "comments visitor insert" on public.comments;
-create policy "comments visitor insert" on public.comments for insert to anon, authenticated
-  with check (approved = false and consent = true and approved_at is null);
+create policy "comments visitor insert" on public.comments for insert with check (approved = false and consent = true and approved_at is null);
 drop policy if exists "comments public read approved" on public.comments;
-create policy "comments public read approved" on public.comments for select to anon, authenticated
-  using (approved = true or public.is_admin());
+create policy "comments public read approved" on public.comments for select using (approved = true or public.is_admin());
 drop policy if exists "comments admin update" on public.comments;
-create policy "comments admin update" on public.comments for update to authenticated
-  using (public.is_admin()) with check (public.is_admin());
+create policy "comments admin update" on public.comments for update using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "comments admin delete" on public.comments;
-create policy "comments admin delete" on public.comments for delete to authenticated
-  using (public.is_admin());
--- the signature is for admins only: the public role is not allowed to read that column at all
-revoke select on public.comments from anon;
-grant select (id, name, message, approved, created_at, approved_at) on public.comments to anon;
+create policy "comments admin delete" on public.comments for delete using (public.is_admin());
 
--- events, visits and visitor preferences: visitors may add rows, only an admin may read them.
--- NOTE: events.detail can now hold a donor's phone number ("Gift sent KSh 1,000 via till . 0712...") when a visitor
--- chooses to add one on the giving card. It is personal data. Keep it admin-read-only and delete old rows (see DATA.md).
+-- analytics: visitors add rows; an admin reads and cleans
 drop policy if exists "events visitor insert" on public.events;
-create policy "events visitor insert" on public.events for insert to anon, authenticated with check (true);
+create policy "events visitor insert" on public.events for insert with check (true);
 drop policy if exists "events admin read" on public.events;
-create policy "events admin read" on public.events for select to authenticated using (public.is_admin());
+create policy "events admin read" on public.events for select using (public.is_admin());
+drop policy if exists "events admin update" on public.events;
+create policy "events admin update" on public.events for update using (public.is_admin()) with check (public.is_admin());
 drop policy if exists "events admin delete" on public.events;
-create policy "events admin delete" on public.events for delete to authenticated using (public.is_admin());
+create policy "events admin delete" on public.events for delete using (public.is_admin());
 
 drop policy if exists "visits visitor insert" on public.visits;
-create policy "visits visitor insert" on public.visits for insert to anon, authenticated with check (true);
+create policy "visits visitor insert" on public.visits for insert with check (true);
 drop policy if exists "visits admin read" on public.visits;
-create policy "visits admin read" on public.visits for select to authenticated using (public.is_admin());
+create policy "visits admin read" on public.visits for select using (public.is_admin());
+drop policy if exists "visits admin delete" on public.visits;
+create policy "visits admin delete" on public.visits for delete using (public.is_admin());
 
 drop policy if exists "prefs visitor insert" on public.visitor_prefs;
-create policy "prefs visitor insert" on public.visitor_prefs for insert to anon, authenticated with check (true);
+create policy "prefs visitor insert" on public.visitor_prefs for insert with check (true);
 drop policy if exists "prefs admin read" on public.visitor_prefs;
-create policy "prefs admin read" on public.visitor_prefs for select to authenticated using (public.is_admin());
+create policy "prefs admin read" on public.visitor_prefs for select using (public.is_admin());
+drop policy if exists "prefs admin delete" on public.visitor_prefs;
+create policy "prefs admin delete" on public.visitor_prefs for delete using (public.is_admin());
 
--- function access: claim_admin only for signed-in users; the three helpers the policies call stay callable
-revoke all on function public.claim_admin() from public, anon;
+-- ===== privileges. New projects give the API roles NO table access, so everything is granted on purpose. =====
+-- (row level security above still decides which rows each role may touch)
+grant usage on schema public to anon, authenticated;
+revoke all on public.admins from anon, authenticated;
+revoke all on public.app_config from anon, authenticated;
+grant select, insert, update, delete on public.site_settings to anon, authenticated;
+grant select, insert, update, delete on public.media to anon, authenticated;
+grant insert, update, delete on public.comments to anon, authenticated;
+revoke select on public.comments from anon, authenticated;
+grant select (id, name, message, approved, created_at, approved_at) on public.comments to anon, authenticated;   -- not the signature
+grant select, insert, update, delete on public.events to anon, authenticated;
+grant select, insert, delete on public.visits to anon, authenticated;
+grant select, insert, delete on public.visitor_prefs to anon, authenticated;
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on functions from anon, authenticated;
+
+-- functions: nothing is callable unless listed. Each one checks is_admin() itself where it should.
+revoke execute on all functions in schema public from public, anon, authenticated;
+grant execute on function public.is_admin() to anon, authenticated;
+grant execute on function public.admin_exists() to anon, authenticated;
+grant execute on function public.increment_plays(uuid) to anon, authenticated;
+grant execute on function public.admin_comments() to anon, authenticated;
+grant execute on function public.purge_events(integer) to anon, authenticated;
+grant execute on function public.redact_event_phones() to anon, authenticated;
 grant execute on function public.claim_admin() to authenticated;
-grant execute on function public.is_admin(), public.admin_exists(), public.increment_plays(uuid) to anon, authenticated;
 
--- storage: one public bucket called media. Anyone can open a file by its address; only an admin can add, change or remove files.
-insert into storage.buckets (id, name, public) values ('media', 'media', true) on conflict (id) do nothing;
+-- ===== storage: one public bucket "media" (50 MB per file, images and audio only) =====
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('media', 'media', true, 52428800,
+  array['image/jpeg','image/png','image/webp','image/gif','image/avif',
+        'audio/mpeg','audio/mp3','audio/wav','audio/x-wav','audio/mp4','audio/x-m4a','audio/aac','audio/ogg','audio/webm'])
+on conflict (id) do update set public = excluded.public, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
 drop policy if exists "media files admin insert" on storage.objects;
-create policy "media files admin insert" on storage.objects for insert to authenticated
-  with check (bucket_id = 'media' and public.is_admin());
+create policy "media files admin insert" on storage.objects for insert with check (bucket_id = 'media' and public.is_admin());
 drop policy if exists "media files admin update" on storage.objects;
-create policy "media files admin update" on storage.objects for update to authenticated
-  using (bucket_id = 'media' and public.is_admin()) with check (bucket_id = 'media' and public.is_admin());
+create policy "media files admin update" on storage.objects for update using (bucket_id = 'media' and public.is_admin()) with check (bucket_id = 'media' and public.is_admin());
 drop policy if exists "media files admin delete" on storage.objects;
-create policy "media files admin delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'media' and public.is_admin());
-
-
--- =====================================================================================================
--- ROUND 5 PROPOSAL · NOT APPLIED · do not run until the owner has reviewed it against the live project.
--- Round 5 keeps gift-report status/notes and retention on the device (localStorage). These two blocks would
--- make them shared and enforce retention in the database. Phone numbers in events.detail are personal data
--- (Kenya Data Protection Act, 2019).
--- =====================================================================================================
--- 1) Gift-report workflow shared between staff (status: new / matched / thanked, plus a private note).
--- create table if not exists public.gift_status (
---   event_id bigint primary key references public.events(id) on delete cascade,
---   status text not null default 'new' check (status in ('new','matched','thanked')),
---   note text check (char_length(note) <= 200),
---   updated_at timestamptz not null default now()
--- );
--- alter table public.gift_status enable row level security;
--- create policy "gift_status admin all" on public.gift_status for all to authenticated using (public.is_admin()) with check (public.is_admin());
---
--- 2) Retention: delete old events, or just blank the phone digits. Admin-only, called from Storage & data.
--- create or replace function public.purge_events(days int, redact_only boolean default false) returns int
--- language plpgsql security definer set search_path = public as $$
--- declare n int;
--- begin
---   if not public.is_admin() then raise exception 'admin only'; end if;
---   if redact_only then
---     update public.events set detail = regexp_replace(detail, '(\+?254|0)[ -]?[17][0-9]{2}[ -]?[0-9]{3}[ -]?[0-9]{3}', '[phone removed]', 'g')
---       where created_at < now() - make_interval(days => days) and detail ~ '[17][0-9]{2}[ -]?[0-9]{3}[ -]?[0-9]{3}';
---   else
---     delete from public.events where created_at < now() - make_interval(days => days);
---   end if;
---   get diagnostics n = row_count; return n;
--- end $$;
--- revoke all on function public.purge_events(int, boolean) from public, anon;
--- grant execute on function public.purge_events(int, boolean) to authenticated;
+create policy "media files admin delete" on storage.objects for delete using (bucket_id = 'media' and public.is_admin());

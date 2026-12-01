@@ -92,14 +92,20 @@ Then put the page in the menu: add `{ id: 'partners', page: 1 }` to `TREE` in `a
 
 ## 7. Turning sign-in on (do this last)
 
-Sign-in is off while the site is tested (`devOpenAdmin: true` in `config.js`). Database writes need a real admin session, so with it off, content saves stay on the device. To switch on:
+The database is live and set up (project "Miale ua tumaini", `supabase/schema.sql` records exactly what was applied). Sign-in is off while the site is tested, and saves ARE stored, because of a two-part testing switch:
 
-1. In Supabase > Authentication > Providers > Email decide whether the first account must confirm its email. Set the site URL under URL Configuration.
-2. Make sure `supabase/schema.sql` has been applied, **including part 2** (compare with the live policies first).
-3. In `config.js` set `devOpenAdmin: false`. Commit.
-4. Open `/#/admin` straight away and create the owner account (the first account becomes the owner).
-5. Make one change, reload in a private window, and confirm it appears for a visitor. Upload one photo with consent ticked and one without; only the first should show.
-6. Tick "Sign-in is switched on" in the Launch checklist (it ticks itself once `devOpenAdmin` is false).
+- `devOpenAdmin: true` in `config.js` (the page skips the login screen), and
+- `app_config` key `dev_open_admin = true` in the database (`public.is_admin()` returns true for everyone).
+
+While both are on, anyone holding the public key can edit content and read unapproved comments, unconsented photo rows and the event log through the API. The page still hides them from visitors. Test data only.
+
+To go to production, in this order:
+1. Supabase > Authentication > Providers > Email: decide whether the first account must confirm its email. Set the site URL under URL Configuration.
+2. Open `/#/admin` and create the owner account (the first account becomes the owner via `claim_admin()`). Confirm it can save.
+3. Run in the SQL editor: `update public.app_config set value = 'false'::jsonb where key = 'dev_open_admin';`
+4. In `config.js` set `devOpenAdmin: false`. Commit and push.
+5. In a private window confirm a visitor can read the site and send a comment, and cannot see unapproved comments or unconsented photos. Upload one photo with consent ticked and one without; only the first should show.
+6. The Launch checklist item "Sign-in is switched on" ticks itself.
 
 ## 8. Testing
 

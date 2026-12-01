@@ -41,3 +41,6 @@ Suggested tables when the time comes: content_entries (locale, key, value JSON),
 - IndexedDB `miale-snapshots` (store `s`: `{id, name, t, c}`), the last 20 restore points of `S.c`. Colours/looks/photo placement are not in them.
 - Retention and redaction act on the device's `mt-events`. **Proposal, not applied**: `gift_status` table and `purge_events()` function at the end of `supabase/schema.sql`, so status and retention can work on the database events too.
 - Import (Storage & data) accepts the existing export JSON, validates it, saves a restore point, then writes content through `MT.setG` and merges comments/events/visits without deleting.
+
+## Live database (2026-12-01)
+Applied and tested: see `supabase/schema.sql`. Comment signatures are readable only through `admin_comments()`. `purge_events(days)` and `redact_event_phones()` handle retention of gift-report phone numbers. While `app_config.dev_open_admin` is true every "admin" rule is open (testing). The earlier note that part 2 was unapplied is obsolete.

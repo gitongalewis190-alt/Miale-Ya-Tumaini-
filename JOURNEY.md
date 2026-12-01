@@ -70,3 +70,6 @@ A static site (HTML, CSS, vanilla JavaScript) with a public page for visitors an
 - Sign-in was kept off for testing, on purpose. It is step 7 of ARCHITECTURE.md and a line in the Launch checklist.
 - Found on the way: a missing `box-sizing` rule that clipped every section on phones, a stretched back-to-top arrow, and a truncated `schema.sql`.
 - 49 additions are listed in CHANGES.md. Safety additions (Leave quickly, help lines, Privacy text) are flagged in CONTENT-TODO.md for the organisation to confirm.
+
+## 11. New database
+The original Supabase project was replaced by a new, empty one ("Miale ua tumaini"). It was built from `supabase/schema.sql`, with a database-side testing switch so the admin works without sign-in while saves are really stored. Sign-in is the last step (ARCHITECTURE.md section 7).

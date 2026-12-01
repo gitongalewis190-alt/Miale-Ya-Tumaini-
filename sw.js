@@ -1,7 +1,7 @@
 /* Miale ya Tumaini · service worker
    Precaches the shell and serves offline.html for navigations when offline.
    Bump CACHE_NAME whenever a shell file changes. */
-const CACHE_NAME = 'miale-shell-v10';
+const CACHE_NAME = 'miale-shell-v11';
 const SHELL = ['./', './index.html', './styles.css', './css/site.css', './css/admin2.css', './config.js', './supabase-client.js', './app.js', './ux.js', './admin.js', './offline.html',
   './modules/comfort.js', './modules/notice.js', './modules/story.js', './modules/give.js', './modules/faq.js', './modules/help.js', './modules/share.js', './modules/polish.js', './modules/retain.js', './modules/modern.js',
   './admin-modules/pages.js', './admin-modules/data.js', './admin-modules/records.js', './admin-modules/shell.js', './vendor/supabase.min.js', './vendor/qrcode.js',
