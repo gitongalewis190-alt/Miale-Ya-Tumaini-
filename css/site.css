@@ -200,3 +200,60 @@ html, body { max-width: 100%; overflow-x: clip; }
 .frame-fallback { max-width: 100%; box-sizing: border-box; }
 /* back-to-top: the arrow is a small icon inside the square (an older ring rule had stretched it over the whole button) */
 .totop i svg { position: static; inset: auto; width: 20px; height: 20px; transform: none; }
+
+/* ===== 15 · round 5: return visits, what's new, give later, modern CSS =====
+   Solid colours only. Every animation below is wrapped so it is absent in Still motion and with prefers-reduced-motion. */
+.retain { position: fixed; left: 16px; bottom: 16px; z-index: 120; max-width: min(380px, calc(100vw - 32px)); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-lg, 16px); padding: 14px 44px 14px 16px; box-shadow: 0 8px 28px rgba(14, 20, 32, .16); }
+.retain[hidden] { display: none; }
+.retain:not(:has(*)) { display: none; }
+.rt-line { margin: 0 0 6px; font-size: .94rem; line-height: 1.45; }
+.rt-line:last-of-type { margin-bottom: 0; }
+.rt-k { font-weight: 700; }
+.retain .linkbtn { font: inherit; font-weight: 600; color: var(--blue); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; }
+.rt-x { position: absolute; right: 6px; top: 6px; width: 34px; height: 34px; background: transparent; border: 0; color: inherit; }
+.rt-x svg { width: 16px; height: 16px; }
+@media (max-width: 760px) { .retain { bottom: 84px; left: 12px; } }
+.pmark { position: absolute; top: 12px; right: 12px; font-size: .74rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+.pmark[data-s="saved"] { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.card[data-p] { position: relative; }
+.card[data-p]:has(.pmark[data-s="saved"]) { border-color: var(--accent); }
+.dlg-rel { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+.dlg-rel h3 { font-size: 1rem; margin: 0 0 10px; }
+.rt-prog { margin: 0 0 12px; font-size: .86rem; color: var(--muted); }
+.rel-list { display: grid; gap: 10px; }
+.rel-card { text-align: left; display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; min-height: 44px; }
+.rel-card b { font-size: .98rem; }
+.rel-card span { font-size: .86rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.rel-card:hover, .rel-card:focus-visible { border-color: var(--accent); }
+.whatsnew { padding-block: 8px 0; }
+.whatsnew h2 { font: 700 .82rem/1 var(--fb); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.whatsnew ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.whatsnew li { display: flex; gap: 12px; flex-wrap: wrap; font-size: .95rem; }
+.whatsnew time { font-weight: 700; color: var(--blue); white-space: nowrap; }
+.whatsnew a { color: var(--blue); font-weight: 600; margin-left: 6px; }
+.remind { padding-block: 0 8px; }
+.remind .card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 18px 22px; }
+.remind h3 { margin: 0 0 4px; font-size: 1.05rem; }
+.remind p { margin: 0; max-width: 52ch; }
+.rm-act { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.rm-set { font-weight: 600; }
+/* instant state: a solid placeholder shows while the page is being drawn, so nothing flashes empty */
+#main:empty { min-height: 80vh; }
+#main:empty::before { content: ""; display: block; max-width: 1100px; height: 46vh; margin: 28px auto; border-radius: 24px; background: var(--surface-2, #ece7da); }
+@media (prefers-reduced-motion: no-preference) { html:not([data-motion=off]) #main:empty::before { animation: skelPulse 1.4s ease-in-out infinite alternate; } }
+@keyframes skelPulse { from { opacity: .55; } to { opacity: 1; } }
+.pthumb, .gal figure { background: var(--surface-2); }
+/* below-the-fold sections are only laid out when near the screen (the pinned chapters are left alone) */
+#gallery, #voices, #videos, #how, #visit, #faq, #help, #volunteer, #share, .foot { content-visibility: auto; contain-intrinsic-size: auto 560px; }
+/* container query: programme cards go compact when their own column is narrow */
+#programmes .grid { container: progs / inline-size; }
+@container progs (max-width: 520px) {
+  #programmes .card.click { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; align-items: start; }
+  #programmes .card.click > .ico, #programmes .card.click > .pthumb { grid-row: 1 / span 3; grid-column: 1; }
+  #programmes .card.click > h3, #programmes .card.click > p, #programmes .card.click > .more { grid-column: 2; }
+}
+/* View Transitions: a short cross-fade, absent in Still motion */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+[data-motion=off]::view-transition-group(*), [data-motion=off]::view-transition-old(*), [data-motion=off]::view-transition-new(*) { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+@media print { .retain, .whatsnew, .remind, .dlg-rel { display: none !important; } }

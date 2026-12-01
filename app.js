@@ -433,7 +433,9 @@
       if (th && a && a.offsetWidth) { p.style.setProperty('--x', a.offsetLeft + 'px'); p.style.setProperty('--w', a.offsetWidth + 'px'); }
     });
   }
-  function setLang(l) { setLangValue(l); if (view === 'site') renderSite(); else if (window.MT && MT.refreshAdmin) MT.refreshAdmin(); }
+  /* View Transitions: progressive. Falls back to a plain call; never used in Still motion. */
+  function vt(fn) { try { if (document.startViewTransition && !reduce && document.documentElement.dataset.motion !== 'off') { document.startViewTransition(fn); return; } } catch (e) {} fn(); }
+  function setLang(l) { setLangValue(l); if (view === 'site') vt(renderSite); else if (window.MT && MT.refreshAdmin) MT.refreshAdmin(); }
   function langMenu() {
     var m = $('#langmenu');
     m.innerHTML = [['en', 'English'], ['sw', 'Kiswahili']].map(function (x) {
@@ -751,9 +753,14 @@
   /* programme details dialog. Also used by the admin's "open as visitor" button. */
   function openDlg(i) {
     var p = get('programmes')[i]; if (!p) return;
+    if ($('#dlg').open) { vt(function () { openDlgNow(i, p); }); return; }
+    openDlgNow(i, p);
+  }
+  function openDlgNow(i, p) {
     $('#dlgbody').innerHTML = '<button class="ibtn x" aria-label="Close" id="dx">' + I.close + '</button><div class="ico">' + svgp(PICO[i % 6]) + '</div><h2 style="font-size:1.9rem">' + esc(p.t) + '</h2><p class="muted" style="font-size:1.05rem">' + esc(p.more || p.d) + '</p><a class="btn btn-p" href="#give" id="dgo">' + esc(get('hero').cta1) + '</a>' + '<div class="dlg-acts"><button class="btn btn-ghost btn-sm" id="dshare" type="button">Share</button><button class="btn btn-ghost btn-sm" id="dprint" type="button">Print</button></div>';
     var d = $('#dlg'); if (!d.open) d.showModal();
     track('prog', p.t);
+    emit('dialog:programme', { i: i, p: p });
     $('#dx').onclick = function () { d.close(); };
     $('#dgo').onclick = function () { d.close(); };
     $('#dshare').onclick = function () {
@@ -864,7 +871,7 @@
     ovlHtml: ovlHtml, setItemImg: setItemImg, setOverlay: setOverlay, getIn: getIn, setSpeakerPic: setSpeakerPic, speakerPic: speakerPic, MEDIA: function () { return MEDIA; }, loadMedia: loadMedia, byId: byId, urlOf: urlOf, imgUrl: imgUrl, mPut: mPut, mDel: mDel, shrink: shrink, fmt: fmt, uid: uid,
     applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, loadFont: loadFont, focusStyle: focusStyle,
     themeSeg: themeSeg, placeSeg: placeSeg, langMenu: langMenu, labelOf: labelOf, reduce: reduce, phone: phone, IS_PREVIEW: IS_PREVIEW,
-    cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, track: track, events: events, visits: visits, dayKey: dayKey,
+    vt: vt, cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, track: track, events: events, visits: visits, dayKey: dayKey,
     slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
     renderSite: renderSite, route: route, adminOn: adminOn, syncDarkBtn: syncDarkBtn, savePrefs: savePrefs, uuid: uuid,
     comments: function () { return window.__MT_ADMIN_COMMENTS || jget('mt-comments', []); }, sec: sec, SECS: SECS, setHidden: setHidden, deviceId: deviceId, svgp: svgp, PICO: PICO

@@ -15,9 +15,9 @@ config.js              Supabase URL + publishable key + devOpenAdmin switch
 supabase-client.js     window.MTDB: the only code that talks to the database
 app.js                 store, defaults, public render, registry, window.MT
 ux.js                  sound, haptics, banners, admin alerts
-modules/               public features (each an IIFE that registers on MT)
+modules/               public features (each an IIFE that registers on MT); retain.js = return-visit features, modern.js = progressive web features
 admin.js               admin shell + original editors + page registry
-admin-modules/         pages.js (extra admin pages) and shell.js (sidebar, crumbs, history)
+admin-modules/         pages.js (extra admin pages), data.js (Storage & data, restore points, import, retention, backup reminder), records.js (search, gift workflow, CSV), shell.js (sidebar, crumbs, history). New pages must load before shell.js
 sw.js, _headers, manifest.webmanifest, offline.html, robots.txt, sitemap.xml, icons/
 supabase/schema.sql    tables, functions, row-level security (see CHANGES.md about part 2)
 ```
@@ -48,6 +48,8 @@ A module is one file in `modules/`, wrapped in an IIFE, loaded in `index.html`. 
 | `MT.defaults(key, en, sw)` | default content for a new editable block (then `MT.get(key)` works and the admin can edit it) |
 | `MT.strings(en, sw)` | new labels. They join `sec()` and appear in Admin > Content > Section titles automatically |
 | `MT.slot(name, fn, order)` | `fn(ctx)` returns HTML placed at a position. Names: `top`, `after:hero`, `after:mission`, `after:give`, `after:how`, `after:share`. `ctx` has the page data (`P`, `PL`, `F`, `C`, `HW`, `stories`, `telOf` ...) |
+| `MT.on('dialog:programme', fn)` | runs each time a programme dialog is filled (`{i, p}`); add buttons or blocks inside `#dlgbody` |
+| `MT.vt(fn)` | runs `fn` inside a View Transition when supported and motion is not Still; otherwise just runs it |
 | `MT.on('site:rendered', fn)` | runs after every public render. Wire up DOM here; make it safe to run twice |
 | `MT.keyLabel(key, text)` | the human name shown in History and the Activity log |
 | `MT.get / MT.sec / MT.esc / MT.track / MT.toast / MT.copy` | read content, read a label, escape text, count an event, quiet confirmation, copy |
@@ -112,6 +114,8 @@ await p.goto('http://localhost:8000/index.html#/admin/overview');
 ```
 
 Serve the folder with `python3 -m http.server 8000`. Check: no page errors, every admin page opens (`#/admin/<id>`), a field edit updates the preview and History, a phone viewport (390px) has no horizontal scroll, Still motion shows the pillar grid instead of the chapters.
+
+`MT.setG` is wrapped once in `admin-modules/data.js` to append to the `newsfeed` list when the Site notice changes. `MT.adm.download`, `MT.adm.csv`, `MT.adm.snapshot` are shared helpers from the admin modules.
 
 ## 9. Known limits
 - Public photo URLs are reachable by address even after consent is withdrawn (public bucket). A private bucket with signed links would close this.

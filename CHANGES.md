@@ -1,5 +1,43 @@
 # CHANGES · this version
 
+## Round 5 · from UI to UX: return visits, data management, current web features
+
+Checked in headless Chromium (recipe in ARCHITECTURE.md section 8): zero page errors, all 28 admin pages open, 390px has no horizontal scroll (public, Storage, Records), Still motion works, English and Kiswahili. Not checked: a real phone, sound, and how the View Transition cross-fade actually looks (it runs without errors; it was not inspected by eye).
+
+### Done (20, each exercised by the test run)
+**Visitor retention** (`modules/retain.js`, nothing leaves the device, nothing is tracked)
+1. Continue where you left off: a link to the last section reached, offered on the next visit; never auto-scrolls.
+2. Calm welcome-back line (second visit onwards, once per session, dismissible, no appeal).
+3. Saved programmes: a Save button in each programme dialog, a "Saved" tag on the card and a list in the strip.
+4. Give-later reminder (tomorrow / week / month), kept on the device; shown as one quiet line once due. No push, no message sent.
+5. Reading progress per programme: a "Read" tag after the dialog has been open 4 seconds, and "You have read n of m".
+6. Related programmes at the end of each dialog (unread ones first).
+7. "What's new" strip under the hero, fed by the Site notice history (`newsfeed`, written when the notice changes; removable in Storage & data).
+**Data management** (admin; `admin-modules/data.js`, `admin-modules/records.js`)
+8. Storage meter: browser quota and usage, what the site itself keeps, and "ask the browser to keep it".
+9. CSV export of Inbox, gift reports (with status and notes), comments and visits; cells starting `= + - @` are neutralised.
+10. JSON backup import with validation (rejects non-JSON and wrong shape, skips malformed rows), a preview and a restore point first; content goes in through `MT.setG`.
+11. Restore points: named, kept in IndexedDB, last 20, two-press restore (which first saves a restore point).
+12. Gift-report workflow: New, Matched, Thanked, with a private note.
+13. Retention tool: lists and deletes events older than N days, and one-click removal of phone numbers (all, or only the old ones). Works on this device's events.
+14. Search and filter across Inbox events and comments (text, kind, gift status).
+15. Backup reminder in "Needs your attention" when the last export is over 14 days old or missing.
+16. Unused media finder (no category and no place on the site) with delete.
+**Current web tech** (progressive; each is feature-detected)
+17. View Transitions for language changes and for moving between programme dialogs; never in Still motion or with reduced-motion.
+18. Dialog light-dismiss (`closedby="any"` with a small fallback where unsupported).
+19. `content-visibility:auto` on below-the-fold sections, `decoding="async"` and `fetchpriority` hints, and a solid skeleton so the page never flashes empty.
+20. Container query on the programme grid (compact card when its column is narrow) and `:has()` (saved-card border, strip hides itself when empty).
+Also: Web App Manifest shortcuts "Give" and "Get help".
+
+### Still open
+- Gift status, notes, retention and redaction are per device. Shared versions need the proposal at the end of `supabase/schema.sql` (not applied).
+- Import restores written content only (not colours, looks, photo placement or media files).
+- Restore points and the What's new list are per device until the database exists.
+- Kiswahili for all new strings was written by the developer; needs a native reader (CONTENT-TODO.md).
+- Orphan detection is conservative-by-category: a photo with a category is never listed even if no page shows it.
+- Popover API was not used; nothing in the site needed it.
+
 ## Round 4 · the two redesigns merged, self-contained, and 49 additions (this version)
 
 ### What this round is

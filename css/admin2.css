@@ -84,3 +84,10 @@ details.item summary { list-style: none; }
 .nitem .newtag, .nitem .badge, .nitem .cnt { flex: none; }
 /* public-only floating parts stay out of the admin */
 .in-admin .qexit, .in-admin .sgb, .in-admin .moask, .in-admin .offbar, .in-admin #privdlg, .in-admin .totop { display: none !important; }
+
+/* round 5: records and storage pages */
+.gift-ed { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.gift-ed select { width: auto; min-width: 130px; }
+.gift-ed input { flex: 1 1 200px; min-width: 0; }
+.note-row .item-a { display: flex; gap: 6px; flex-wrap: wrap; }
+.imp-err { margin: 8px 0; padding-left: 18px; }

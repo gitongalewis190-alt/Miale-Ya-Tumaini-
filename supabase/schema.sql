@@ -173,3 +173,37 @@ create policy "media files admin update" on storage.objects for update to authen
 drop policy if exists "media files admin delete" on storage.objects;
 create policy "media files admin delete" on storage.objects for delete to authenticated
   using (bucket_id = 'media' and public.is_admin());
+
+
+-- =====================================================================================================
+-- ROUND 5 PROPOSAL · NOT APPLIED · do not run until the owner has reviewed it against the live project.
+-- Round 5 keeps gift-report status/notes and retention on the device (localStorage). These two blocks would
+-- make them shared and enforce retention in the database. Phone numbers in events.detail are personal data
+-- (Kenya Data Protection Act, 2019).
+-- =====================================================================================================
+-- 1) Gift-report workflow shared between staff (status: new / matched / thanked, plus a private note).
+-- create table if not exists public.gift_status (
+--   event_id bigint primary key references public.events(id) on delete cascade,
+--   status text not null default 'new' check (status in ('new','matched','thanked')),
+--   note text check (char_length(note) <= 200),
+--   updated_at timestamptz not null default now()
+-- );
+-- alter table public.gift_status enable row level security;
+-- create policy "gift_status admin all" on public.gift_status for all to authenticated using (public.is_admin()) with check (public.is_admin());
+--
+-- 2) Retention: delete old events, or just blank the phone digits. Admin-only, called from Storage & data.
+-- create or replace function public.purge_events(days int, redact_only boolean default false) returns int
+-- language plpgsql security definer set search_path = public as $$
+-- declare n int;
+-- begin
+--   if not public.is_admin() then raise exception 'admin only'; end if;
+--   if redact_only then
+--     update public.events set detail = regexp_replace(detail, '(\+?254|0)[ -]?[17][0-9]{2}[ -]?[0-9]{3}[ -]?[0-9]{3}', '[phone removed]', 'g')
+--       where created_at < now() - make_interval(days => days) and detail ~ '[17][0-9]{2}[ -]?[0-9]{3}[ -]?[0-9]{3}';
+--   else
+--     delete from public.events where created_at < now() - make_interval(days => days);
+--   end if;
+--   get diagnostics n = row_count; return n;
+-- end $$;
+-- revoke all on function public.purge_events(int, boolean) from public, anon;
+-- grant execute on function public.purge_events(int, boolean) to authenticated;

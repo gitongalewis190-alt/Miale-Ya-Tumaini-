@@ -33,3 +33,11 @@ Suggested tables when the time comes: content_entries (locale, key, value JSON),
 - Everything else is stored inside the existing `site_settings` row `content`; **no schema change is needed for the new content blocks**.
 - Roles: only the owner exists in the database. Editor and Viewer need a `role` column on `admins` and policies that read it. Not done.
 - `supabase/schema.sql` was truncated in the repository; part 2 was restored (not applied). Compare with the live project first.
+
+## New in round 5 (all on the device; no schema change applied)
+- localStorage, visitor side (never sent): `mt-visits`, `mt-lastvisit`, `mt-pos` (last section reached), `mt-saved` (bookmarked programme indexes), `mt-read` (programme index → time read), `mt-remind` (give-later date), session keys `mt-rv`, `mt-retain-x`.
+- Content: new key `newsfeed` (list of `{t, text, link, linkText}`, max 10, per language). Written automatically when the Site notice is switched on with new words; read by the "What's new" strip.
+- localStorage, admin side: `mt-gift-st` (event `t|detail` → `{s: new|matched|thanked, n: note, u: time}`), `mt-last-export` (time of the last JSON export, drives the 14-day backup reminder).
+- IndexedDB `miale-snapshots` (store `s`: `{id, name, t, c}`), the last 20 restore points of `S.c`. Colours/looks/photo placement are not in them.
+- Retention and redaction act on the device's `mt-events`. **Proposal, not applied**: `gift_status` table and `purge_events()` function at the end of `supabase/schema.sql`, so status and retention can work on the database events too.
+- Import (Storage & data) accepts the existing export JSON, validates it, saves a restore point, then writes content through `MT.setG` and merges comments/events/visits without deleting.

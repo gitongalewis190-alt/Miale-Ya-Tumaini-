@@ -17,6 +17,10 @@ AGENTS.md rule 1: facts come from the organisation. Everything below was either 
 | How we work | Fourth card, "Protecting every child" | Supplied by the organisation in the landing-page design. Confirm. | Content > How we work |
 | Kiswahili | All Kiswahili for the new features | Written by the developer, not a native speaker's review. | Settings > Experience > Language shows what is empty; ask a Kiswahili speaker to read the rest |
 
+| Return visits (round 5) | "Welcome back. Take your time.", "Continue where you left off", the give-later reminder text ("We can remind you to give later. The reminder stays on this device. Nothing is sent.") and its due line, "What's new", "You may also want to read" | New visitor-facing copy written by the developer. Check the tone suits the organisation, especially the give-later reminder. | Content > Section titles |
+| Data protection | The note in Storage & data about phone numbers under the Kenya Data Protection Act, 2019, and the 365-day starting value | Developer's reading, not legal advice. The organisation must decide how long gift-report phone numbers are kept. | Settings > Admin > Storage & data |
+| App shortcuts | "Give" and "Get help" in the installed app's long-press menu | New wording; confirm. | manifest.webmanifest |
+
 ## Still empty on purpose (the site hides these until filled)
 - M-Pesa till, paybill, send-money number, bank details, donation link. Until one is filled in, the giving card tells visitors to call. **No sample numbers appear on the public site.**
 - Testimonials. The Stories area explains that stories appear only with written consent.
