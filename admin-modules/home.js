@@ -62,6 +62,7 @@
       { label: 'Go to my next task', sub: 'Action', go: 'x:next' },
       { label: mode() === 'simple' ? 'Show every page (Advanced view)' : 'Show fewer pages (Simple view)', sub: 'Action', go: 'x:mode' },
       { label: lang() === 'sw' ? 'Admin in English' : 'Admin kwa Kiswahili', sub: 'Action', go: 'x:lang' },
+      { label: 'Reset the appearance to the default look', sub: 'Action', go: 'x:resetlook' },
       { label: 'Ask ARTEN', sub: 'Action', go: 'x:arten' }
     ];
   };
@@ -72,6 +73,7 @@
     else if (k === 'next') { var t = A.nextTask(); location.hash = '#/admin/' + (t ? t[1] : 'weekly'); }
     else if (k === 'mode') { setMode(mode() === 'simple' ? 'advanced' : 'simple'); }
     else if (k === 'lang') { setLang(lang() === 'sw' ? 'en' : 'sw'); }
+    else if (k === 'resetlook') { var s0 = S(); if (!confirm('Put colours, shapes, type, motion and sound back to the default look? Your words, photos and everything else stay.')) return; s0.col = {}; s0.look = {}; MT.saveS(); MT.applyColors(); MT.applyLook(); MT.logAct('Reset the appearance to the default look'); MT.toast('Default look restored', 'ok'); A.panel(A.cur()); }
     else if (k === 'arten') { var b = $('#advisor'); if (b) b.click(); }
   };
   document.addEventListener('submit', function (e) {

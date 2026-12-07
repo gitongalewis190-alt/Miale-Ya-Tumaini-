@@ -5,6 +5,7 @@
 Sign-in was NOT touched (`devOpenAdmin: true` and `dev_open_admin = true` stay). The 28 existing admin pages all still open; 13 new pages were added (41 in total).
 
 ### What is new
+- **Reset the appearance** (Identity, Experience pages and the Ctrl K palette): colours, shapes, glass, type, size, motion and sound back to the default Mangrove look. Words, photos, recordings, comments and other settings are untouched. Tested: look and colours cleared, a custom headline kept.
 - **Look.** Mangrove palette (teal, brick red, gold), solid surfaces, flat blue. Landing: four clear paths under the first view (give, get help, help in person, our work) with small local coloured SVG icons (`icons/svg/`), safety visible in the footer, a fourth footer column.
 - **Image library** (Media > Images, replaces the old page). Drop zone and camera, one next-step button per photo, soft trash (30 days).
 - **Identity protection.** Automatic face blur on the device (browser FaceDetector first, otherwise a bundled TinyFaceDetector in `vendor/`), mosaic baked into the public file, manual draw and tap-to-toggle, strength slider. Originals are kept only on the device (IndexedDB) and, where the private `originals` bucket exists, there too. **Failure never blocks:** if detection fails the photo stays hidden and the editor can draw by hand, keep it hidden, or publish with a logged override. Altered-image flow: copy-paste prompts for outside tools (28, in groups), a retain-list, pixel comparison (layout, colour, per-face, "unchanged" test) with adjustable thresholds and an override.

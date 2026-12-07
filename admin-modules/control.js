@@ -116,6 +116,7 @@
       if (['testimonials', 'videos', 'faq'].indexOf(g) < 0) return;
       var it = MT.get(g)[i]; if (it) art.insertAdjacentHTML('beforeend', pubRow(g, i, it));
     });
+    if (['brand', 'type', 'shapes', 'motion', 'sounds'].indexOf(tab) >= 0 && !$('.lookreset', Pn)) Pn.insertAdjacentHTML('afterbegin', '<section class="panel lookreset"><h3>Back to the default look</h3><p class="muted" style="margin:0 0 10px">Puts colours, shapes, glass, type, text size, motion and sound back to the original Mangrove look. Your words, photos, recordings, comments and every other setting stay exactly as they are.</p><button type="button" class="btn btn-ghost" data-ctl-resetlook="1">Reset the appearance</button></section>');
     if (tab === 'notice' && !$('.pubrow', Pn)) { var first = $('.panel', Pn); if (first) first.insertAdjacentHTML('beforeend', pubRow('notice', null, MT.get('notice'))); }
   }
   /* a programme can show a photo from the library. The consent rule still applies: a photo of people stays hidden until consent is ticked. */
@@ -137,6 +138,10 @@
   /* ---------- events ---------- */
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('#apanel button'); if (!b) return; var d = b.dataset;
+    if (d.ctlResetlook) {
+      if (!confirm('Put colours, shapes, type, motion and sound back to the default look? Your words, photos and everything else stay.')) return;
+      var s0 = S(); s0.col = {}; s0.look = {}; MT.saveS(); MT.applyColors(); MT.applyLook(); MT.logAct('Reset the appearance to the default look'); MT.toast('Default look restored', 'ok'); A.panel(A.cur()); if (A.refreshPreview) A.refreshPreview(); return;
+    }
     if (d.ctlPanic) { var on = d.ctlPanic === 'on'; if (on && !confirm('Hide every photo, film and clip that shows people, for all visitors, right now?')) return; MT.setFlag('panic', on ? true : undefined, 'Panic switch'); MT.toast(on ? 'Photos of people are hidden' : 'Photos are back', 'ok'); A.panel('controls'); }
     else if (d.ctlRestoreI !== undefined) {
       var t = (S().trash || [])[+d.ctlRestoreI]; if (!t) return;
