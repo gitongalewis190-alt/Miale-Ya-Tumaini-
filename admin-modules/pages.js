@@ -160,6 +160,10 @@
         ['Privacy text approved by the organisation', !!L.privacy, 'Content > Safety and privacy.', 'privacy'],
         ['FAQ answers approved by the organisation', !!L.faq, '', 'faq'],
         ['Real domain set in sitemap.xml and the Open Graph tags', !!L.domain, 'Both say REPLACE-WITH-DOMAIN until then.', 'domain'],
+        ['ARTEN: knowledge.md and the wording read and approved by the organisation (or ARTEN switched off in Safety & controls)', !!L.arten || !MT.flag('arten'), 'Public ARTEN answers only from knowledge.md and the FAQ.', 'arten'],
+        ['No photo is waiting on a failed face check', !(MT.MEDIA() || []).some(function (m) { var b = (S().mm || {})[m.id]; b = b && b.blur; return b && b.method === 'failed' && !b.override; }), 'Open the image library and finish each one.'],
+        ['Video limits (45 MB / 180 s films, 20 MB / 60 s clips) confirmed by the owner', !!L.vlim, '', 'vlim'],
+        ['The panic switch and the maintenance page are both off', !(S().flags && (S().flags.panic || S().flags.maint)), 'Settings > Admin > Safety & controls.'],
         ['A backup has been exported', !!L.exported, 'Data & backup.']
       ];
       var done = rows.filter(function (r) { return r[1]; }).length;

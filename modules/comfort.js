@@ -122,7 +122,7 @@
     var d = $('#privdlg');
     if (!d) { d = document.createElement('dialog'); d.id = 'privdlg'; d.setAttribute('aria-labelledby', 'privt'); document.body.appendChild(d); d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); }
     d.innerHTML = '<div class="dlg"><button class="ibtn x" type="button" aria-label="' + esc(MT.sec('priv_close')) + '" id="privx">' + MT.I.close + '</button><h2 id="privt" style="font-size:1.7rem">' + esc(MT.sec('priv_t')) + '</h2>' +
-      MT.get('safety').privacy.map(function (p) { return '<p class="muted" style="margin:.7em 0">' + esc(p) + '</p>'; }).join('') + '</div>';
+      MT.get('safety').privacy.concat(MT.arten && MT.arten.privacyLine() ? [MT.arten.privacyLine()] : []).map(function (p) { return '<p class="muted" style="margin:.7em 0">' + esc(p) + '</p>'; }).join('') + '</div>';
     $('#privx', d).onclick = function () { d.close(); };
     d.showModal();
   }

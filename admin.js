@@ -73,6 +73,9 @@
     if (def && def.lang && EDIT_LANG_TABS.indexOf(id) < 0) EDIT_LANG_TABS.push(id);
   }
 
+  /* A module may replace a built-in page (images, audio, video) with its own: MT.adm.override(id, def). Same def shape as addPage. */
+  function override(id, def) { EXTRA[id] = Object.assign({ replace: true }, def || {}); if (def && def.lang && EDIT_LANG_TABS.indexOf(id) < 0) EDIT_LANG_TABS.push(id); }
+
   function tabHtml(t, sub) {
     return '<a class="tab' + (sub ? ' sub' : '') + '" data-tab="' + t[0] + '" href="#/admin/' + t[0] + '">' + ic(t[2]) + '<span>' + esc(t[1]) + '</span>' +
       (t[0] === 'inbox' ? '<b class="badge" id="inboxBadge" hidden></b>' : '') + '</a>';
@@ -159,7 +162,7 @@
     return Promise.all([
       DB().stats().then(function (s) { window.__MT_STATS = s; }).catch(function () {}),
       DB().listComments(true).then(function (rows) {
-        window.__MT_ADMIN_COMMENTS = rows.map(function (r) { return { id: r.id, n: r.name || '', m: r.message, ok: !!r.approved, d: Date.parse(r.created_at), sig: r.signature || '' }; });
+        window.__MT_ADMIN_COMMENTS = rows.map(function (r) { return { id: r.id, n: r.name || '', m: r.message, ok: !!r.approved, d: Date.parse(r.created_at), sig: r.signature || '', sid: r.short_id || '' }; });
       }).catch(function () {})
     ]);
   }
@@ -185,7 +188,7 @@
         if (e.key === 'Enter') { e.preventDefault(); var on = $('#cmdkl li.on'); if (on) runCmd(on.dataset.go); }
       });
     }
-    CMD = TABS.map(function (t) { return { label: t[1], sub: groupOf(t[0]), go: 'tab:' + t[0] }; }).concat([
+    CMD = TABS.map(function (t) { return { label: t[1], sub: groupOf(t[0]) || 'Page', go: 'tab:' + t[0] }; }).concat(MT.adm.cmdExtra ? MT.adm.cmdExtra() : []).concat([
       { label: 'Preview the site', sub: 'Action', go: 'preview' }, { label: 'Open the history', sub: 'Action', go: 'history' }, { label: 'View the website', sub: 'Action', go: 'site' }].concat(DEV ? [] : [{ label: 'Sign out', sub: 'Action', go: 'out' }]));
     $('#cmdkq').value = '';
     renderCmd('');
@@ -204,6 +207,7 @@
     else if (go === 'site') location.hash = '#/';
     else if (go === 'history') { if (MT.adm.openHistory) MT.adm.openHistory(); }
     else if (go === 'out') signOut();
+    else if (go.indexOf('x:') === 0 && MT.adm.cmdRun) MT.adm.cmdRun(go.slice(2));
   }
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && MT.adminOn()) { e.preventDefault(); openPalette(); }
@@ -316,8 +320,9 @@
     var Pn = $('#apanel'), body = '';
     $('#mttl') && ($('#mttl').textContent = TITLES[tab]);
     $$('.tab[data-tab]').forEach(function (a) { a.classList.toggle('act', a.dataset.tab === tab); });
-    var sub = subOf(tab);
-    switch (tab) {
+    var sub = subOf(tab), X = EXTRA[tab];
+    if (X && X.replace) body = X.split ? split(X.html()) : X.html();
+    else switch (tab) {
       case 'overview': body = overviewHtml(); break;
       case 'inbox': body = inboxHtml(); break;
       case 'content': body = split(contentHtml()); break;
@@ -348,8 +353,10 @@
     if (tab === 'inbox') markInboxSeenSoon();
     MT.updateBadge && MT.updateBadge();
     if (MT.adm.onPanel) MT.adm.onPanel(tab);
+    if (MT.emit) MT.emit('admin:panel', tab);
   }
   function subOf(tab) {
+    if (EXTRA[tab] && EXTRA[tab].replace && EXTRA[tab].sub) return EXTRA[tab].sub;
     return { overview: 'What visitors do, counted in this browser for now. Connect a backend to count everyone.', inbox: 'Comments, donation clicks, social taps and early visits, newest first.',
       content: 'Words on the home page. Every text has a default, so you can edit one at a time.', programmes: 'Six cards. Click a card on the site to show its full text.',
       impact: 'Figures that count up when visitors scroll to them.', images: 'Choose where a photo goes, then frame it. Photos of children need consent.',
@@ -1085,7 +1092,7 @@
   }
 
   /* ---------- global hooks ---------- */
-  Object.assign(MT.adm, { F: F, panelBox: panelBox, listEd: listEd, split: split, TPL: TPL, ic: ic, P: P, panel: panel, addPage: addPage, tabs: function () { return TABS; }, titles: TITLES,
+  Object.assign(MT.adm, { F: F, panelBox: panelBox, listEd: listEd, split: split, TPL: TPL, ic: ic, P: P, panel: panel, addPage: addPage, override: override, curSlot: function () { return curSlot; }, tabs: function () { return TABS; }, titles: TITLES,
     cur: function () { return curTab; }, DEV: DEV, openPalette: openPalette, openPreview: openPreview, signOut: signOut, setDrawer: setDrawer, refreshPreview: renderPreview, groupOf: groupOf, setArea: function (a) { curArea = a; } });
   MT.enterAdmin = enterAdmin;
   MT.refreshAdmin = function () { panel(curTab); MT.placeSeg(); };

@@ -21,6 +21,24 @@ AGENTS.md rule 1: facts come from the organisation. Everything below was either 
 | Data protection | The note in Storage & data about phone numbers under the Kenya Data Protection Act, 2019, and the 365-day starting value | Developer's reading, not legal advice. The organisation must decide how long gift-report phone numbers are kept. | Settings > Admin > Storage & data |
 | App shortcuts | "Give" and "Get help" in the installed app's long-press menu | New wording; confirm. | manifest.webmanifest |
 
+## Added in the master brief (2026-12-07): the organisation must confirm or replace
+
+| Where | What | Why it needs a check | Where to change |
+|---|---|---|---|
+| `knowledge.md` | Everything ARTEN can say publicly (about, numbers, where, contact, give, programmes, help, volunteering, photos, data, comfort) | Built only from text the organisation already supplied. Entries marked (CHECK) wait for the organisation: the volunteer process and the figures. Breadth is thin on purpose; the organisation should add what visitors really ask. | `knowledge.md` (and the FAQ page: FAQ entries become ARTEN answers) |
+| ARTEN | The public wording ("I am a computer program, not a person", the child-safety card, the unknown-answer line) and the Privacy paragraph about it | Written by the developer. Data-protection wording needs approval. | `modules/arten-public.js`, Privacy dialog |
+| ARTEN | The icon (supplied by the owner) | Confirm it is the final mark. | `assets/arten/flower.jpg` |
+| Video limits | 45 MB / 180 s for films, 20 MB / 60 s for clips | Proposed by the developer. Owner confirms. | `S.videoLimits` (Media > Video) |
+| This week | Impact moment (typed by staff), seasonal prompts (Women's Day, Day of the African Child, World Children's Day, giving season, school holidays) | Prompts are general calendar ideas, not facts about the organisation. School-holiday dates must be checked each year. | `admin-modules/weekly.js` |
+| Message delivery | The placeholder message wording and the thank-you note | PLACEHOLDER. The organisation approves the exact words before anything is connected. | `admin-modules/weekly.js`, `supabase/functions/notify` |
+| Message delivery | Brevo account and sender; Twilio account, WhatsApp/SMS sender, approved WhatsApp templates; list of staff recipients | Not supplied. Nothing is sent until they are. | Supabase function secrets |
+| Impact figures | 17,000+ meals a month, 350+ children a day, since 2014 | Owner confirms before launch (also in the Launch checklist). | Website > Impact |
+| Maintenance page | "We will be back soon" text and the help sentence | Developer wording. | Settings > Admin > Safety & controls |
+| Landing | The four path titles and sentences ("Give a gift", "Get help", "Help in person", "See our work") | Developer wording. | `modules/landing.js` |
+| Data requests | The note on replying "within the time the law allows" | Developer's reading, not legal advice. The organisation sets its own process. | `admin-modules/review.js` |
+| Kiswahili | Every new Kiswahili string, ARTEN's Swahili questions and answers, the admin dictionary | Not reviewed by a native speaker. | `modules/*.js`, `knowledge.md`, `admin-modules/home.js` |
+| Help lines | Still marked "not verified" until the organisation calls each number | Unchanged from before; now also shown by ARTEN's safety card. | Website > Help lines |
+
 ## Still empty on purpose (the site hides these until filled)
 - M-Pesa till, paybill, send-money number, bank details, donation link. Until one is filled in, the giving card tells visitors to call. **No sample numbers appear on the public site.**
 - Testimonials. The Stories area explains that stories appear only with written consent.

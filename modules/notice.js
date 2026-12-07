@@ -22,7 +22,7 @@
 
   MT.slot('top', function () {
     var n = MT.get('notice');
-    if (!n.on || !n.text || LS.get('mt-notice-x') === hash(n.text)) return '';
+    if (!n.on || !n.text || !MT.live(n) || LS.get('mt-notice-x') === hash(n.text)) return '';
     return MT.noticeHtml(n);
   });
   document.addEventListener('click', function (e) {

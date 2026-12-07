@@ -39,7 +39,9 @@
     listComments: function (all) {
       /* the signature column is private: the public query leaves it out, and admins read it through the admin_comments() function */
       if (all) return sb.rpc('admin_comments').then(ok);
-      return sb.from('comments').select('id,name,message,approved,created_at').eq('approved', true).order('created_at', { ascending: false }).limit(300).then(ok);
+      /* comments on short videos carry a short_id and stay with their clip. If the column does not exist yet, ask without the filter. */
+      var base = function () { return sb.from('comments').select('id,name,message,approved,created_at').eq('approved', true).order('created_at', { ascending: false }).limit(300); };
+      return base().is('short_id', null).then(function (r) { return r.error ? base().then(ok) : r.data; });
     },
     setCommentApproved: function (id, approved) { return sb.from('comments').update({ approved: approved, approved_at: approved ? new Date().toISOString() : null }).eq('id', id).then(ok); },
     deleteComment: function (id) { return sb.from('comments').delete().eq('id', id).then(ok); },
@@ -71,7 +73,49 @@
     /* data management (admin): delete old events, blank donor phone numbers in gift reports */
     purgeEvents: function (days) { return sb.rpc('purge_events', { p_days: days }).then(ok); },
     redactPhones: function () { return sb.rpc('redact_event_phones').then(ok); },
-    incrementPlays: function (id) { if (sb) sb.rpc('increment_plays', { p_id: id }).then(function () {}, function () {}); }
+    incrementPlays: function (id) { if (sb) sb.rpc('increment_plays', { p_id: id }).then(function () {}, function () {}); },
+
+    /* ---- master brief additions. Each call fails quietly when supabase/migrations/2026-12-07_master-brief.sql has not been run yet;
+       the callers fall back to the device and say so. ---- */
+    /* upload with a progress callback (supabase-js has none), straight to the storage API with the session token or the public key */
+    uploadWithProgress: function (path, blob, onProgress, bucket) {
+      return (sb ? sb.auth.getSession() : Promise.resolve({ data: {} })).then(function (r) {
+        var token = (r && r.data && r.data.session && r.data.session.access_token) || cfg.supabaseAnonKey;
+        return new Promise(function (res, rej) {
+          var x = new XMLHttpRequest();
+          x.open('POST', cfg.supabaseUrl + '/storage/v1/object/' + (bucket || BUCKET) + '/' + path);
+          x.setRequestHeader('apikey', cfg.supabaseAnonKey); x.setRequestHeader('Authorization', 'Bearer ' + token);
+          x.setRequestHeader('x-upsert', 'false'); x.setRequestHeader('Content-Type', blob.type || 'application/octet-stream');
+          x.upload.onprogress = function (e) { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+          x.onload = function () { if (x.status >= 200 && x.status < 300) res(); else { var m = ''; try { m = JSON.parse(x.responseText).message; } catch (e) {} rej(new Error(m || ('Upload failed (' + x.status + ')'))); } };
+          x.onerror = function () { rej(new Error('The connection dropped during the upload.')); };
+          x.send(blob);
+        });
+      });
+    },
+    /* originals of protected photos: a PRIVATE bucket. Reading needs a real admin account (see the migration). */
+    uploadOriginal: function (id, blob) { return sb.storage.from('originals').upload(String(id) + '.jpg', blob, { contentType: 'image/jpeg', upsert: true }).then(ok); },
+    downloadOriginal: function (id) { return sb.storage.from('originals').download(String(id) + '.jpg').then(ok); },
+    removeOriginal: function (id) { return sb.storage.from('originals').remove([String(id) + '.jpg']).then(ok); },
+    probe: function () {
+      var out = { originals: false, likes: false, comments: false };
+      if (!sb) return Promise.resolve(out);
+      return Promise.all([
+        sb.storage.from('originals').list('', { limit: 1 }).then(function (r) { out.originals = !r.error; }, function () {}),
+        sb.rpc('short_like_counts').then(function (r) { out.likes = !r.error; }, function () {}),
+        sb.from('comments').select('short_id').limit(1).then(function (r) { out.comments = !r.error; }, function () {})
+      ]).then(function () { return out; });
+    },
+    /* short videos: likes without sign-in. One like per device per clip (the device hash is the same anonymous one used for visits). */
+    likeCounts: function () { return sb.rpc('short_like_counts').then(ok); },
+    toggleLike: function (shortId) { return sb.rpc('toggle_short_like', { p_short: String(shortId), p_device: deviceId() }).then(ok); },
+    listShortComments: function (shortId) { return sb.from('comments').select('id,name,message,created_at').eq('short_id', String(shortId)).eq('approved', true).order('created_at', { ascending: false }).limit(100).then(ok); },
+    submitShortComment: function (shortId, c) { return sb.from('comments').insert({ name: c.name || null, message: c.message, consent: true, approved: false, short_id: String(shortId) }).then(ok); },
+    /* every approved comment of one kind is public; this lists the rest for the admin's approvals queue */
+    /* staff-side server functions (ARTEN, messages, video thumbnails). The site never holds a key for them. */
+    fn: function (name, body, headers) {
+      return sb.functions.invoke(name, { body: body || {}, headers: headers || {} }).then(function (r) { if (r.error) throw r.error; return r.data; });
+    }
   };
   window.MTDB = DB;
 })();

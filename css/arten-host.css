@@ -1,0 +1,53 @@
+/* Miale ya Tumaini · css/arten-host.css
+   Maps the site's tokens to the names the ARTEN shell reads (assets/arten/arten-shell.css), and styles the host's own content
+   (answers, cards, commands). Solid surfaces only. The shell file itself is not edited. */
+:root {
+  --brand: var(--blue); --brand-ink: var(--blue-ink); --brand-soft: var(--sun);
+  --surface-3: var(--surface-2); --line-2: var(--line-strong); --ink-2: var(--muted);
+  --info: var(--blue); --warn: var(--accent-ink); --warn-soft: var(--sun);
+  --font: var(--fb); --font-d: var(--fd);
+  --maxw: 100vw; --nav-h: 76px; --safe-b: env(safe-area-inset-bottom, 0px);
+}
+/* the back-to-top button and the sticky give bar sit low on the public site, so the button rides above them. The admin has no bottom bar. */
+html[data-arten-ctx=admin] { --nav-h: 0px; }
+#artenRoot .ar-content { max-width: 720px; }
+#artenRoot[data-ctx=public] .ar-switch { display: none; }
+html[data-f-arten=off] .adv-strip { display: none !important; }
+.adv-strip { z-index: 24; }
+
+/* answer cards */
+.ar-ans { padding: 12px 14px; margin: 8px 0; border-radius: 18px 18px 18px 4px; background: var(--surface); border: 1px solid var(--line); line-height: 1.5; }
+.ar-ans p { margin: 0 0 8px; } .ar-ans p:last-child { margin: 0; }
+.ar-ans a { color: var(--blue); font-weight: 700; }
+.ar-ans .ar-src { display: block; margin-top: 8px; color: var(--muted); font-size: .8rem; }
+.ar-ans:has(.safe) { border-color: var(--brown); border-width: 2px; background: var(--sun); color: var(--ink); }
+.ar-ans .safe a.tel { display: flex; justify-content: space-between; gap: 10px; padding: 12px 14px; margin-top: 8px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line-strong); text-decoration: none; color: var(--ink); min-height: 44px; align-items: center; }
+.ar-ans .safe a.tel b { font-size: 1.1rem; }
+.ar-hello { padding: 6px 2px 10px; color: var(--ink); }
+.ar-hello h2 { font: 800 1.35rem/1.2 var(--font-d); margin: 4px 0 6px; }
+.ar-hello p { margin: 0 0 10px; color: var(--muted); }
+.ar-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ar-chip { border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 10px 14px; font: 600 .92rem var(--font); cursor: pointer; min-height: 44px; }
+.ar-chip:hover, .ar-chip:focus-visible { border-color: var(--blue); }
+.ar-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 14px; background: var(--surface-2); color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.ar-pill .ar-role { background: var(--sun); color: var(--ink); }
+/* admin: commands */
+.ar-cmd { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; width: 100%; text-align: left; padding: 11px 12px; margin: 0 0 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; min-height: 48px; }
+.ar-cmd:hover, .ar-cmd:focus-visible { border-color: var(--blue); }
+.ar-cmd code { font: 700 .85rem ui-monospace, monospace; color: var(--blue); grid-row: span 2; }
+.ar-cmd b { font-weight: 700; } .ar-cmd small { color: var(--muted); }
+.ar-card { border: 2px solid var(--brown); border-radius: 16px; padding: 12px 14px; margin: 8px 0; background: var(--surface); }
+.ar-card h4 { margin: 0 0 4px; font: 800 1rem var(--font-d); }
+.ar-card .ar-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.ar-btn { border: 0; border-radius: 12px; padding: 0 16px; min-height: 44px; font: 700 .95rem var(--font); cursor: pointer; background: var(--blue); color: var(--blue-ink); }
+.ar-btn.ghost { background: var(--surface-2); color: var(--ink); }
+.ar-btn.danger { background: var(--brown); color: #fff; }
+.ar-ok { color: var(--blue); font-weight: 700; }
+.ar-list { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.ar-list li { padding: 8px 10px; border-radius: 12px; background: var(--surface-2); font-size: .92rem; }
+
+/* stacking: the panel covers the floating navbar and the notice, but never the Leave quickly button (safety) or toasts */
+#artenRoot { z-index: 150; }
+.ar-ghost { z-index: 155; }
+body.arten-on .qexit { z-index: 160; }
+body.arten-on .moask, body.arten-on .retain, body.arten-on .sgb { display: none; }

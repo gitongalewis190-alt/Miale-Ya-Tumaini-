@@ -1,11 +1,15 @@
 /* Miale ya Tumaini · service worker
    Precaches the shell and serves offline.html for navigations when offline.
    Bump CACHE_NAME whenever a shell file changes. */
-const CACHE_NAME = 'miale-shell-v11';
+const CACHE_NAME = 'miale-shell-v12';
 const SHELL = ['./', './index.html', './styles.css', './css/site.css', './css/admin2.css', './config.js', './supabase-client.js', './app.js', './ux.js', './admin.js', './offline.html',
   './modules/comfort.js', './modules/notice.js', './modules/story.js', './modules/give.js', './modules/faq.js', './modules/help.js', './modules/share.js', './modules/polish.js', './modules/retain.js', './modules/modern.js',
   './admin-modules/pages.js', './admin-modules/data.js', './admin-modules/records.js', './admin-modules/shell.js', './vendor/supabase.min.js', './vendor/qrcode.js',
   './fonts/fonts.css', './fonts/bricolage-grotesque-latin-wght-normal.woff2', './fonts/figtree-latin-wght-normal.woff2',
+  './css/admin3.css', './css/redesign.css', './css/arten-host.css', './assets/arten/arten-shell.css', './assets/arten/arten-shell.js', './assets/arten/flower.jpg', './knowledge.md',
+  './modules/features.js', './modules/media2.js', './modules/arten-public.js', './modules/landing.js', './modules/arten-host.js',
+  './admin-modules/protect.js', './admin-modules/library.js', './admin-modules/hero.js', './admin-modules/media2.js', './admin-modules/control.js', './admin-modules/weekly.js', './admin-modules/review.js', './admin-modules/arten.js', './admin-modules/home.js',
+  './icons/svg/give.svg', './icons/svg/help.svg', './icons/svg/hands.svg', './icons/svg/learn.svg', './icons/svg/phone.svg',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/logo.png'];
 
 self.addEventListener('install', (event) => {
