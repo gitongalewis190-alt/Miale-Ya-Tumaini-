@@ -98,7 +98,8 @@
         F('maint', 'Heading', MT.get('maint').title, { k: 'title' }) + F('maint', 'Message', MT.get('maint').text, { k: 'text', area: true, rows: 2 }) + F('maint', 'Line above the help numbers', MT.get('maint').help, { k: 'help', area: true, rows: 2 })) +
       box('Switch features on and off', '<p class="muted" style="margin:0 0 6px">An off feature disappears from the public site. Your content stays safe.</p>' + feat +
         '<div class="ctl-row"><div><b>ARTEN writing service</b><small>Lets a server rephrase ARTEN’s answers. Off keeps every answer on the visitor’s own device. Needs the function deployed first (Settings > ARTEN).</small></div><label class="tog"><input type="checkbox" data-ctl-opt="artenLlm"' + (MT.flagOn('artenLlm') ? ' checked' : '') + ' aria-label="ARTEN writing service"><span>' + (MT.flagOn('artenLlm') ? 'On' : 'Off') + '</span></label></div>') +
-      box('Health check', '<ul class="ar-list" style="margin:0">' + health().map(function (h) { return '<li class="' + (h[0] === 'ok' ? 'okt' : 'warnt') + '">' + (h[0] === 'ok' ? '✓ ' : '! ') + esc(h[1]) + '</li>'; }).join('') + '</ul>');
+      box('Health check', '<ul class="ar-list" style="margin:0">' + health().map(function (h) { return '<li class="' + (h[0] === 'ok' ? 'okt' : 'warnt') + '">' + (h[0] === 'ok' ? '✓ ' : '! ') + esc(h[1]) + '</li>'; }).join('') + '</ul>') +
+      box('Reset the entire site', '<p class="muted" style="margin:0 0 10px">Puts every word, list, colour, setting and switch back to the original defaults. A backup file downloads first. Uploaded photos, recordings and films, comments and gift records are NOT deleted, but nothing points to them any more until you place them again.</p><div class="field"><label for="rstype">Type RESET to confirm</label><input class="in" id="rstype" autocomplete="off" style="max-width:220px"></div><button type="button" class="btn btn-danger" data-ctl-wipe>Reset everything to default</button>', 'This cannot be undone from the admin. Keep the backup file it downloads.');
   }
 
   /* ---------- draft / scheduled publishing for list items ---------- */
@@ -141,6 +142,13 @@
     if (d.ctlResetlook) {
       if (!confirm('Put colours, shapes, type, motion and sound back to the default look? Your words, photos and everything else stay.')) return;
       var s0 = S(); s0.col = {}; s0.look = {}; MT.saveS(); MT.applyColors(); MT.applyLook(); MT.logAct('Reset the appearance to the default look'); MT.toast('Default look restored', 'ok'); A.panel(A.cur()); if (A.refreshPreview) A.refreshPreview(); return;
+    }
+    if (d.ctlWipe !== undefined) {
+      if (($('#rstype') || {}).value !== 'RESET') { MT.toast('Type RESET first', 'err'); return; }
+      try { var bl = new Blob([JSON.stringify(S(), null, 2)], { type: 'application/json' }), a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'miale-backup-' + new Date().toISOString().slice(0, 10) + '.json'; document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
+      var done = function () { try { localStorage.removeItem('mt-s'); } catch (e) {} MT.toast('Reset to default', 'ok'); setTimeout(function () { location.hash = '#/admin/overview'; location.reload(); }, 700); };
+      if (window.MTDB && MTDB.on) MTDB.saveContent({}).then(done, done); else done();
+      return;
     }
     if (d.ctlPanic) { var on = d.ctlPanic === 'on'; if (on && !confirm('Hide every photo, film and clip that shows people, for all visitors, right now?')) return; MT.setFlag('panic', on ? true : undefined, 'Panic switch'); MT.toast(on ? 'Photos of people are hidden' : 'Photos are back', 'ok'); A.panel('controls'); }
     else if (d.ctlRestoreI !== undefined) {
