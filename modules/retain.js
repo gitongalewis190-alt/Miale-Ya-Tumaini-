@@ -70,11 +70,11 @@
   function remindDue() { var t = +(LS.get('mt-remind') || 0); return t && t <= Date.now() ? t : 0; }
   function stripHtml() {
     var rows = [];
-    if (returning && welcomeOn) rows.push('<p class="rt-line">' + esc(T('rt_welcome')) + '</p>');
+    if (returning && welcomeOn) rows.push('<p class="rt-title">' + esc(T('rt_welcome')) + '</p>');
     var pos = prev.pos, el = pos && document.getElementById(pos.id);
     if (returning && contOn && el) {
       var h = el.querySelector('h2'), name = h ? h.textContent : T('rt_none_title');
-      rows.push('<p class="rt-line"><button type="button" class="linkbtn" data-rt-go="' + esc(pos.id) + '">' + esc(T('rt_cont')) + ': ' + esc(name) + '</button></p>');
+      rows.push('<button type="button" class="rt-go" data-rt-go="' + esc(pos.id) + '"><span class="rt-gt"><small>' + esc(T('rt_cont')) + '</small><b>' + esc(name) + '</b></span><span class="rt-ar" aria-hidden="true">' + (MT.I.arrow || '→') + '</span></button>');
     }
     if (remindDue()) rows.push('<p class="rt-line">' + esc(T('rt_due')) + ' <a class="linkbtn" href="#give" data-rt-clear="1">' + esc(T('rt_due_go')) + '</a></p>');
     var s = saved().filter(function (i) { return (MT.get('programmes') || [])[i]; });
@@ -88,7 +88,11 @@
     box.setAttribute('aria-label', T('rt_welcome'));
     var html = closed ? '' : stripHtml();
     box.innerHTML = html ? html + '<button type="button" class="ibtn rt-x" data-rt-x="1" aria-label="' + esc(T('rt_close')) + '">' + MT.I.close + '</button>' : '';
-    box.hidden = !html;
+    box.hidden = !html; box.classList.remove('out');
+    /* it leaves by itself after a while, unless the pointer or keyboard is on it */
+    clearTimeout(box._t);
+    if (html && !box._bound) { box._bound = 1; ['pointerenter', 'focusin'].forEach(function (ev) { box.addEventListener(ev, function () { clearTimeout(box._t); }); }); }
+    if (html) box._t = setTimeout(function () { if (box.matches(':hover') || box.contains(document.activeElement)) return; box.classList.add('out'); setTimeout(function () { box.hidden = true; box.classList.remove('out'); }, 320); }, 14000);
   }
 
   /* ---- marks on the programme cards ---- */

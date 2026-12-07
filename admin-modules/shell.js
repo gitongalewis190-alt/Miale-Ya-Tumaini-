@@ -15,14 +15,14 @@
   var ICON = Object.assign({ g_website: P.content, g_media: P.images, g_settings: P.shapes, g_identity: P.brand, g_experience: P.motion, g_business: P.give, g_admin: P.appearance, g_records: P.content }, P2);
   var TREE = [
     { id: 'overview', page: 1 }, { id: 'weekly', page: 1 }, { id: 'inbox', page: 1 }, { id: 'approvals', page: 1 },
-    { id: 'g-website', t: 'Website', i: 'g_website', s: 'Everything visitors read on the site.', kids: [{ id: 'content', page: 1 }, { id: 'programmes', page: 1 }, { id: 'impact', page: 1 }, { id: 'stories', page: 1 }, { id: 'notice', page: 1 }, { id: 'faq', page: 1 }, { id: 'helplines', page: 1 }] },
+    { id: 'g-website', t: 'Website', i: 'g_website', s: 'Everything visitors read on the site.', kids: [{ id: 'content', page: 1 }, { id: 'programmes', page: 1 }, { id: 'impact', page: 1 }, { id: 'stories', page: 1 }, { id: 'blog', page: 1 }, { id: 'notice', page: 1 }, { id: 'faq', page: 1 }, { id: 'helplines', page: 1 }] },
     { id: 'g-media', t: 'Media', i: 'g_media', s: 'Photos, recordings and films.', kids: [{ id: 'images', page: 1 }, { id: 'hero', page: 1 }, { id: 'audio', page: 1 }, { id: 'video', page: 1 }, { id: 'shorts', page: 1 }] },
     { id: 'g-records', t: 'Records & reports', i: 'g_records', s: 'Gifts, reports, consent and requests.', kids: [{ id: 'records', page: 1 }, { id: 'report', page: 1 }, { id: 'calendar', page: 1 }, { id: 'consentreg', page: 1 }, { id: 'requests', page: 1 }, { id: 'a11y', page: 1 }] },
     { id: 'g-settings', t: 'Settings', i: 'g_settings', s: 'How the site looks, feels and works.', kids: [
       { id: 'g-identity', t: 'Identity', i: 'g_identity', s: 'Name, colours, type and shapes.', kids: [{ id: 'brand', page: 1 }, { id: 'type', page: 1 }, { id: 'shapes', page: 1 }] },
       { id: 'g-experience', t: 'Experience', i: 'g_experience', s: 'Movement, sound and language.', kids: [{ id: 'motion', page: 1 }, { id: 'sounds', page: 1 }, { id: 'language', page: 1 }] },
       { id: 'g-business', t: 'Business', i: 'g_business', s: 'Donations and ways to reach you.', kids: [{ id: 'give', page: 1 }, { id: 'contact', page: 1 }] },
-      { id: 'g-admin', t: 'Admin', i: 'g_admin', s: 'This admin, your team and your data.', kids: [{ id: 'setup', page: 1 }, { id: 'controls', page: 1 }, { id: 'trash', page: 1 }, { id: 'delivery', page: 1 }, { id: 'appearance', page: 1 }, { id: 'data', page: 1 }, { id: 'storage', page: 1 }, { id: 'team', page: 1 }, { id: 'activity', page: 1 }, { id: 'launch', page: 1 }] }
+      { id: 'g-admin', t: 'Admin', i: 'g_admin', s: 'This admin, your team and your data.', kids: [{ id: 'setup', page: 1 }, { id: 'controls', page: 1 }, { id: 'trash', page: 1 }, { id: 'delivery', page: 1 }, { id: 'appearance', page: 1 }, { id: 'data', page: 1 }, { id: 'storage', page: 1 }, { id: 'team', page: 1 }, { id: 'people', page: 1 }, { id: 'mypass', page: 1 }, { id: 'activity', page: 1 }, { id: 'launch', page: 1 }] }
     ] },
     { id: 'guide', page: 1 }
   ];

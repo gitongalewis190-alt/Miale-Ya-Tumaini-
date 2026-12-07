@@ -22,9 +22,17 @@
     var n = q.getModuleCount(), sz = 480, m = sz / n, ox = (W - sz) / 2, oy = 130, cy = oy + sz / 2;
     x.fillStyle = '#1C2433';
     for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(ox + k * m, oy + r * m, Math.ceil(m), Math.ceil(m));
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, cy, 58, 0, 7); x.fill();
-    x.fillStyle = blue; x.beginPath(); x.arc(W / 2, cy, 47, 0, 7); x.fill(); x.strokeStyle = accent; x.lineWidth = 4; x.stroke();
-    x.fillStyle = '#fff'; x.font = '800 46px "Bricolage Grotesque", sans-serif'; x.fillText(MT.get('brand').name.charAt(0), W / 2, cy + 16);
+    /* the centre carries the organisation's chosen logo (Admin > Look > Logo); if it cannot be loaded the first letter is used.
+       The logo covers about 13% of the code's area, which level H error correction recovers from. */
+    function badge(img) {
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(W / 2, cy, 62, 0, 7); x.fill();
+      if (img) { x.save(); x.beginPath(); x.arc(W / 2, cy, 52, 0, 7); x.clip(); var ar = img.naturalWidth / img.naturalHeight || 1, w2 = ar >= 1 ? 104 * ar : 104, h2 = ar >= 1 ? 104 : 104 / ar; x.drawImage(img, W / 2 - w2 / 2, cy - h2 / 2, w2, h2); x.restore(); x.strokeStyle = accent; x.lineWidth = 4; x.beginPath(); x.arc(W / 2, cy, 52, 0, 7); x.stroke(); return; }
+      x.fillStyle = blue; x.beginPath(); x.arc(W / 2, cy, 47, 0, 7); x.fill(); x.strokeStyle = accent; x.lineWidth = 4; x.stroke();
+      x.fillStyle = '#fff'; x.font = '800 46px "Bricolage Grotesque", sans-serif'; x.textAlign = 'center'; x.fillText(MT.get('brand').name.charAt(0), W / 2, cy + 16);
+    }
+    badge(null);
+    var li = new Image(); li.crossOrigin = 'anonymous';
+    li.onload = function () { badge(li); }; li.src = MT.imgUrl((MT.S().slots || {}).logo, 'icons/logo.png');
     x.fillStyle = muted; x.font = '600 22px Figtree, sans-serif'; x.fillText(MT.get('brand').tag || '', W / 2, 690); x.fillText(siteUrl().replace(/^https?:\/\//, '').slice(0, 44), W / 2, 725);
   }
 

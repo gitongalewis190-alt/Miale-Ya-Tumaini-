@@ -316,6 +316,7 @@
 
   /* ---------- panels ---------- */
   function panel(tab) {
+    if (curTab !== tab && window.MT && MT.xit) MT.xit('panel');
     curTab = tab;
     var Pn = $('#apanel'), body = '';
     $('#mttl') && ($('#mttl').textContent = TITLES[tab]);

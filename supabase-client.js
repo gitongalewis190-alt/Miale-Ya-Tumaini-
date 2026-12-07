@@ -15,6 +15,9 @@
     on: ready,
     client: sb,
 
+    /* named-people sign-in (optional module): every call goes through a security-definer function; see supabase/migrations/2026-12-08_named-people.sql */
+    rpc: function (name, args) { return sb.rpc(name, args || {}).then(ok); },
+
     /* admin account: created on the first visit, then sign-in */
     adminExists: function () { return sb.rpc('admin_exists').then(ok); },
     signUp: function (email, password) { return sb.auth.signUp({ email: email, password: password }).then(ok); },
@@ -30,7 +33,7 @@
 
     /* site content and settings: one JSON row ('content') */
     loadContent: function () { return sb.from('site_settings').select('value').eq('key', 'content').maybeSingle().then(ok).then(function (r) { return r ? r.value : null; }); },
-    saveContent: function (value) { return sb.from('site_settings').upsert({ key: 'content', value: value, updated_at: new Date().toISOString() }, { onConflict: 'key' }).then(ok); },
+    saveContent: function (value) { value = window.MT && MT.publicCopy ? MT.publicCopy(value) : value; return sb.from('site_settings').upsert({ key: 'content', value: value, updated_at: new Date().toISOString() }, { onConflict: 'key' }).then(ok); },
 
     /* comments: visitors insert (unapproved), the public reads approved ones, admins approve and delete */
     submitComment: function (c) {

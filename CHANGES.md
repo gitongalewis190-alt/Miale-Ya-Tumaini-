@@ -1,5 +1,19 @@
 # CHANGES · this version
 
+## Batch 2 (2026-12-08): premium pop-ups, short-video links, Photos/Videos part, share QR, blog, AI hand-off, named sign-in
+
+### Shipped in the first push of this batch
+- **Toasts, banners and the "Welcome back" card** redesigned: solid card, icon square, thin accent edge, 14px corners, auto-leave, slide in and out (`css/v14.css`, `modules/retain.js`).
+- **Toggles** now render as real 52x32 switches everywhere (the old rule collapsed to a 20px dot). **ARTEN no longer overlaps the back-to-top button** (back-to-top moves left while ARTEN is on).
+- **Short-video links**: TikTok, Instagram and Facebook links work next to YouTube and Vimeo. They show a card and load the other site only after a tap; an "Open on ..." link is always under the card. `_headers` `frame-src` now also allows `www.tiktok.com`, `www.instagram.com` and `www.facebook.com` (the ONLY outside hosts, and only after a tap).
+- **Photos and Videos** are a distinct part of the public site: a jump bar, a Photos band, then a Videos band (films, short videos, links), always in that order (`modules/v14.js`).
+- **Share** button in the header (one tap), and the QR code now carries the organisation's chosen logo in the centre (level H error correction).
+- **Mega menu** shows the programme's picture on the right (consent-aware, through `MT.imgUrl`); it falls back to the icon.
+- **Graceful exits**: pop-ups slide away before the next arrives, admin pages and the public/admin switch slide off (Still and reduced motion: none).
+- **Blog** ("News"): admin page Website > Blog (draft/scheduled/live, picture from the library, summary suggestion, reading time) and a public section with per-post links `#post-<id>`. Starts empty; hidden until a post is live.
+- **AI hand-off** (Images > Altered version): visible "Open in ChatGPT / Gemini / Copilot / Grok / Meta AI / Claude / Perplexity" buttons; copies prompt and picture (faces-hidden copy) where the browser allows, otherwise saves the picture and asks the person to attach it; phone share sheet; "My tools"; most-used order remembered on the device (`mt-ai`).
+- **Named sign-in (optional, OFF by default)**: Settings > Admin > People & sign-in. "Who is signing in?" picker, simple password with eye toggle and checks, first person becomes owner and adds/resets/removes others, "My password" page, signed-in chip, name shown in the Activity log. Migration `supabase/migrations/2026-12-08_named-people.sql` (APPLIED and tested: first-only registration, owner-only changes, lockout after 5 tries, change password). The dev switch and the main sign-in are untouched. While `dev_open_admin` is on this is attribution, not a lock. The public content row never carries the `by` names (`MT.publicCopy`).
+
 ## Master brief (2026-12-07): Mangrove look, identity protection, video and clips, ARTEN, owner controls, weekly return
 
 Sign-in was NOT touched (`devOpenAdmin: true` and `dev_open_admin = true` stay). The 28 existing admin pages all still open; 13 new pages were added (41 in total).

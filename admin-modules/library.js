@@ -460,6 +460,6 @@
     after: function () { wire(); purgeOld(); paintQ(); }
   });
   /* the public API other modules use */
-  A.lib = { open: open, mm: mm, state: state, usedOn: usedOn, nBlurred: nBlurred, thumb: thumb, imgs: imgs, setCat: setCat };
+  A.lib = { openId: function () { return openId; }, open: open, mm: mm, state: state, usedOn: usedOn, nBlurred: nBlurred, thumb: thumb, imgs: imgs, setCat: setCat };
   MT.on('admin:panel', function (t) { if (t === 'images') wire(); });
 })();

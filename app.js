@@ -203,15 +203,19 @@
     if (adminOn()) {
       S.log = S.log || [];
       var a = S.log[0];
-      if (a && a.what === 'Edited ' + lab && now - a.t < 6000) a.t = now; else S.log.unshift({ t: now, what: 'Edited ' + lab });
+      if (a && a.what === 'Edited ' + lab && now - a.t < 6000) a.t = now; else S.log.unshift({ t: now, what: 'Edited ' + lab, by: who() });
       S.log.length = Math.min(S.log.length, 300);
     }
     saveS(); flash();
   }
   /* one line in the Activity log (the audit trail). Used by every module that changes something outside setG. */
+  /* the person signed in through the optional People module on this device ('' when it is off) */
+  function who() { try { var m = JSON.parse(LS.get('mt-staff') || 'null'); return m && m.name && S.flags && S.flags.people === true ? m.name : ''; } catch (e) { return ''; } }
+  /* the content row is public: it never carries who made a change (that goes to the private staff_activity table) */
+  function publicCopy(v) { var c = JSON.parse(JSON.stringify(v)); (c.log || []).forEach(function (x) { delete x.by; }); delete c.me; return c; }
   function logAct(what) {
     if (!adminOn()) return;
-    S.log = S.log || []; S.log.unshift({ t: Date.now(), what: what, by: (S.me && S.me.name) || '' }); S.log.length = Math.min(S.log.length, 300); saveS();
+    S.log = S.log || []; S.log.unshift({ t: Date.now(), what: what, by: who() }); S.log.length = Math.min(S.log.length, 300); saveS();
   }
   function history() { return HIST; }
   function restoreHist(i) {
@@ -242,7 +246,7 @@
   /* kind: 'ok' (plays the success sound), 'err' (error sound and vibration), or nothing */
   function toast(m, kind) {
     var e = $('#toast'); if (!e) return;
-    e.textContent = m; e.classList.toggle('err', kind === 'err'); e.classList.add('on');
+    e.textContent = m; e.classList.toggle('err', kind === 'err'); e.classList.toggle('ok', kind === 'ok'); e.classList.add('on');
     clearTimeout(tt); tt = setTimeout(function () { e.classList.remove('on'); }, 3000);
     if (kind === 'ok' && MT.sfx) MT.sfx('success'); else if (kind === 'err' && MT.sfx) MT.sfx('error');
   }
@@ -493,8 +497,17 @@
     if (y) return 'https://www.youtube-nocookie.com/embed/' + y[1];
     var v = u.match(/vimeo\.com\/(?:video\/)?(\d+)/);
     if (v) return 'https://player.vimeo.com/video/' + v[1];
+    /* short-video sites: shown only after a tap, with an "open it there" link as the fallback */
+    var t = u.match(/tiktok\.com\/(?:@[\w.\-]+\/video|embed(?:\/v2)?|v)\/(\d{8,})/);
+    if (t) return 'https://www.tiktok.com/embed/v2/' + t[1];
+    var ig = u.match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/);
+    if (ig) return 'https://www.instagram.com/' + (ig[1] === 'reels' ? 'reel' : ig[1]) + '/' + ig[2] + '/embed';
+    var fb = u.match(/^https?:\/\/(?:www\.|m\.|web\.)?(?:facebook\.com\/(?:[\w.\-]+\/videos\/|watch\/?\?v=|reel\/|share\/[rv]\/)|fb\.watch\/)[^\s]*/);
+    if (fb) return 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(u);
     return null;
   }
+  function videoHost(src) { return /tiktok\.com/.test(src) ? 'TikTok' : /instagram\.com/.test(src) ? 'Instagram' : /facebook\.com/.test(src) ? 'Facebook' : /vimeo/.test(src) ? 'Vimeo' : 'YouTube'; }
+  function isSocialVideo(src) { return /tiktok\.com|instagram\.com|facebook\.com/.test(src); }
 
   /* home photo overlays, the photos that take turns, speaker and item helpers */
   function ovlHtml(key, o) {
@@ -580,12 +593,12 @@
     var donateImg = imgUrl(S.slots.donate, '');
     var wa = 'https://wa.me/' + String(C.wa).replace(/\D/g, '');
     var telOf = function (p) { return 'tel:+254' + p.replace(/\D/g, '').replace(/^0/, ''); };
-    var vids = VD.filter(live).map(function (v) { return { t: v.t, d: v.d, src: parseVideo(v.url), thumb: v.thumb ? imgUrl(v.thumb, '') : '' }; }).filter(function (v) { return v.src; });
+    var vids = VD.filter(live).map(function (v) { return { t: v.t, d: v.d, src: parseVideo(v.url), url: v.url, thumb: v.thumb ? imgUrl(v.thumb, '') : '' }; }).filter(function (v) { return v.src; });
     var ctx = { B: B, H: H, M: M, PL: PL, P: P, F: F, GV: GV, HW: HW, C: C, T: T, FT: FT, voices: voices, gal: gal, stories: stories, vids: vids, telOf: telOf, wa: wa, lang: lang };
 
     var ng = $('#navgive'); if (ng) { ng.textContent = H.cta1; ng.setAttribute('data-track', 'donate'); ng.setAttribute('data-d', 'nav'); }
     $('#brand').innerHTML = '<img src="' + logo + '" alt=""><span>' + esc(B.name) + '</span>';
-    var nav = [['programmes', 'nav_work', P.length], ['impact', 'nav_impact', 1], ['give', 'nav_give', 1], ['gallery', 'nav_gallery', gal.length], ['voices', 'nav_voices', voices.length], ['videos', 'nav_videos', vids.length], ['how', 'nav_how', 1], ['visit', 'nav_visit', 1]].filter(function (n) { return n[2]; });
+    var nav = [['programmes', 'nav_work', P.length], ['impact', 'nav_impact', 1], ['give', 'nav_give', 1], ['gallery', 'nav_gallery', gal.length], ['voices', 'nav_voices', voices.length], ['videos', 'nav_videos', vids.length], ['blog', 'nav_blog', (get('blog') || []).filter(function (b) { return b && b.t && live(b); }).length], ['how', 'nav_how', 1], ['visit', 'nav_visit', 1]].filter(function (n) { return n[2]; });
     var megaTrig = '<button class="mg-trig" id="mgTrig" aria-expanded="false" aria-controls="mega">' + esc(sec('nav_work')) + I.chev + '</button>';
     var grp = { programmes: 'mg_explore', impact: 'mg_discover', give: 'mg_take' };
     $('#nav').innerHTML = nav.map(function (n) {
@@ -638,7 +651,7 @@
     }
     if (vids.length) {
       h += '<section class="wrap sec" id="videos"><h2 class="title reveal">' + esc(sec('vid_t')) + '</h2><p class="intro reveal">' + esc(sec('vid_i')) + '</p><div class="grid g2">' +
-        vids.map(function (v) { return '<article class="reveal"><div class="video"' + (v.thumb ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '"><button type="button" class="vposter" aria-label="Play ' + esc(v.t) + '"><img src="' + v.thumb + '" alt="" loading="lazy" decoding="async"><span class="vplay">' + I.play + '</span></button>' : '><iframe src="' + esc(v.src) + '" title="' + esc(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>') + '</div><h3 style="margin:14px 0 4px">' + esc(v.t) + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + '</article>'; }).join('') + '</div></section>';
+        vids.map(function (v) { var soc = isSocialVideo(v.src); return '<article class="reveal"><div class="video' + (soc ? ' social' : '') + '"' + (soc ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '">' + (v.thumb ? '<img class="vbg" src="' + v.thumb + '" alt="" loading="lazy" decoding="async">' : '') + '<button type="button" class="vposter vsoc" aria-label="Play ' + esc(v.t) + '"><span class="vplay">' + I.play + '</span><span class="vhost">' + esc(videoHost(v.src)) + '</span></button>' : v.thumb ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '"><button type="button" class="vposter" aria-label="Play ' + esc(v.t) + '"><img src="' + v.thumb + '" alt="" loading="lazy" decoding="async"><span class="vplay">' + I.play + '</span></button>' : '><iframe src="' + esc(v.src) + '" title="' + esc(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>') + '</div><h3 style="margin:14px 0 4px">' + esc(v.t) + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + (soc ? '<a class="vopen" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Open on ' + esc(videoHost(v.src)) + '</a>' : '') + '</article>'; }).join('') + '</div></section>';
     }
     h += fill('after:videos', ctx);
     if (stories.length) {
@@ -711,7 +724,9 @@
     var p = get('programmes')[i]; if (!p) return;
     var v = $('#mgVis'); if (!v) return;
     v.classList.remove('swap'); void v.offsetWidth; v.classList.add('swap');
-    v.innerHTML = '<div class="ico">' + svgp(PICO[i % 6]) + '</div><div><h4>' + esc(p.t) + '</h4><p style="margin-top:8px">' + esc(p.d) + '</p></div>' +
+    var pim = p.img ? imgUrl(p.img, '') : '';
+    v.classList.toggle('has-img', !!pim);
+    v.innerHTML = (pim ? '<div class="mg-img"><img src="' + pim + '" alt="" decoding="async"></div>' : '<div class="ico">' + svgp(PICO[i % 6]) + '</div>') + '<div><h4>' + esc(p.t) + '</h4><p style="margin-top:8px">' + esc(p.d) + '</p></div>' +
       '<a class="mg-go" href="#programmes" data-mo="' + i + '">' + esc(sec('mg_see')) + I.arrow + '</a>';
     $$('.mg-list a').forEach(function (a) { a.classList.toggle('on', +a.dataset.mi === i); });
   }
@@ -905,6 +920,7 @@
   /* ---------- router + boot ---------- */
   function route() {
     var h = location.hash, adm = h.indexOf('#/admin') === 0, was = view;
+    if (was && window.MT && MT.xit && (adm ? 'admin' : 'site') !== was) MT.xit('view', was);
     $('#site').hidden = adm;
     $('#admin').hidden = !adm;
     document.body.classList.toggle('in-admin', adm);
@@ -924,8 +940,8 @@
     ovlHtml: ovlHtml, setItemImg: setItemImg, setOverlay: setOverlay, getIn: getIn, setSpeakerPic: setSpeakerPic, speakerPic: speakerPic, MEDIA: function () { return MEDIA; }, loadMedia: loadMedia, byId: byId, urlOf: urlOf, imgUrl: imgUrl, mPut: mPut, mDel: mDel, shrink: shrink, fmt: fmt, uid: uid,
     applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, loadFont: loadFont, focusStyle: focusStyle,
     themeSeg: themeSeg, placeSeg: placeSeg, langMenu: langMenu, labelOf: labelOf, reduce: reduce, phone: phone, IS_PREVIEW: IS_PREVIEW,
-    vt: vt, cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, track: track, events: events, visits: visits, dayKey: dayKey,
-    logAct: logAct, flag: flag, live: live, imgAllowed: imgAllowed, showsPeople: showsPeople, heroCfg: heroCfg, heroSched: heroSched, slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
+    vt: vt, cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, videoHost: videoHost, isSocialVideo: isSocialVideo, track: track, events: events, visits: visits, dayKey: dayKey,
+    logAct: logAct, who: who, publicCopy: publicCopy, flag: flag, live: live, imgAllowed: imgAllowed, showsPeople: showsPeople, heroCfg: heroCfg, heroSched: heroSched, slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
     renderSite: renderSite, route: route, adminOn: adminOn, syncDarkBtn: syncDarkBtn, savePrefs: savePrefs, uuid: uuid,
     comments: function () { return window.__MT_ADMIN_COMMENTS || jget('mt-comments', []); }, sec: sec, SECS: SECS, setHidden: setHidden, deviceId: deviceId, svgp: svgp, PICO: PICO
   };

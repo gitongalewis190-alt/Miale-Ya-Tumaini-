@@ -137,3 +137,17 @@ html[data-motion=off] .vplay, html[data-motion=off] .land-tile { transition: non
 .hb-t { position: absolute; right: 0; top: 48px; z-index: 5; width: min(340px, 90vw); margin: 0; padding: 12px 14px; border-radius: 14px; background: var(--ink); color: var(--bg); font-size: .92rem; line-height: 1.45; }
 .hb-t[hidden] { display: none; }
 @media (max-width: 640px) { .ctl-row { flex-direction: column; align-items: flex-start; } .vid-row { grid-template-columns: 88px 1fr; } .trimrow { grid-template-columns: 1fr; } .au-steps { grid-template-columns: 1fr; } }
+
+/* ---------- toggles: always a real switch shape (a track with a knob and a clear on/off state) ---------- */
+.tog { display: inline-flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.tog input[type=checkbox] { appearance: none; -webkit-appearance: none; box-sizing: border-box; flex: none; width: 52px !important; min-width: 52px; max-width: 52px; height: 32px !important; padding: 0; margin: 0; border-radius: 999px; background: var(--surface-2); border: 2px solid var(--line-strong); position: relative; cursor: pointer; transition: background-color .25s var(--out), border-color .25s var(--out); }
+.tog input[type=checkbox]::after { content: ""; position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%; background: var(--muted); box-shadow: none; transition: transform .3s var(--out), background-color .25s; }
+.tog input[type=checkbox]:checked { background: var(--blue); border-color: var(--blue); }
+.tog input[type=checkbox]:checked::after { transform: translateX(20px); background: #fff; }
+.tog input[type=checkbox]:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.tog input[type=checkbox]:disabled { opacity: .5; cursor: not-allowed; }
+.tog > span small { display: block; font-weight: 400; color: var(--muted); }
+html[data-motion=off] .tog input::after, html[data-motion=off] .tog input { transition: none; }
+
+/* ---------- ARTEN and the jump-to-top button must never overlap: the button moves to the left edge while ARTEN is on ---------- */
+html:not([data-f-arten=off]) .totop { right: auto; left: 16px; }
