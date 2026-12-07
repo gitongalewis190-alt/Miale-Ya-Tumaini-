@@ -72,7 +72,7 @@
     var items = [];
     if (gal) items.push(['gallery', MT.sec('hub_photos')]); if (films) items.push(['films', MT.sec('hub_films')]); if (shorts) items.push(['shorts', MT.sec('hub_clips')]); if (links) items.push(['videos', MT.sec('hub_links')]);
     bar.innerHTML = '<div class="mhub-in"><span class="mhub-k">' + esc(MT.sec('hub_jump')) + '</span><div class="mhub-c">' + items.map(function (i) { return '<a class="mhub-a" href="#' + i[0] + '" data-hub="' + i[0] + '">' + esc(i[1]) + '</a>'; }).join('') + '</div></div>';
-    main.insertBefore(bar, anchor);
+    if (items.length > 1) main.insertBefore(bar, anchor); else bar.remove();
     function band(id, t, s) { var b = document.createElement('div'); b.className = 'wrap mhub-band'; b.id = id; b.innerHTML = '<span class="mhub-bt">' + esc(t) + '</span><span class="mhub-bs">' + esc(s) + '</span>'; return b; }
     if (gal) main.insertBefore(band('mhub-photos', pTitle, MT.sec('hub_photos_s')), gal);
     if (vids.length) {
