@@ -52,5 +52,5 @@ A premium, calm website and admin for a Kenyan children's and family charity. Vi
 - Face detection runs on the device. A failed detection never blocks the editor and never counts as "checked"; the photo stays hidden until the editor chooses.
 - ARTEN is the owner's shell in `assets/arten/` (do not edit it). Public ARTEN is answer-only from `knowledge.md`: add facts there only from the organisation. The child-safety check returns help lines, never an AI answer.
 - Staff phone numbers, emails, passphrases and keys never go in the content row (`site_settings`), which is public. Brevo and Twilio are NOT connected.
-- The migration `supabase/migrations/2026-12-07_master-brief.sql` and the functions in `supabase/functions/` are written but not applied or deployed. Do not describe them as live.
+- The migration `supabase/migrations/2026-12-07_master-brief.sql` is applied and the four functions in `supabase/functions/` are deployed, but their secrets are not set, so ARTEN's server writing service, link thumbnails and `notify` do nothing yet.
 - Sign-in is still OFF. Role and simple/advanced views are menu conveniences, not access control.

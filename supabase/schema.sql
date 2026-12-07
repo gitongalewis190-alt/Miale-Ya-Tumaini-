@@ -243,8 +243,7 @@ drop policy if exists "media files admin delete" on storage.objects;
 create policy "media files admin delete" on storage.objects for delete using (bucket_id = 'media' and public.is_admin());
 
 -- =====================================================================================================
--- PENDING (2026-12-07 master brief): NOT yet applied to the live project. Same content as supabase/migrations/2026-12-07_master-brief.sql.
--- When the owner applies it, change this line to APPLIED with the date.
+-- APPLIED 2026-12-07 (master brief) to the live project and checked as the anon role. Same content as supabase/migrations/2026-12-07_master-brief.sql.
 -- =====================================================================================================
 -- ===== a helper that is true ONLY for a real signed-in admin (never true because of dev mode) =====
 create or replace function public.is_real_admin() returns boolean
