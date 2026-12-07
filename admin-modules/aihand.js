@@ -43,6 +43,7 @@
   new MutationObserver(function () { inject(); }).observe(document.body, { childList: true, subtree: true });
 
   /* the open photo's stored file: the same faces-hidden copy the Download button saves */
+  function picBlob() { var m = A.lib && A.lib.openId && MT.byId(A.lib.openId()); if (!m) return Promise.reject(new Error('no picture')); if (m.blob instanceof Blob) return Promise.resolve(m.blob); return fetch(MT.urlOf(m)).then(function (r) { return r.blob(); }); }
   function picUrl() { var m = A.lib && A.lib.openId && MT.byId(A.lib.openId()); return m ? MT.urlOf(m) : ''; }
   function toPng(blob) {
     return new Promise(function (res, rej) { var u = URL.createObjectURL(blob), im = new Image(); im.onload = function () { var c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext('2d').drawImage(im, 0, 0); c.toBlob(function (b) { URL.revokeObjectURL(u); b ? res(b) : rej(new Error('png')); }, 'image/png'); }; im.onerror = function () { rej(new Error('img')); }; im.src = u; });
@@ -52,9 +53,8 @@
 
   function go(tool) {
     var pr = $('#libprompt'), text = pr ? pr.value : ''; if (!text) { MT.toast('Choose a style first', 'err'); return; }
-    var url = picUrl();
-    var imgP = url ? fetch(url).then(function (r) { return r.blob(); }) : Promise.reject(new Error('no picture'));
-    var pngP = imgP.then(toPng);
+    var imgP = picBlob(); imgP.catch(function () {});
+    var pngP = imgP.then(toPng); pngP.catch(function () {});
     var s = st(); s.use[tool.id] = (s.use[tool.id] || 0) + 1; put(s);
     var link = tool.u + (tool.pre && text.length < 1800 ? encodeURIComponent(text) : '');
     var copied = 'none';
@@ -64,10 +64,10 @@
       if (navigator.clipboard && window.ClipboardItem) clip = navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([text], { type: 'text/plain' }), 'image/png': pngP })]).then(function () { copied = 'both'; });
       else if (navigator.clipboard) clip = navigator.clipboard.writeText(text).then(function () { copied = 'text'; });
     } catch (e) { clip = null; }
-    var w = window.open(link, '_blank', 'noopener');
+    var w = window.open(link, '_blank'); try { if (w) w.opener = null; } catch (e) {}
     var done = function () {
       var steps;
-      if (copied === 'both') steps = '<b>Copied the prompt and the picture.</b> In ' + esc(tool.n) + ', ' + (tool.pre ? 'the prompt is already typed in. ' : '') + 'press paste (Ctrl+V, or hold and tap Paste) in the message box. If only one of them appears, use the buttons below.';
+      if (copied === 'both') steps = '<b>Copied the prompt and the picture.</b> In ' + esc(tool.n) + ', ' + (tool.pre ? 'the prompt is already typed in. ' : '') + 'press paste (Ctrl+V, or hold and tap Paste) in the message box. If only one of them appears, use the Copy and Download buttons above.';
       else {
         /* the fallback: the picture could not be copied, so ask the person to attach it */
         steps = '<b>Almost there. Please add the picture yourself.</b> ' + (copied === 'text' ? 'The prompt is copied. ' : 'Copy the prompt with the button above. ') + 'This browser would not copy the picture, so it is saved to your Downloads as <i>faces-hidden.jpg</i>. In ' + esc(tool.n) + ', paste the prompt and attach that file.';
@@ -83,8 +83,8 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-ai],[data-ai-share]'); if (!b || !b.closest('#libdlg')) return;
     if (b.dataset.ai) { var t = TOOLS.filter(function (x) { return x.id === b.dataset.ai; })[0]; if (t) go(t); return; }
-    var pr = $('#libprompt'), pu = picUrl(); if (!pr || !pu) return;
-    fetch(pu).then(function (r) { return r.blob(); }).then(function (bl) {
+    var pr = $('#libprompt'); if (!pr) return;
+    picBlob().then(function (bl) {
       var f = new File([bl], 'faces-hidden.jpg', { type: bl.type || 'image/jpeg' }), data = { files: [f], text: pr.value, title: 'Picture and prompt' };
       if (navigator.canShare && navigator.canShare(data)) return navigator.share(data).then(function () { MT.logAct && MT.logAct('Shared an altered-photo prompt'); });
       say('This device cannot share a picture together with text. Use one of the tool buttons.', true);

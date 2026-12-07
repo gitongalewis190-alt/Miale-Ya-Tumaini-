@@ -50,3 +50,12 @@ AGENTS.md rule 1: facts come from the organisation. Everything below was either 
 
 ## Figures
 The three impact figures (17,000+ meals a month, 350+ children a day, working since 2014) come from the organisation. The Launch checklist asks the team to tick that they were checked against records. Add a source note under each in Website > Impact figures.
+
+
+## Added 2026-12-08 (words the developer wrote; the organisation should read and confirm)
+- ARTEN: the new greeting, note, "I do not have that written down" line, the answers to "who are you / what can you do / pay for me / sign me up", the per-section prompts and section names (`modules/arten-aware.js`). English and Kiswahili. Kiswahili needs a native reader.
+- Photos / Videos band titles and sentences, "Open on ..." line, Share button label (`modules/v14.js`).
+- Blog: section title "News and stories", "Read", "min read". The blog starts EMPTY: nothing to confirm until posts are written.
+- Feed ARTEN: the four starter questions (opening hours, donated items, visiting, how a gift is used) are prompts only. The ANSWERS must come from the organisation; entries stay Draft until an answer is typed.
+- Guide and tour wording (`admin-modules/guide2.js`): check it describes how the team actually works.
+- People & sign-in wording and the password rules (6+ characters, not common, not the name).

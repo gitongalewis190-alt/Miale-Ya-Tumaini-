@@ -8,7 +8,7 @@ const SHELL = ['./', './index.html', './styles.css', './css/site.css', './css/ad
   './fonts/fonts.css', './fonts/bricolage-grotesque-latin-wght-normal.woff2', './fonts/figtree-latin-wght-normal.woff2',
   './css/admin3.css', './css/redesign.css', './css/arten-host.css', './assets/arten/arten-shell.css', './assets/arten/arten-shell.js', './assets/arten/flower.jpg', './knowledge.md',
   './modules/features.js', './modules/media2.js', './modules/arten-public.js', './modules/landing.js', './modules/arten-host.js',
-  './admin-modules/protect.js', './admin-modules/library.js', './admin-modules/hero.js', './admin-modules/media2.js', './admin-modules/control.js', './admin-modules/weekly.js', './admin-modules/review.js', './admin-modules/arten.js', './admin-modules/home.js', './css/v14.css', './modules/v14.js', './modules/blog.js', './admin-modules/aihand.js', './admin-modules/blog.js', './admin-modules/people.js',
+  './admin-modules/protect.js', './admin-modules/library.js', './admin-modules/hero.js', './admin-modules/media2.js', './admin-modules/control.js', './admin-modules/weekly.js', './admin-modules/review.js', './admin-modules/arten.js', './admin-modules/home.js', './css/v14.css', './modules/v14.js', './modules/arten-aware.js', './admin-modules/arten-feed.js', './admin-modules/guide2.js', './modules/blog.js', './admin-modules/aihand.js', './admin-modules/blog.js', './admin-modules/people.js',
   './icons/svg/give.svg', './icons/svg/help.svg', './icons/svg/hands.svg', './icons/svg/learn.svg', './icons/svg/phone.svg',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/logo.png'];
 

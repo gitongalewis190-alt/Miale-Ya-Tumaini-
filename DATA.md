@@ -58,3 +58,9 @@ Applied and tested: see `supabase/schema.sql`. Comment signatures are readable o
 **Database (migration `supabase/migrations/2026-12-07_master-brief.sql`, applied 2026-12-07):** `comments.short_id`; table `short_likes` plus functions `short_like_counts()` and `toggle_short_like(p_short, p_device)` (likes are soft counts: without sign-in anyone can invent device codes); private bucket `originals` (read only for a real admin through `is_real_admin()`, so originals are not readable while testing mode is on); video types in the `media` bucket; `admins.role`; `staff_contacts` (real admins only); `arten_hits` (used by the functions with the service role).
 
 **Edge functions (deployed 2026-12-07, secrets not yet set):** `arten-public`, `arten-admin`, `video-thumb`, `notify`. Secrets they expect: `ANTHROPIC_API_KEY`, `SITE_URL`, `ALLOWED_ORIGINS`, `ARTEN_ADMIN_KEY`, `NOTIFY_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SMS_FROM`. None of these is ever in the site.
+
+
+## 2026-12-08 additions
+- Content row keys (public, per language): `blog` [{id,t,body,ex,img,date,by,state?,pub?}], `artenFeed` [{q,k,a,go?,chip?,on?,state?}], `artenCfg` {hello}. `S.flags.people` (bool, default off). The content row never carries the Activity log's `by` names (stripped by `MT.publicCopy` before saving).
+- Tables `staff_people`, `staff_sessions`, `staff_activity` (RLS on, no policies, reached only through the `staff_*` functions). `staff_state()` returns first names and roles of active people to anyone (needed for the "who is signing in" list).
+- Device keys: `mt-staff` (who is signed in, token, 30 days), `mt-ai` (AI tool use counts and hidden tools), `mt-tour2` (tour done/later).
