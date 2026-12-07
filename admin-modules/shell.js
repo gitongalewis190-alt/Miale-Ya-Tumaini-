@@ -12,16 +12,17 @@
   var A = MT.adm, $ = MT.$, $$ = MT.$$, esc = MT.esc, ic = A.ic, P = A.P;
   var P2 = A.P2 || {};
 
-  var ICON = Object.assign({ g_website: P.content, g_media: P.images, g_settings: P.shapes, g_identity: P.brand, g_experience: P.motion, g_business: P.give, g_admin: P.appearance }, P2);
+  var ICON = Object.assign({ g_website: P.content, g_media: P.images, g_settings: P.shapes, g_identity: P.brand, g_experience: P.motion, g_business: P.give, g_admin: P.appearance, g_records: P.content }, P2);
   var TREE = [
-    { id: 'overview', page: 1 }, { id: 'inbox', page: 1 }, { id: 'records', page: 1 },
+    { id: 'overview', page: 1 }, { id: 'weekly', page: 1 }, { id: 'inbox', page: 1 }, { id: 'approvals', page: 1 },
     { id: 'g-website', t: 'Website', i: 'g_website', s: 'Everything visitors read on the site.', kids: [{ id: 'content', page: 1 }, { id: 'programmes', page: 1 }, { id: 'impact', page: 1 }, { id: 'stories', page: 1 }, { id: 'notice', page: 1 }, { id: 'faq', page: 1 }, { id: 'helplines', page: 1 }] },
-    { id: 'g-media', t: 'Media', i: 'g_media', s: 'Photos, recordings and films.', kids: [{ id: 'images', page: 1 }, { id: 'audio', page: 1 }, { id: 'video', page: 1 }] },
+    { id: 'g-media', t: 'Media', i: 'g_media', s: 'Photos, recordings and films.', kids: [{ id: 'images', page: 1 }, { id: 'hero', page: 1 }, { id: 'audio', page: 1 }, { id: 'video', page: 1 }, { id: 'shorts', page: 1 }] },
+    { id: 'g-records', t: 'Records & reports', i: 'g_records', s: 'Gifts, reports, consent and requests.', kids: [{ id: 'records', page: 1 }, { id: 'report', page: 1 }, { id: 'calendar', page: 1 }, { id: 'consentreg', page: 1 }, { id: 'requests', page: 1 }, { id: 'a11y', page: 1 }] },
     { id: 'g-settings', t: 'Settings', i: 'g_settings', s: 'How the site looks, feels and works.', kids: [
       { id: 'g-identity', t: 'Identity', i: 'g_identity', s: 'Name, colours, type and shapes.', kids: [{ id: 'brand', page: 1 }, { id: 'type', page: 1 }, { id: 'shapes', page: 1 }] },
       { id: 'g-experience', t: 'Experience', i: 'g_experience', s: 'Movement, sound and language.', kids: [{ id: 'motion', page: 1 }, { id: 'sounds', page: 1 }, { id: 'language', page: 1 }] },
       { id: 'g-business', t: 'Business', i: 'g_business', s: 'Donations and ways to reach you.', kids: [{ id: 'give', page: 1 }, { id: 'contact', page: 1 }] },
-      { id: 'g-admin', t: 'Admin', i: 'g_admin', s: 'This admin, your team and your data.', kids: [{ id: 'appearance', page: 1 }, { id: 'data', page: 1 }, { id: 'storage', page: 1 }, { id: 'team', page: 1 }, { id: 'activity', page: 1 }, { id: 'launch', page: 1 }] }
+      { id: 'g-admin', t: 'Admin', i: 'g_admin', s: 'This admin, your team and your data.', kids: [{ id: 'setup', page: 1 }, { id: 'controls', page: 1 }, { id: 'trash', page: 1 }, { id: 'delivery', page: 1 }, { id: 'appearance', page: 1 }, { id: 'data', page: 1 }, { id: 'storage', page: 1 }, { id: 'team', page: 1 }, { id: 'activity', page: 1 }, { id: 'launch', page: 1 }] }
     ] },
     { id: 'guide', page: 1 }
   ];
@@ -36,6 +37,7 @@
     return null;
   }
   function leaves(n) { return n.kids ? n.kids.reduce(function (a, k) { return a.concat(leaves(k)); }, []) : [n.id]; }
+  function vis(n) { return !A.navVisible || leaves(n).some(function (id) { return A.navVisible(id); }); }
   function nodeAt(path) { var list = TREE, n = null; path.forEach(function (id) { n = list.filter(function (x) { return x.id === id; })[0]; list = n.kids || []; }); return n; }
   function pins() { return MT.jget('mt-adm-pins', ['content', 'images']).filter(function (x) { return A.titles[x]; }); }
   function recents() { return MT.jget('mt-adm-recent', []).filter(function (x) { return A.titles[x]; }); }
@@ -47,10 +49,10 @@
   function itemHtml(n) {
     if (n.page) {
       var on = cur === n.id;
-      return '<a class="nitem" data-tab="' + n.id + '" href="#/admin/' + n.id + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(ICONOF[n.id] || P.overview) + '<span class="lbl">' + esc(A.titles[n.id]) + '</span>' + (n.id === 'inbox' ? '<b class="badge" id="inboxBadge" hidden></b>' : '') + (['notice', 'faq', 'helplines', 'team', 'activity', 'launch', 'guide'].indexOf(n.id) >= 0 ? '<span class="newtag">New</span>' : '') + '</a>';
+      return '<a class="nitem" data-tab="' + n.id + '" href="#/admin/' + n.id + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(ICONOF[n.id] || P.overview) + '<span class="lbl">' + esc(A.titles[n.id]) + '</span>' + (n.id === 'inbox' ? '<b class="badge" id="inboxBadge" hidden></b>' : '') + (['notice', 'faq', 'helplines', 'team', 'activity', 'launch', 'guide', 'weekly', 'approvals', 'controls', 'trash', 'setup', 'shorts', 'hero', 'report', 'calendar', 'consentreg', 'requests', 'a11y', 'delivery'].indexOf(n.id) >= 0 ? '<span class="newtag">New</span>' : '') + '</a>';
     }
     var inside = leaves(n).indexOf(cur) >= 0;
-    return '<button type="button" class="nitem' + (inside ? ' open-path' : '') + '" data-open="' + n.id + '">' + ic(ICON[n.i] || P.overview) + '<span class="lbl">' + esc(n.t) + '</span><span class="cnt">' + leaves(n).length + '</span>' + ic('<path d="m9 6 6 6-6 6"/>').replace('<svg ', '<svg class="chev" ') + '</button>';
+    return '<button type="button" class="nitem' + (inside ? ' open-path' : '') + '" data-open="' + n.id + '">' + ic(ICON[n.i] || P.overview) + '<span class="lbl">' + esc(n.t) + '</span><span class="cnt">' + leaves(n).filter(function (id) { return !A.navVisible || A.navVisible(id); }).length + '</span>' + ic('<path d="m9 6 6 6-6 6"/>').replace('<svg ', '<svg class="chev" ') + '</button>';
   }
   function render() {
     var v = $('#navview'); if (!v) return;
@@ -59,7 +61,7 @@
       var parent = navPath.length > 1 ? nodeAt(navPath.slice(0, -1)) : null;
       h += '<div class="lvl-h"><button type="button" class="backbtn" data-back="1">' + ic('<path d="m15 6-6 6 6 6"/>') + esc(parent ? parent.t : 'All sections') + '</button><h2>' + esc(node.t) + '</h2><p>' + esc(node.s) + '</p></div>';
     } else h += '<div class="grp">Sections</div>';
-    h += list.map(itemHtml).join('');
+    h += list.filter(function (n) { return !A.navVisible || leaves(n).some(function (id) { return A.navVisible(id); }); }).map(itemHtml).join('');
     if (!node) {
       var pn = pins();
       if (pn.length) h += '<div class="grp">Pinned</div>' + pn.map(function (id) { return '<a class="nitem" data-tab="' + id + '" href="#/admin/' + id + '"' + (cur === id ? ' aria-current="page"' : '') + '>' + ic(P.eye.replace(/.*/, '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>')).replace('<svg ', '<svg style="color:var(--accent)" ') + '<span class="lbl">' + esc(A.titles[id]) + '</span></a>'; }).join('');

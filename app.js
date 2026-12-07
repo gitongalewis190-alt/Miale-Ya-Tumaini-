@@ -92,6 +92,7 @@
   var CATS = [['kids', 'Children'], ['visitors', 'Visitors with children'], ['moments', 'Moments together'], ['stories', 'Stories'], ['programmes', 'Programmes']];
   var CONSENT_CATS = ['kids', 'visitors', 'moments', 'stories'];
   var PALETTES = [
+    { n: 'Mangrove (teal, brick, gold)', bg: '#F5EFE4', blue: '#0B6B6F', accent: '#E0A526', brown: '#A8402C' },
     { n: 'Cream & blue', bg: '#F6F0E4', blue: '#0B4FC4', accent: '#F98A0B', brown: '#B76732' },
     { n: 'Sand & forest', bg: '#F3EDE1', blue: '#1F5C4A', accent: '#E0A526', brown: '#8A5A2B' },
     { n: 'Linen & plum', bg: '#F5EFE8', blue: '#5B2A5E', accent: '#F28C5B', brown: '#9C5B3B' },
@@ -203,9 +204,14 @@
       S.log = S.log || [];
       var a = S.log[0];
       if (a && a.what === 'Edited ' + lab && now - a.t < 6000) a.t = now; else S.log.unshift({ t: now, what: 'Edited ' + lab });
-      S.log.length = Math.min(S.log.length, 100);
+      S.log.length = Math.min(S.log.length, 300);
     }
     saveS(); flash();
+  }
+  /* one line in the Activity log (the audit trail). Used by every module that changes something outside setG. */
+  function logAct(what) {
+    if (!adminOn()) return;
+    S.log = S.log || []; S.log.unshift({ t: Date.now(), what: what, by: (S.me && S.me.name) || '' }); S.log.length = Math.min(S.log.length, 300); saveS();
   }
   function history() { return HIST; }
   function restoreHist(i) {
@@ -331,7 +337,28 @@
   }
   function byId(id) { return MEDIA.filter(function (m) { return String(m.id) === String(id); })[0]; }
   function urlOf(m) { if (m.url) return m.url; if (!urls[m.id]) { urls[m.id] = URL.createObjectURL(m.blob); } return urls[m.id]; }
-  function imgUrl(id, fallback) { var m = id && byId(id); return m ? urlOf(m) : fallback; }
+  /* May visitors see this photo? Consent first (AGENTS.md rule 2), then the owner's panic switch and the trash bin.
+     A photo "shows people" when it sits in a children's category or the library marked it so. The logo is never held back. */
+  function mmOf(id) { return (S.mm && S.mm[id]) || null; }
+  function showsPeople(m) { var x = mmOf(m.id); return CONSENT_CATS.indexOf(m.cat) >= 0 || !!(x && x.people); }
+  function imgAllowed(m) {
+    if (!m) return false;
+    var x = mmOf(m.id);
+    if (x && x.trashed) return false;
+    if (S.slots && S.slots.logo === m.id) return true;
+    if (showsPeople(m)) { if (!m.consent) return false; if (S.flags && S.flags.panic) return false; var ex = x && x.consent && x.consent.expires && Date.parse(x.consent.expires); if (ex && ex < Date.now()) return false; }
+    return true;
+  }
+  function imgUrl(id, fallback) { var m = id && byId(id); return m && imgAllowed(m) ? urlOf(m) : fallback; }
+  /* a feature switch the owner controls from Admin > Settings > Features. Unset means on. */
+  function flag(k) { return !(S.flags && S.flags[k] === false); }
+  /* draft and scheduled items: live when not a draft and the publish date (if any) has come */
+  function live(it) {
+    if (!it || typeof it !== 'object') return true;
+    if (it.state === 'draft') return false;
+    if (it.pub) { var t = Date.parse(it.pub); if (t && t > Date.now()) return false; }
+    return true;
+  }
   /* HD conversion: fixes camera rotation, keeps the longest side up to max, and saves at high quality. Never enlarges. */
   function shrink(file, max, type) {
     var load = window.createImageBitmap
@@ -454,7 +481,7 @@
       (S.cats[c[0]] || []).forEach(function (id) {
         var m = byId(id);
         if (!m) return;
-        if (CONSENT_CATS.indexOf(c[0]) >= 0 && !m.consent) return;
+        if (!imgAllowed(m)) return;
         out.push({ m: m, cat: c[0] });
       });
     });
@@ -475,25 +502,49 @@
     if (!o || !o.text) return '';
     return '<div class="ovl p-' + (o.pos || 'bottom') + ' fx-' + (o.fx || 'shadow') + '" aria-hidden="true"><span>' + esc(o.text) + '</span></div>';
   }
+  /* Hero: one photo, or several that take turns. Config: S.heroCfg = { mode: 'single'|'slider', order: [ids], ms: 5000, t: {id: seconds} }.
+     The first photo loads at once; the others wait until the first is on screen. Still motion keeps the first photo only. */
+  function heroCfg() {
+    var c = S.heroCfg || {};
+    var mode = c.mode || ((S.heroSlides || []).length ? 'slider' : 'single');
+    var order = (c.order && c.order.length) ? c.order : [S.slots.hero].concat(S.heroSlides || []);
+    return { mode: mode, order: order.filter(Boolean), ms: Math.max(2000, Math.min(30000, +c.ms || 5000)), t: c.t || {} };
+  }
+  function heroList(first) {
+    var c = heroCfg();
+    if (c.mode !== 'slider') return first ? [{ id: S.slots.hero, u: first }] : [];
+    var out = c.order.map(function (id) { var u = imgUrl(id, ''); return u ? { id: id, u: u } : null; }).filter(Boolean);
+    if (!out.length && first) out = [{ id: S.slots.hero, u: first }];
+    return out;
+  }
   function heroFrame(hero, style, name) {
-    if (!hero) return '<div class="frame-fallback">' + esc(name) + '</div>';
-    var extra = (S.heroSlides || []).map(function (id) { return imgUrl(id, ''); }).filter(Boolean);
-    var all = [hero].concat(extra);
-    if (all.length === 1) return '<img src="' + hero + '" alt="" style="' + style + '">';
+    var all = heroList(hero);
+    if (!all.length) return '<div class="frame-fallback">' + esc(name) + '</div>';
+    if (all.length === 1) return '<img src="' + all[0].u + '" alt="" fetchpriority="high" decoding="async" style="' + style + '">';
     heroTick = 0;
-    return all.map(function (u, i) { return '<img class="hs' + (i === 0 ? ' on' : '') + '" src="' + u + '" alt="" style="' + style + '">'; }).join('') +
+    return all.map(function (x, i) { return '<img class="hs' + (i === 0 ? ' on' : '') + '" ' + (i === 0 ? 'src="' + x.u + '" fetchpriority="high"' : 'data-src="' + x.u + '"') + ' decoding="async" alt="" data-hid="' + esc(x.id) + '" style="' + style + '">'; }).join('') +
       '<div class="hdots" role="group" aria-label="Photos">' + all.map(function (u, i) { return '<button type="button" class="' + (i === 0 ? 'on' : '') + '" data-hs="' + i + '" aria-label="Photo ' + (i + 1) + ' of ' + all.length + '"></button>'; }).join('') + '</div>';
   }
-  var heroTick = 0, heroHold = false;
+  var heroTick = 0, heroHold = false, heroTimer = null;
+  function heroLoad(i) { var im = $$('.frame .hs')[i]; if (im && !im.getAttribute('src') && im.dataset.src) im.src = im.dataset.src; }
   function heroGo(n) {
     var sl = $$('.frame .hs'); if (sl.length < 2) return;
     heroTick = (n + sl.length) % sl.length;
+    heroLoad(heroTick); heroLoad((heroTick + 1) % sl.length);
     sl.forEach(function (x, i) { x.classList.toggle('on', i === heroTick); });
     $$('.hdots button').forEach(function (b, i) { b.classList.toggle('on', i === heroTick); });
+    heroSched();
+  }
+  function heroMs() { var c = heroCfg(), sl = $$('.frame .hs')[heroTick], id = sl && sl.dataset.hid, t = id && c.t[id]; return t ? Math.max(2, Math.min(60, +t)) * 1000 : c.ms; }
+  function heroSched() {
+    clearTimeout(heroTimer);
+    if ($$('.frame .hs').length < 2 || document.documentElement.dataset.motion === 'off') return;
+    heroTimer = setTimeout(cycleHero, heroMs());
   }
   function cycleHero() {
     var mo = document.documentElement.dataset.motion;
-    if ($$('.frame .hs').length < 2 || mo === 'off' || heroHold || document.hidden) return;
+    if ($$('.frame .hs').length < 2 || mo === 'off') return;
+    if (heroHold || document.hidden) { heroSched(); return; }
     heroGo(heroTick + 1);
   }
   function spkHtml(id) { var m = S.speakerPics && S.speakerPics[id], u = m ? imgUrl(m, '') : ''; return u ? '<img class="spk" src="' + u + '" alt="">' : ''; }
@@ -520,8 +571,8 @@
   }
 
   function renderSite() {
-    var B = get('brand'), H = get('hero'), M = get('mission'), PL = get('pillars'), P = get('programmes'), F = get('figures'), GV = get('give'), HW = get('how'), C = get('contact'), T = get('testimonials'), FT = get('foot'), VD = get('videos') || [];
-    var voices = MEDIA.filter(function (m) { return m.kind === 'audio'; }).sort(function (a, b) { return b.date - a.date; });
+    var B = get('brand'), H = get('hero'), M = get('mission'), PL = get('pillars'), P = get('programmes'), F = get('figures'), GV = get('give'), HW = get('how'), C = get('contact'), T = (get('testimonials') || []).filter(live), FT = get('foot'), VD = get('videos') || [];
+    var voices = MEDIA.filter(function (m) { var x = mmOf(m.id); return m.kind === 'audio' && !(x && (x.draft || x.trashed)) && !(x && x.pub && Date.parse(x.pub) > Date.now()); }).sort(function (a, b) { return b.date - a.date; });
     var gal = visibleGal();
     var cms = (window.__MT_PUBLIC_COMMENTS || jget('mt-comments', [])).filter(function (c) { return c.ok; });
     var stories = T.concat(cms.map(function (c) { return { name: c.n || '', role: '', text: c.m }; }));
@@ -529,7 +580,7 @@
     var donateImg = imgUrl(S.slots.donate, '');
     var wa = 'https://wa.me/' + String(C.wa).replace(/\D/g, '');
     var telOf = function (p) { return 'tel:+254' + p.replace(/\D/g, '').replace(/^0/, ''); };
-    var vids = VD.map(function (v) { return { t: v.t, d: v.d, src: parseVideo(v.url) }; }).filter(function (v) { return v.src; });
+    var vids = VD.filter(live).map(function (v) { return { t: v.t, d: v.d, src: parseVideo(v.url), thumb: v.thumb ? imgUrl(v.thumb, '') : '' }; }).filter(function (v) { return v.src; });
     var ctx = { B: B, H: H, M: M, PL: PL, P: P, F: F, GV: GV, HW: HW, C: C, T: T, FT: FT, voices: voices, gal: gal, stories: stories, vids: vids, telOf: telOf, wa: wa, lang: lang };
 
     var ng = $('#navgive'); if (ng) { ng.textContent = H.cta1; ng.setAttribute('data-track', 'donate'); ng.setAttribute('data-d', 'nav'); }
@@ -587,8 +638,9 @@
     }
     if (vids.length) {
       h += '<section class="wrap sec" id="videos"><h2 class="title reveal">' + esc(sec('vid_t')) + '</h2><p class="intro reveal">' + esc(sec('vid_i')) + '</p><div class="grid g2">' +
-        vids.map(function (v) { return '<article class="reveal"><div class="video"><iframe src="' + esc(v.src) + '" title="' + esc(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><h3 style="margin:14px 0 4px">' + esc(v.t) + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + '</article>'; }).join('') + '</div></section>';
+        vids.map(function (v) { return '<article class="reveal"><div class="video"' + (v.thumb ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '"><button type="button" class="vposter" aria-label="Play ' + esc(v.t) + '"><img src="' + v.thumb + '" alt="" loading="lazy" decoding="async"><span class="vplay">' + I.play + '</span></button>' : '><iframe src="' + esc(v.src) + '" title="' + esc(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>') + '</div><h3 style="margin:14px 0 4px">' + esc(v.t) + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + '</article>'; }).join('') + '</div></section>';
     }
+    h += fill('after:videos', ctx);
     if (stories.length) {
       h += '<section class="wrap sec" id="stories"><h2 class="title reveal">' + esc(sec('tes_t')) + '</h2><div class="rail">' + stories.map(storyHtml).join('') + '</div></section>';
     }
@@ -644,6 +696,7 @@
     onScroll();
     applyTheme(LS.get('mt-theme') || 'system');
     if (location.hash && location.hash.charAt(1) !== '/') { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+    heroSched();
     emit('site:rendered', { lang: lang });
   }
 
@@ -872,12 +925,11 @@
     applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, loadFont: loadFont, focusStyle: focusStyle,
     themeSeg: themeSeg, placeSeg: placeSeg, langMenu: langMenu, labelOf: labelOf, reduce: reduce, phone: phone, IS_PREVIEW: IS_PREVIEW,
     vt: vt, cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, track: track, events: events, visits: visits, dayKey: dayKey,
-    slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
+    logAct: logAct, flag: flag, live: live, imgAllowed: imgAllowed, showsPeople: showsPeople, heroCfg: heroCfg, heroSched: heroSched, slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
     renderSite: renderSite, route: route, adminOn: adminOn, syncDarkBtn: syncDarkBtn, savePrefs: savePrefs, uuid: uuid,
     comments: function () { return window.__MT_ADMIN_COMMENTS || jget('mt-comments', []); }, sec: sec, SECS: SECS, setHidden: setHidden, deviceId: deviceId, svgp: svgp, PICO: PICO
   };
 
-  setInterval(cycleHero, 5000);
   openDB().then(loadRemote).then(loadMedia).then(function () {
     applyColors();
     applyLook();

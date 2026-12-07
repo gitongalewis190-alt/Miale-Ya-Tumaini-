@@ -5,24 +5,24 @@
 /* ============ 1 · TOKENS ============ */
 :root,
 [data-theme=light] {
-  --bg: #F6F0E4; --surface: #FFFDF8; --surface-2: #F1EADB;
-  --ink: #1C2433; --muted: #5B6375; --line: #E4DACA; --line-strong: #CDBFA8;
-  --blue: #0B4FC4; --blue-ink: #FFFFFF; --accent: #F98A0B; --accent-ink: #2A1500;
-  --brown: #B76732; --sun: #FFD8BA; --shadow: rgba(28, 36, 51, .10);
-  --focus: #F98A0B; --wa: #25D366; --fb: #1877F2; --ig: #D62976;
+  --bg: #F5EFE4; --surface: #FFFDF8; --surface-2: #EFE7D6;
+  --ink: #1C2433; --muted: #5B6375; --line: #E2D8C5; --line-strong: #CABB9F;
+  --blue: #0B6B6F; --blue-ink: #FFFFFF; --accent: #E0A526; --accent-ink: #2A1500;
+  --brown: #A8402C; --sun: #F6E2B0; --shadow: rgba(28, 36, 51, .10);
+  --focus: #E0A526; --wa: #25D366; --fb: #1877F2; --ig: #D62976;
   color-scheme: light;
 }
 [data-theme=dark] {
   --bg: #0E1420; --surface: #161F30; --surface-2: #1D2839; --ink: #F2EEE6; --muted: #A9B1C2;
-  --line: #2A3549; --line-strong: #3C4960; --blue: #5B8FF0; --blue-ink: #07122B; --accent: #FFA133; --accent-ink: #2A1500;
-  --brown: #D98A52; --sun: #3A2A1E; --shadow: rgba(0, 0, 0, .5); --focus: #FFA133; --fb: #3B8BFF; --ig: #E0508A;
+  --line: #2A3549; --line-strong: #3C4960; --blue: #4FB8BD; --blue-ink: #03221F; --accent: #F0B93A; --accent-ink: #2A1500;
+  --brown: #E27A62; --sun: #3A2E17; --shadow: rgba(0, 0, 0, .5); --focus: #F0B93A; --fb: #3B8BFF; --ig: #E0508A;
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme=light]):not([data-theme=dark]) {
     --bg: #0E1420; --surface: #161F30; --surface-2: #1D2839; --ink: #F2EEE6; --muted: #A9B1C2;
-    --line: #2A3549; --line-strong: #3C4960; --blue: #5B8FF0; --blue-ink: #07122B; --accent: #FFA133; --accent-ink: #2A1500;
-    --brown: #D98A52; --sun: #3A2A1E; --shadow: rgba(0, 0, 0, .5); --focus: #FFA133; --fb: #3B8BFF; --ig: #E0508A;
+    --line: #2A3549; --line-strong: #3C4960; --blue: #4FB8BD; --blue-ink: #03221F; --accent: #F0B93A; --accent-ink: #2A1500;
+    --brown: #E27A62; --sun: #3A2E17; --shadow: rgba(0, 0, 0, .5); --focus: #F0B93A; --fb: #3B8BFF; --ig: #E0508A;
     color-scheme: dark;
   }
 }

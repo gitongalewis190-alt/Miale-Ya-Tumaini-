@@ -44,3 +44,17 @@ Suggested tables when the time comes: content_entries (locale, key, value JSON),
 
 ## Live database (2026-12-01)
 Applied and tested: see `supabase/schema.sql`. Comment signatures are readable only through `admin_comments()`. `purge_events(days)` and `redact_event_phones()` handle retention of gift-report phone numbers. While `app_config.dev_open_admin` is true every "admin" rule is open (testing). The earlier note that part 2 was unapplied is obsolete.
+
+
+## Master brief (2026-12-07): what is stored where
+**Inside the existing content row `site_settings.content` (no migration needed), shared with the public:**
+- `S.mm[fileId]`: per-file facts: `people`, `blur {method, regions[], strength, reviewed, override}`, `orig` (local|cloud|both|none), `consent {ref, expires, at}`, `pair {of|alt}`, `altered`, `trashed` (time), `thumb`, `short`, `draft`, `pub` (scheduled), `hidden`, `dur`.
+- `S.flags {panic, maint, comments, giving, films, shorts, arten, artenLlm, artenAdminLlm}` (unset = on, except `panic`, `maint`, `artenLlm`, `artenAdminLlm` which are off unless `true`).
+- `S.heroCfg {mode, order[], ms, t{}}`, `S.libCfg`, `S.videoLimits`, `S.filmsOrder`, `S.shortsOrder`, `S.trash[]` (removed list items, 30 days), `S.cal[]` (calendar), `S.impactMoment {text, t}`, `S.channels` (switches only), list items may carry `state: 'draft'` and `pub: ISO date`.
+- Because this row is publicly readable, **never put staff phone numbers, emails, passphrases or keys in it.**
+
+**On the device only:** `mt-staff-rec` (staff email/phone for delivery previews), `mt-datareq` (data-request log), `mt-arten-q` (question timestamps for the visitor's own limit), `mt-likes`, `mt-adm-mode`, `mt-adm-role`, `mt-adm-lang`, sessionStorage `mt-arten-key` (admin ARTEN passphrase, this tab only). IndexedDB `miale-originals` holds the unblurred originals.
+
+**Database (migration `supabase/migrations/2026-12-07_master-brief.sql`, applied 2026-12-07):** `comments.short_id`; table `short_likes` plus functions `short_like_counts()` and `toggle_short_like(p_short, p_device)` (likes are soft counts: without sign-in anyone can invent device codes); private bucket `originals` (read only for a real admin through `is_real_admin()`, so originals are not readable while testing mode is on); video types in the `media` bucket; `admins.role`; `staff_contacts` (real admins only); `arten_hits` (used by the functions with the service role).
+
+**Edge functions (deployed 2026-12-07, secrets not yet set):** `arten-public`, `arten-admin`, `video-thumb`, `notify`. Secrets they expect: `ANTHROPIC_API_KEY`, `SITE_URL`, `ALLOWED_ORIGINS`, `ARTEN_ADMIN_KEY`, `NOTIFY_SECRET`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_WHATSAPP_FROM`, `TWILIO_SMS_FROM`. None of these is ever in the site.
