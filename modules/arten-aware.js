@@ -30,7 +30,7 @@
   MT.defaults('artenCfg', { hello: '' }, { hello: '' }); MT.keyLabel('artenCfg', 'ARTEN greeting');
 
   function C() { return MT.get('contact') || {}; }
-  function tel() { return (C().phones || [])[0] || '0723 315 423'; }
+  function tel() { return (C().phones || [])[0] || '0790 943 693'; }
   function mail() { return C().email || 'mialeyatumaini@gmail.com'; }
   function sw() { return MT.lang() === 'sw'; }
   var Q = function (en, swa) { return sw() ? swa : en; };

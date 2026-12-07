@@ -13,12 +13,12 @@ en: Our published figures are 17,000+ meals a month and 350+ children a day, and
 sw: Takwimu zetu ni milo 17,000+ kwa mwezi na watoto 350+ kila siku, na tumefanya kazi tangu 2014. Kila takwimu tunayochapisha inatoka kwenye rekodi zetu wenyewe. (CHECK: shirika lithibitishe kabla ya uzinduzi.)
 
 ## where | where, location, located, address, find, visit, directions, map, wapi, mahali, anwani, mko, tuko, mnapatikana
-en: We are in Kware, Ongata Rongai. You can find us at the junction of Mayor Road and Gataka Road in Kware, at the KenyaWorks Foundation along Gataka Road, or at Project Ben in Gataka. Please call before you come so we can welcome you properly.
-sw: Tuko Kware, Ongata Rongai. Utatupata kwenye makutano ya Mayor Road na Gataka Road, Kware, kwenye KenyaWorks Foundation kando ya Gataka Road, au Project Ben, Gataka. Tafadhali piga simu kabla ya kuja ili tukukaribishe vizuri.
+en: Our headquarters is at JQ63+8F3, Nairobi (a Google Maps Plus Code: paste it into Google Maps). We are in Kware, Ongata Rongai. You can find us at the junction of Mayor Road and Gataka Road in Kware, at the KenyaWorks Foundation along Gataka Road, or at Project Ben in Gataka. Please call before you come so we can welcome you properly.
+sw: Makao makuu yetu yako JQ63+8F3, Nairobi (Plus Code ya Google Maps: iweke kwenye Google Maps). Tuko Kware, Ongata Rongai. Utatupata kwenye makutano ya Mayor Road na Gataka Road, Kware, kwenye KenyaWorks Foundation kando ya Gataka Road, au Project Ben, Gataka. Tafadhali piga simu kabla ya kuja ili tukukaribishe vizuri.
 
 ## contact | contact, phone, call, email, whatsapp, reach, simu, barua, wasiliana, kuwasiliana, mawasiliano, nanyi
-en: You can call 0723 315 423 or 0790 943 693, send a WhatsApp message to 0723 315 423, or write to mialeyatumaini@gmail.com.
-sw: Piga 0723 315 423 au 0790 943 693, tuma ujumbe wa WhatsApp kwa 0723 315 423, au andika kwa mialeyatumaini@gmail.com.
+en: You can call 0790 943 693 or 0723 315 423, send a WhatsApp message to 0723 315 423, or write to mialeyatumaini@gmail.com.
+sw: Piga 0790 943 693 au 0723 315 423, tuma ujumbe wa WhatsApp kwa 0723 315 423, au andika kwa mialeyatumaini@gmail.com.
 
 ## give | give, donate, donation, gift, mpesa, support us, money, changia, mchango, toa, kutoa, kuchangia, michango
 en: To give, open the Give section of this site. It shows the organisation's own M-Pesa details. The site does not take money itself. After you send a gift you can tap "I have sent it" so our team can match it and say thank you. A gift pays for hot meals, counselling sessions and school-holiday activities.
@@ -29,8 +29,8 @@ en: Our programmes are Feeding (daily hot meals for school-going children), Holi
 sw: Programu zetu ni Lishe (milo ya moto kwa watoto wanaosoma), Likizo (shughuli za stadi za maisha wakati wa likizo), Mafunzo ya Uwezeshaji (stadi za vitendo kwa wazazi na walezi), Mazungumzo ya Wazazi (vikao vya wazazi), Ziara za Nyumbani (tunatathmini mahitaji ya familia na kupanga msaada) na Ushauri (vikao na wataalamu waliofunzwa mahali salama na pa faragha).
 
 ## help | help, need help, support for my family, assistance, apply, enrol, msaada, naomba
-en: If your family needs support, please call us on 0723 315 423 or 0790 943 693, or write to mialeyatumaini@gmail.com. Our team will listen and explain what is possible. This assistant cannot register or decide anything for you.
-sw: Familia yako ikihitaji msaada, tafadhali tupigie 0723 315 423 au 0790 943 693, au andika mialeyatumaini@gmail.com. Timu yetu itakusikiliza na kueleza kinachowezekana. Msaidizi huyu hawezi kukusajili wala kuamua chochote kwa niaba yako.
+en: If your family needs support, please call us on 0790 943 693 or 0723 315 423, or write to mialeyatumaini@gmail.com. Our team will listen and explain what is possible. This assistant cannot register or decide anything for you.
+sw: Familia yako ikihitaji msaada, tafadhali tupigie 0790 943 693 au 0723 315 423, au andika mialeyatumaini@gmail.com. Timu yetu itakusikiliza na kueleza kinachowezekana. Msaidizi huyu hawezi kukusajili wala kuamua chochote kwa niaba yako.
 
 ## volunteer | volunteer, visit the children, join, intern, work with you, kujitolea
 en: We welcome people who want to help. We cannot promise a place here, so please call or email the team first to talk about it. (CHECK: the organisation adds its volunteer process.)

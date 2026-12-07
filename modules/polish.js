@@ -58,7 +58,7 @@
       if (el.nextElementSibling && el.nextElementSibling.classList.contains('pl-a')) return;
       var txt = (el.textContent || '').trim(); if (!txt) return;
       var a = document.createElement('div'); a.className = 'pl-a';
-      a.innerHTML = '<button type="button" class="linkbtn" data-copyaddr="' + esc(txt) + '">' + esc(MT.sec('copy_addr')) + '</button><a class="linkbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(txt + ', Kenya') + '">' + esc(MT.sec('open_map')) + '</a>';
+      a.innerHTML = '<button type="button" class="linkbtn" data-copyaddr="' + esc(txt) + '">' + esc(MT.sec('copy_addr')) + '</button><a class="linkbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(/[A-Z0-9]{4,}\+[A-Z0-9]{2,}/i.test(txt) ? txt.replace(/^[^:]*:\s*/, '') : txt + ', Kenya') + '">' + esc(MT.sec('open_map')) + '</a>';
       el.insertAdjacentElement('afterend', a);
     });
   }

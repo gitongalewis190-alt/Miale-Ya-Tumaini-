@@ -11,12 +11,12 @@
   MT.defaults('faq', [
     { q: 'How will I know my gift arrived?', a: 'After you send it, tell us on the giving card and add your number if you like. Our team matches your gift and confirms it with you.' },
     { q: 'Is my information safe?', a: 'Personal data is handled under the Kenya Data Protection Act, 2019. The Privacy link at the bottom of every page lists exactly what this site stores.' },
-    { q: 'Can I give another way?', a: 'Yes. Call 0723 315 423 and we will help you give.' },
+    { q: 'Can I give another way?', a: 'Yes. Call 0790 943 693 and we will help you give.' },
     { q: 'How do you protect children in photos and stories?', a: 'We share a photograph or story only with the written consent of the person and their guardian. Where a child must be protected, we never show a front-facing face.' }
   ], [
     { q: 'Nitajuaje mchango wangu umefika?', a: 'Baada ya kutuma, tuambie kwenye kadi ya kuchangia na uongeze nambari yako ukipenda. Timu yetu italinganisha mchango wako na kuuthibitisha nawe.' },
     { q: 'Taarifa zangu ziko salama?', a: 'Taarifa binafsi zinashughulikiwa chini ya Sheria ya Ulinzi wa Data ya Kenya, 2019. Kiungo cha Faragha chini ya kila ukurasa kinaorodhesha kile hasa tovuti hii inahifadhi.' },
-    { q: 'Naweza kuchangia kwa njia nyingine?', a: 'Ndiyo. Piga 0723 315 423 nasi tutakusaidia kuchangia.' },
+    { q: 'Naweza kuchangia kwa njia nyingine?', a: 'Ndiyo. Piga 0790 943 693 nasi tutakusaidia kuchangia.' },
     { q: 'Mnawalindaje watoto kwenye picha na hadithi?', a: 'Tunashiriki picha au hadithi tu kwa idhini ya maandishi ya mhusika na mlezi wake. Pale mtoto anapohitaji kulindwa, hatuonyeshi uso wake.' }
   ]);
   MT.keyLabel('faq', 'Questions (FAQ)');

@@ -1,5 +1,11 @@
 # CHANGES · this version
 
+## 2026-12-08 (later): headquarters, place pictures, phone order, Leave quickly
+- **Headquarters** added to the Visit card and to ARTEN: "Headquarters: JQ63+8F3, Nairobi" (a Google Maps Plus Code; the map link uses it).
+- **Place pictures**: each place on the Visit card can show a picture (a map screenshot or a photo of the building) instead of the pin: Admin > Contact > Pictures for the places (`admin-modules/places.js`, content key `placeImg`). No pictures are supplied yet; the pin shows until you add them. The developer cannot take map screenshots from here, and the site loads no maps from other sites.
+- **Phone order**: 0723 315 423 (the director) is now the LAST call number everywhere (Visit, footer, giving card, help lines, maintenance page, ARTEN, FAQ, offline page, JSON-LD uses the first number). WhatsApp, which only has that number, is the last icon.
+- **Leave quickly** rests as a slim tab and squeezes out near the pointer (desktop) or on a timer (phone: open 4 s, then a 2.6 s reminder every 14 s). It is never hidden and one tap still leaves. Still motion: slim, no timer (`modules/exitfx.js`).
+
 ## Batch 2 (2026-12-08): premium pop-ups, short-video links, Photos/Videos part, share QR, blog, AI hand-off, named sign-in
 
 ### Shipped in the first push of this batch

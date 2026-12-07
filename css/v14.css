@@ -230,3 +230,15 @@ html[data-motion=off] .retain, html.a-rm .retain { animation: none; transition: 
 .tour2offer { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 16px; margin-bottom: 14px; border-radius: 14px; border: 1px solid var(--blue); border-left-width: 4px; background: var(--surface); }
 .t2o-a { display: flex; gap: 8px; flex-wrap: wrap; }
 html[data-motion=off] .t2-card { animation: none; }
+
+/* ---- Leave quickly: slim at rest, squeezes out near the pointer, always visible and tappable ---- */
+.qexit.fx { padding: 0 9px 0 10px; gap: 0; min-height: 52px; transition: padding .35s var(--out), gap .35s var(--out), background-color .25s, color .25s; }
+.qexit.fx span { display: inline-block !important; max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .35s var(--out), opacity .25s; }
+.qexit.fx.wide, .qexit.fx:hover, .qexit.fx:focus-visible { padding: 0 14px 0 12px; gap: 8px; }
+.qexit.fx.wide span, .qexit.fx:hover span, .qexit.fx:focus-visible span { max-width: 190px; opacity: 1; }
+html[data-motion=off] .qexit.fx, html[data-motion=off] .qexit.fx span, html.a-rm .qexit.fx, html.a-rm .qexit.fx span { transition: none; }
+
+/* ---- place pictures on the Visit card ---- */
+.clink.place { align-items: center; }
+.pimg { flex: none; width: 76px; height: 56px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-strong); display: block; background: var(--surface-2); }
+.pimg img { width: 100%; height: 100%; object-fit: cover; display: block; }

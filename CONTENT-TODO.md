@@ -59,3 +59,6 @@ The three impact figures (17,000+ meals a month, 350+ children a day, working si
 - Feed ARTEN: the four starter questions (opening hours, donated items, visiting, how a gift is used) are prompts only. The ANSWERS must come from the organisation; entries stay Draft until an answer is typed.
 - Guide and tour wording (`admin-modules/guide2.js`): check it describes how the team actually works.
 - People & sign-in wording and the password rules (6+ characters, not common, not the name).
+
+- Headquarters line and the Plus Code JQ63+8F3, Nairobi (supplied by the owner in chat): confirm the spelling and that Google Maps shows the right spot. Add the map screenshot or building photo for each place in Admin > Contact.
+- Phone order was changed on the owner's instruction (director's number last). WhatsApp has only the director's number; if there is another WhatsApp number, add it in Contact.

@@ -88,7 +88,7 @@
     c_e1: 'Tafadhali andika maoni yako.', c_e2: 'Tafadhali weka alama ya kukubali.', c_e3: 'Tafadhali weka sahihi yako.', c_ok: 'Asante. Maoni yako yametumwa kwa mapitio.',
     ph: 'Simu', em: 'Barua pepe', find: 'Tupate', more: 'Soma zaidi', powered: 'Inaendeshwa na', quick: 'Gundua', reach: 'Wasiliana nasi', follow: 'Tufuate', all: 'Yote',
     mg_see: 'Fungua programu', mg_take: 'Shiriki', mg_explore: 'Gundua', mg_prog: 'Programu', mg_comment: 'Acha maoni', mg_discover: 'Jifunze' };
-  var CONTACT = { phones: ['0723 315 423', '0790 943 693'], email: 'mialeyatumaini@gmail.com', wa: '254723315423', fb: 'https://www.facebook.com/MialeYaTumaini', ig: 'https://www.instagram.com/MialeYaTumaini' };
+  var CONTACT = { phones: ['0790 943 693', '0723 315 423'], email: 'mialeyatumaini@gmail.com', wa: '254723315423', fb: 'https://www.facebook.com/MialeYaTumaini', ig: 'https://www.instagram.com/MialeYaTumaini' };
   var CATS = [['kids', 'Children'], ['visitors', 'Visitors with children'], ['moments', 'Moments together'], ['stories', 'Stories'], ['programmes', 'Programmes']];
   var CONSENT_CATS = ['kids', 'visitors', 'moments', 'stories'];
   var PALETTES = [
@@ -120,7 +120,7 @@
       how: [{ t: 'Honest numbers', d: 'Every figure we publish comes from our own records.' }, { t: 'Consent first', d: 'We share a photograph or story only with the written consent of the person and their guardian.' }, { t: 'Data protection', d: 'Personal data is handled under the Kenya Data Protection Act, 2019.' }, { t: 'Protecting every child', d: 'Where a child must be protected, we never show a front-facing face. A photo appears only with the right consent.' }],
       testimonials: [],
       videos: [],
-      contact: Object.assign({ places: ['Junction of Mayor Road and Gataka Road, Kware', 'KenyaWorks Foundation, along Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
+      contact: Object.assign({ places: ['Headquarters: JQ63+8F3, Nairobi', 'Junction of Mayor Road and Gataka Road, Kware', 'KenyaWorks Foundation, along Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
       foot: { copy: '© 2026 Miale ya Tumaini. All rights reserved.', blurb: 'Supporting children and families in Kware, Ongata Rongai.' }
     },
     sw: {
@@ -139,7 +139,7 @@
       how: [{ t: 'Takwimu za kweli', d: 'Kila takwimu tunayochapisha inatoka kwenye rekodi zetu wenyewe.' }, { t: 'Idhini kwanza', d: 'Tunashiriki picha au hadithi tu kwa idhini ya maandishi ya mhusika na mlezi wake.' }, { t: 'Ulinzi wa data', d: 'Taarifa binafsi zinashughulikiwa chini ya Sheria ya Ulinzi wa Data ya Kenya, 2019.' }, { t: 'Kumlinda kila mtoto', d: 'Pale mtoto anapohitaji kulindwa, hatuonyeshi uso wake. Picha huonekana tu kwa idhini sahihi.' }],
       testimonials: [],
       videos: [],
-      contact: Object.assign({ places: ['Makutano ya Mayor Road na Gataka Road, Kware', 'KenyaWorks Foundation, kando ya Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
+      contact: Object.assign({ places: ['Makao makuu: JQ63+8F3, Nairobi', 'Makutano ya Mayor Road na Gataka Road, Kware', 'KenyaWorks Foundation, kando ya Gataka Road', 'Project Ben, Gataka'] }, CONTACT),
       foot: { copy: '© 2026 Miale ya Tumaini. Haki zote zimehifadhiwa.', blurb: 'Tunasaidia watoto na familia Kware, Ongata Rongai.' }
     }
   };
@@ -192,6 +192,7 @@
     return v;
   }
   /* History (this session, in memory) and the activity log (kept with the content). Both are written by setG, so every editor gets them for free. */
+  DEF.en.placeImg = []; DEF.sw.placeImg = [];
   var HIST = [], KEYLAB = { hero: 'Home hero', brand: 'Organisation', mission: 'Mission', pillars: 'What we do', programmes: 'Programmes', figures: 'Impact figures', give: 'Donations', how: 'How we work', testimonials: 'Testimonials', videos: 'Videos', contact: 'Contact', foot: 'Footer', sec: 'Section titles', socials: 'Social links' };
   function keyLabel(k, t) { if (t) KEYLAB[k] = t; return KEYLAB[k] || k; }
   function setG(k, v) {
@@ -506,6 +507,13 @@
     if (fb) return 'https://www.facebook.com/plugins/video.php?show_text=false&href=' + encodeURIComponent(u);
     return null;
   }
+  /* a place on the Visit card: the organisation's own picture of it (a map screenshot or a photo of the building) when one is set, else the pin icon.
+     The picture is chosen in Admin > Contact and goes through imgUrl, so the consent rules still apply. */
+  function mapUrl(p) { var m = /[A-Z0-9]{4,}\+[A-Z0-9]{2,}[^,]*(,.*)?/i.exec(p); return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m ? m[0] : p); }
+  function placeRow(p, i) {
+    var id = (get('placeImg') || [])[i], u = id ? imgUrl(id, '') : '';
+    return '<div class="clink place" style="cursor:default">' + (u ? '<a class="pimg" href="' + mapUrl(p) + '" target="_blank" rel="noopener" aria-label="' + esc(p) + '"><img src="' + esc(u) + '" alt="" loading="lazy" decoding="async"></a>' : I.pin) + '<span>' + esc(p) + '</span></div>';
+  }
   function videoHost(src) { return /tiktok\.com/.test(src) ? 'TikTok' : /instagram\.com/.test(src) ? 'Instagram' : /facebook\.com/.test(src) ? 'Facebook' : /vimeo/.test(src) ? 'Vimeo' : 'YouTube'; }
   function isSocialVideo(src) { return /tiktok\.com|instagram\.com|facebook\.com/.test(src); }
 
@@ -577,7 +585,7 @@
     return '<figure class="card lift tcard' + (s.plain ? '' : ' reveal') + '"><div class="qm" aria-hidden="true">“</div><q>' + esc(s.text) + '</q><figcaption class="who"><span class="av">' + esc((s.name || '•').charAt(0).toUpperCase()) + '</span><div><b>' + esc(s.name) + '</b>' + (s.role ? '<small>' + esc(s.role) + '</small>' : '') + '</div></figcaption></figure>';
   }
   function donateInner(G, donateImg) {
-    var link = G.link ? '<a class="btn btn-b" href="' + esc(G.link) + '" rel="noopener" target="_blank" data-track="donate" data-d="link">' : '<a class="btn btn-b" href="tel:+254723315423" data-track="donate" data-d="phone">';
+    var link = G.link ? '<a class="btn btn-b" href="' + esc(G.link) + '" rel="noopener" target="_blank" data-track="donate" data-d="link">' : '<a class="btn btn-b" href="tel:+254790943693" data-track="donate" data-d="phone">';
     return '<div class="card donate-card"' + (donateImg ? ' style="padding:0;overflow:hidden"' : '') + '>' +
       (donateImg ? '<img class="fimg" src="' + donateImg + '" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;' + focusStyle('donate') + '">' + ovlHtml('donate') : '') +
       '<div style="padding:' + (donateImg ? '24px 0 0' : '0') + '"><h2 class="title">' + esc(G.title || sec('give_t')) + '</h2><p>' + esc(G.text) + '</p><div class="amounts">' + esc(G.amounts).split('·').map(function (a) { return '<span>' + esc(a.trim()) + '</span>'; }).join('') + '</div>' + link + esc(sec('give_btn')) + '</a></div></div>';
@@ -663,8 +671,8 @@
     h += '<section class="wrap sec" id="visit"><h2 class="title reveal">' + esc(sec('vis_t')) + '</h2><div class="grid g2" style="margin-top:1.2em"><div class="card reveal">' +
       C.phones.map(function (p) { return '<a class="clink" href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + I.phone + '<span>' + esc(p) + '</span></a>'; }).join('') +
       '<a class="clink" href="mailto:' + esc(C.email) + '">' + I.mail + '<span>' + esc(C.email) + '</span></a>' +
-      '<div class="csoc"><a class="soc" href="' + esc(C.fb) + '" rel="noopener" target="_blank" aria-label="Facebook" data-track="social" data-d="facebook">' + I.fb + '</a><a class="soc" href="' + esc(C.ig) + '" rel="noopener" target="_blank" aria-label="Instagram" data-track="social" data-d="instagram">' + I.ig + '</a><a class="soc" href="' + wa + '" rel="noopener" target="_blank" aria-label="WhatsApp" data-track="social" data-d="whatsapp">' + I.wa + '</a>' + extraSocials() + '</div></div>' +
-      '<div class="card reveal"><h3>' + esc(sec('find')) + '</h3>' + C.places.map(function (p) { return '<div class="clink" style="cursor:default">' + I.pin + '<span>' + esc(p) + '</span></div>'; }).join('') + '</div></div></section>';
+      '<div class="csoc"><a class="soc" href="' + esc(C.fb) + '" rel="noopener" target="_blank" aria-label="Facebook" data-track="social" data-d="facebook">' + I.fb + '</a><a class="soc" href="' + esc(C.ig) + '" rel="noopener" target="_blank" aria-label="Instagram" data-track="social" data-d="instagram">' + I.ig + '</a>' + extraSocials() + '<a class="soc" href="' + wa + '" rel="noopener" target="_blank" aria-label="WhatsApp" data-track="social" data-d="whatsapp">' + I.wa + '</a></div></div>' +
+      '<div class="card reveal"><h3>' + esc(sec('find')) + '</h3>' + C.places.map(function (p, i) { return placeRow(p, i); }).join('') + '</div></div></section>';
     h += '<section class="wrap sec" id="share"><div class="card connect reveal"><div><h2>' + esc(sec('con_t')) + '</h2><p class="muted">' + esc(sec('con_i')) + '</p></div>' +
       '<form class="form" id="cform" novalidate><div class="field"><label for="cn">' + esc(sec('c_name')) + '</label><input class="in" id="cn" maxlength="40" autocomplete="given-name"></div>' +
       '<div class="field"><label for="cm">' + esc(sec('c_msg')) + '</label><textarea id="cm" rows="4" maxlength="800"></textarea><p class="err" id="cme" hidden></p></div>' +
