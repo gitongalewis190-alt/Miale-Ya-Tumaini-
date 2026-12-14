@@ -750,7 +750,7 @@
     }).join('');
     return '<section class="panel"><div class="section-h" style="margin:0"><div><h3>Glass effect</h3><p>Turn the blur and see-through panels off for a solid, quiet site. The shape you choose below still applies.</p></div>' +
       '<label class="tog"><input type="checkbox" data-look="glass" ' + (L.glass ? 'checked' : '') + '><span>' + (L.glass ? 'On' : 'Off') + '</span></label></div></section>' +
-      '<section class="panel"><h3>Shape style</h3><p class="muted">Fifteen styles. Each card below shows the style as it would look on this admin.</p><div class="shape-grid">' + grid + '</div></section>';
+      '<section class="panel"><h3>Shape style</h3><p class="muted">Sixteen styles. Each card below shows the style as it would look on this admin.</p><div class="shape-grid">' + grid + '</div></section>';
   }
 
   function motionHtml() {

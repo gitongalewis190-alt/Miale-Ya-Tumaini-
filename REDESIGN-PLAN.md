@@ -425,10 +425,10 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** every control changes the preview within 300 ms and shows "Saved hh:mm"; History undo restores the previous layout; Activity has readable lines; reorder with keyboard only; locked rows cannot be hidden by any path (also try `MT.setDesign('sections.hide.help', true)` directly: the resolver must still render help); all 41+ existing admin pages still open with no horizontal scroll at 390 px (existing check).
 
 ### P9 · Hardening and handover
-- [ ] Full harness matrix, axe, Lighthouse gates (§6, §7). Fix until green.
-- [ ] Narrow any `!important` conflicts found (list them).
-- [ ] Docs: ARCHITECTURE.md new section "12. Signature design system" (files, state shape, registry API, renderer contract, how to add a section with variants and tones). AGENTS.md: replace the temporary pointer (§10) with permanent rules (Signature is the default; the registry and renderer contract; locked sections; empty-state rule; 16 shapes). CHANGES.md: per phase. CONTENT-TODO.md: every new UI string (en and sw) flagged for native Kiswahili review.
-- [ ] Owner sign-off checklist (in CHANGES.md): look at the site on a real Android phone and an iPhone, sound on; try Classic ↔ Signature; reorder a section; hide and show; switch palette. After sign-off, a LATER task (not this plan) removes Classic renderers and CSS.
+- [x] Full harness matrix, axe, Lighthouse gates (§6, §7). Fix until green.
+- [x] Narrow any `!important` conflicts found (list them).
+- [x] Docs: ARCHITECTURE.md new section "12. Signature design system" (files, state shape, registry API, renderer contract, how to add a section with variants and tones). AGENTS.md: replace the temporary pointer (§10) with permanent rules (Signature is the default; the registry and renderer contract; locked sections; empty-state rule; 16 shapes). CHANGES.md: per phase. CONTENT-TODO.md: every new UI string (en and sw) flagged for native Kiswahili review.
+- [x] Owner sign-off checklist (in CHANGES.md): look at the site on a real Android phone and an iPhone, sound on; try Classic ↔ Signature; reorder a section; hide and show; switch palette. After sign-off, a LATER task (not this plan) removes Classic renderers and CSS.
 
 ---
 

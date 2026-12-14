@@ -6,7 +6,7 @@ Start here: `AGENTS.md` (rules), `ARCHITECTURE.md` (how it is built and how to a
 
 ## Files
 - `index.html`: page shell (public site, admin mount point, script order)
-- `styles.css`, `css/site.css`, `css/admin2.css`: styling (tokens, 15 shapes, motion levels, public, admin)
+- `styles.css`, `css/site.css`, `css/admin2.css`: styling (tokens, 16 shapes, motion levels, public, admin)
 - `app.js`: store, defaults, public render, module registry, `window.MT`
 - `modules/`: public features (comfort and safety, notice, chapters and ticker, giving card, FAQ, help lines, share and QR, polish)
 - `admin.js`, `admin-modules/`: the admin (original editors; extra pages; drill-down sidebar and history)

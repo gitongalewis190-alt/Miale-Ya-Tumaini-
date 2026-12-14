@@ -111,7 +111,7 @@ async function ctx(b, c) {
       localStorage.setItem('mt-s', JSON.stringify(s)); localStorage.setItem('mt-theme', c.theme); localStorage.setItem('mt-lang', c.lang);
       localStorage.setItem('mt-welcomed', '1'); localStorage.setItem('mt-motion-asked', '1');
     } catch (e) {}
-  }, { c, design: c.kitchen ? 'signature' : DESIGN === 'classic' ? 'classic' : DESIGN === 'signature' ? 'signature' : '' });
+  }, { c, design: c.kitchen ? 'signature' : (DESIGN === 'classic' || c.classic) ? 'classic' : DESIGN === 'signature' ? 'signature' : '' });
   return x;
 }
 async function open(b, c) {
@@ -162,8 +162,7 @@ async function runCase(b, c, results) {
 /* Classic reference. #main HTML is normalised (dates, random ids) so a diff means a real change. */
 const norm = h => h.replace(/\s+/g, ' ').replace(/data-id="[^"]*"/g, 'data-id=""').replace(/\b(blob:[^"')]+)/g, 'blob:').replace(/\d{1,2}:\d{2}/g, 'hh:mm').replace(/> </g, '><');
 async function classicState(b, w) {
-  const { x, p } = await open(b, { w, theme: 'light', motion: 'off', lang: 'en', photos: 'none' });
-  await p.evaluate(() => { document.documentElement.dataset.design = 'classic'; });
+  const { x, p } = await open(b, { w, theme: 'light', motion: 'off', lang: 'en', photos: 'none', classic: true });
   const html = norm(await p.evaluate(() => document.querySelector('#main').innerHTML));
   const shot = path.join(OUT, 'classic-' + w + '.png'); await p.screenshot({ path: shot });
   await x.close(); return { html, shot };

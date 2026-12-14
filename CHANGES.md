@@ -350,3 +350,14 @@ Done:
 - The admin sign-in is still the placeholder: anyone can open the admin.
 - The database is not started. DATA.md is the contract.
 - The donation link and M-Pesa / bank details stay empty until the organisation fills them in.
+
+## 2026-12-14 · P9 Hardening and handover (Signature is now the default)
+- Default design flipped to Signature (`DEF.system`); Classic still selectable. Font preload is now Inter. "Sixteen shapes" wording fixed.
+- Accessibility (axe, 1440/390 light, 1440 dark): 0 serious or critical. Fixed faint scroll headings (scroll keyframes no longer touch opacity), carousel slides keep their button role and name, footer headings are level 2, footer share link at full opacity.
+- Open (minor): `article[data-p]` role=button flagged as a best-practice nit (Classic uses the same pattern); mobile give bar `#sgb` is outside a landmark (pre-existing, `modules/give.js`).
+- Docs: ARCHITECTURE.md section 12, AGENTS.md permanent Signature rules, REDESIGN-PLAN.md P9 ticked. `sw.js` is `miale-shell-v28`.
+- Known deviations: the device toggle is only on Design and Page layout; programme photo focus point is not stored by the existing admin; the 3-crop programme preview was not built.
+- **Owner sign-off checklist:** (1) open the site on a real Android phone and an iPhone, sound on; (2) switch Classic and Signature in Identity > Design; (3) reorder a section in Website > Page layout and see it live; (4) try Motion Still / Rich / Maximum and Scroll effect off / Extreme (Safari and Firefox without scroll-driven animation fall back to the normal reveal); (5) tick consent on one photo and check it appears only then; (6) confirm Leave quickly and the help lines on the phone; (7) have a Kiswahili speaker review the new labels (CONTENT-TODO.md).
+- Not tested here: real phones, sounds, haptics, iOS Safari, GPU smoothness of Extreme.
+- P9 results: full Signature matrix 96/96; Classic smoke 8/8 and pixel check ok; unit, nav (23) and admin (18) pass; axe 0 serious/critical. Lighthouse (local static server, no compression, Supabase blocked): accessibility 100, best-practices 96, SEO 100 on mobile and desktop; performance 26 mobile / 63 desktop under throttling. The one big layout shift (CLS 1.0) is `body.arten-strip-on`, the owner's ARTEN shell (not edited). Worth re-measuring on the real host with compression.
+- Volunteer box now uses `--surface-2` with full ink text (passes in both themes).

@@ -66,3 +66,6 @@ The three impact figures (17,000+ meals a month, 350+ children a day, working si
 
 ## Signature redesign (2026-12-14): new words that are placeholders
 - Page part names in `app.js` (`sectionMeta`), English and Kiswahili: "First view / Mwanzo", "What would you like to do / Ungependa kufanya nini", "What is new / Mapya", "Mission / Dhamira", "Our impact / Athari yetu", "Questions / Maswali", "Give later reminder / Kikumbusho cha kutoa baadaye", "Films and short clips / Filamu na video fupi", "Help lines / Nambari za msaada", "Comments / Maoni", and the rest of that list. Written by the developer; a native Kiswahili speaker should review them before they are shown to the owner's staff in Website > Page layout.
+
+## Signature redesign: developer-written interface words (2026-12-14)
+New Kiswahili and English interface labels were written by the developer, not supplied by the organisation. Have a native speaker review: hero pause/play/scroll (hp_pause, hp_play, hp_scroll), footer danger/help strip (ft_danger), programme "more" (pc_more), carousel labels (car_*), navigation labels (nv_*), section labels on the Page layout page, and the Design page options. No figures, names or programme facts were added.

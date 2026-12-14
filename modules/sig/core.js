@@ -9,9 +9,9 @@
   var MT = window.MT; if (!MT) return;
   var $ = MT.$;
 
-  /* system stays 'classic' until Signature is complete (REDESIGN-PLAN.md P9 flips the default). Test with ?design=signature or Admin > Identity > Design. */
+  /* Signature is the default since P9 (REDESIGN-PLAN.md). ?design=classic or Admin > Identity > Design brings the previous look back. */
   var DEF = {
-    system: 'classic',                       /* classic | signature */
+    system: 'signature',                     /* signature | classic (Classic stays selectable in Admin > Identity > Design) */
     palette: 'porcelain',                    /* porcelain (its dark theme is Midnight) | mangrove */
     accents: true,                           /* serif accent phrase in headings */
     density: 'balanced',                     /* airy | balanced | compact */
@@ -143,7 +143,11 @@
     var track = root && root.querySelector('.sig-car-track'); if (!track || root.dataset.carReady) return null; root.dataset.carReady = '1';
     root.classList.add('sig-car'); root.setAttribute('role', 'region'); root.setAttribute('aria-roledescription', 'carousel'); if (o.label) root.setAttribute('aria-label', o.label);
     var slides = [].slice.call(track.children); track.setAttribute('role', 'group'); track.tabIndex = 0; if (o.label) track.setAttribute('aria-label', o.label);
-    slides.forEach(function (s, i) { s.classList.add('sig-car-slide'); s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', (i + 1) + ' ' + MT.sec('car_of') + ' ' + slides.length); });
+    slides.forEach(function (s, i) {      /* a slide that already has its own role and name (a programme card is a button) keeps them */
+      s.classList.add('sig-car-slide');
+      if (!s.getAttribute('role')) { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); }
+      if (!s.getAttribute('aria-label')) s.setAttribute('aria-label', (i + 1) + ' ' + MT.sec('car_of') + ' ' + slides.length);
+    });
     var nav = document.createElement('div'); nav.className = 'sig-car-nav';
     nav.innerHTML = '<button type="button" class="sig-car-btn" data-dir="-1" aria-label="' + MT.esc(MT.sec('car_prev')) + '">' + CHEV.prev + '</button><button type="button" class="sig-car-btn" data-dir="1" aria-label="' + MT.esc(MT.sec('car_next')) + '">' + CHEV.next + '</button>';
     root.appendChild(nav);

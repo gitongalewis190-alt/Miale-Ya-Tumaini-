@@ -18,8 +18,8 @@ eq(R(ids,['give','give'],{},()=>false).filter(x=>x==='give').length,1,'no duplic
 const before=JSON.stringify(MT.S().look||{});MT.setDesign('hero.style','type','Design: hero style');
 eq(MT.design().hero.style,'type','setDesign writes');eq(MT.history()[0].label,'Design: hero style','history entry');
 MT.restoreHist(0);eq(MT.design().hero.style,'auto','history restore');
-eq(MT.design().system,'classic','default system classic until P9');
-eq(document.documentElement.dataset.design,'classic','data-design written');
+eq(MT.design().system,'signature','Signature is the default system (P9)');
+eq(document.documentElement.dataset.design,'signature','data-design written');
 // live DOM: switch to Signature, reorder, hide, and try to hide a locked part
 const live=()=>[...document.querySelectorAll('#main > section, #main > div')].map(s=>s.id).filter(Boolean);
 const classic=live();MT.setDesign('system','signature','Design: system');

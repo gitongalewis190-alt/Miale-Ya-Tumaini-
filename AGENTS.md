@@ -25,7 +25,7 @@ A premium, calm website and admin for a Kenyan children's and family charity. Vi
 - `ux.js` owns sound, haptics, click sounds and banners. It reads settings from `MT.look().sound`.
 - `admin.js` owns the admin shell and the original editors. Pages added later live in `admin-modules/pages.js`; the sidebar and breadcrumbs live in `admin-modules/shell.js`. The admin only talks to the rest of the site through `MT`.
 - `modules/*.js` are the public features: comfort and safety, notice, chapters and ticker, the giving card, FAQ, help lines, share and QR, small polish.
-- Looks live in `S.look`: `morph` (one of 15 shapes), `glass` (on/off), `font` (one of 6 pairings), `size`, `motion`, `sound`. `MT.applyLook()` writes them to `<html data-*>` and CSS variables. A visitor's own motion, text size and contrast choices are read there too (`mt-vmotion`, `mt-vsize`, `mt-vcontrast`).
+- Looks live in `S.look`: `morph` (one of 16 shapes), `glass` (on/off), `font` (one of 6 pairings), `size`, `motion`, `sound`. `MT.applyLook()` writes them to `<html data-*>` and CSS variables. A visitor's own motion, text size and contrast choices are read there too (`mt-vmotion`, `mt-vsize`, `mt-vcontrast`).
 - Every edit goes through `MT.setG(key, value)`. That one function saves, updates History (this session), and writes the Activity log. Do not write to `S.c` directly.
 - Events: `MT.track(kind, detail)` writes to the `events` table when connected, and to `mt-events` on the device. Kinds: comment, donate, social, call, prog, play, early. Admin sessions and previews are not tracked (so while testing, public clicks in the same browser tab session after visiting the admin are not counted).
 
@@ -62,5 +62,11 @@ A premium, calm website and admin for a Kenyan children's and family charity. Vi
 - Who made a change (`by`) is stripped from the public content row (`MT.publicCopy`); it is kept locally and, with People on, in the private `staff_activity` table. Never put a person's name, phone or email in `site_settings`.
 - The child-safety pattern in `modules/arten-public.js` (`SAFE`) was widened (beats, slaps, scared of ...). It returns help lines only. Widen, never narrow.
 
-## Current project (2026-12-14): Signature redesign
-The front end is being redesigned as "Signature" (Classic stays selectable until the owner signs off). The full plan, phases, design tokens, DOM contract and acceptance gates are in **REDESIGN-PLAN.md**. Follow it phase by phase and tick its checkboxes. These rules still win over the plan.
+## Signature design system (default since 2026-12-14)
+- Signature is the DEFAULT front end (`html[data-design=signature]`). Classic stays selectable (`?design=classic`, or Admin > Identity > Design). Details: ARCHITECTURE.md section 12; plan and sign-off: REDESIGN-PLAN.md.
+- Code: `modules/sig/*.js`, `css/sig-*.css`, `admin-modules/design.js` and `layout.js`. Part markup is supplied with `MT.renderer(id, fn)`; do not grow `app.js` with feature code.
+- State is `S.look.design` (`system`, palette, tone, hero, scroll, depth, entities ...), written only with `MT.setDesign(path, value, label)` so History and Activity work.
+- Default palette is milk white (#FCFBF7 canvas, white cards, solid, no gradients). Dark theme is Midnight.
+- Scroll effects and 3D entities are capped by Motion: Still = off, Subtle = refined, Rich = up to immersive, Maximum = up to extreme. Content is never hidden or faded by scroll effects. Everything works in Still.
+- `_headers` `frame-src` includes `'self'` (the admin preview iframes). Add no other hosts.
+- Help-line text must stay at least 7:1 contrast (the harness asserts it).

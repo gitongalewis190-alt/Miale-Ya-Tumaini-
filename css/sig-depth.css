@@ -70,17 +70,17 @@ html[data-design=signature] .sig-hero.v-type .sig-ents { z-index: -1; }
    refined   : the normal calm reveal (nothing extra)
    immersive : sections rise out of depth, pictures drift inside their frames, the first view recedes
    extreme   : steeper depth, alternating sides, icons flip in, figures roll up, headline type scales into place, the hero photo zooms away
-   Content is never hidden by these effects: the start state keeps at least 35% opacity and the end state is the page itself. */
+   Content is never hidden or faded by these effects: they only move and scale, and the end state is the page itself. */
 @supports (animation-timeline: view()) {
   html.io[data-design=signature]:is([data-scroll=immersive], [data-scroll=extreme]) .reveal:not(.shown) { opacity: 1; transform: none; }   /* the scroll timeline reveals these instead */
 
-  @keyframes sig-rise { from { opacity: .35; transform: perspective(1200px) translate3d(0, 64px, -110px) rotateX(9deg) scale(.97); } to { opacity: 1; transform: none; } }
-  @keyframes sig-rise-x { from { opacity: .35; transform: perspective(1200px) translate3d(0, 120px, -320px) rotateX(22deg) rotateY(var(--sd, 10deg)) scale(.86); } to { opacity: 1; transform: none; } }
-  @keyframes sig-type { from { opacity: .35; transform: perspective(1200px) translate3d(0, 50px, -240px) scale(1.18); } to { opacity: 1; transform: none; } }
+  @keyframes sig-rise { from { transform: perspective(1200px) translate3d(0, 64px, -110px) rotateX(9deg) scale(.97); } to { transform: none; } }
+  @keyframes sig-rise-x { from { transform: perspective(1200px) translate3d(0, 120px, -320px) rotateX(22deg) rotateY(var(--sd, 10deg)) scale(.86); } to { transform: none; } }
+  @keyframes sig-type { from { transform: perspective(1200px) translate3d(0, 50px, -240px) scale(1.18); } to { transform: none; } }
   @keyframes sig-flip { from { transform: perspective(600px) rotateY(-100deg) translateZ(36px); } to { transform: perspective(600px) rotateY(0) translateZ(36px); } }
-  @keyframes sig-roll { from { opacity: .35; transform: perspective(700px) rotateX(70deg) translateY(36px); transform-origin: 50% 100%; } to { opacity: 1; transform: none; transform-origin: 50% 100%; } }
+  @keyframes sig-roll { from { transform: perspective(700px) rotateX(70deg) translateY(36px); transform-origin: 50% 100%; } to { transform: none; transform-origin: 50% 100%; } }
   @keyframes sig-par { from { transform: translate3d(0, -7%, 0) scale(1.16); } to { transform: translate3d(0, 7%, 0) scale(1.16); } }
-  @keyframes sig-away { to { transform: translate3d(0, -70px, 0); opacity: .0; } }
+  @keyframes sig-away { to { transform: translate3d(0, -70px, 0); } }
   @keyframes sig-zoom { to { transform: scale(1.25); } }
 
   html[data-design=signature][data-scroll=immersive] :is(#main > [data-part]:not([data-part=hero]) :is(h2.title, .intro, .sig-head, .mission, .land-tile, #programmes :is(.card, .sig-pc), .fig-grid .card, .sig-stat, .donate-card, .gal > *, .sig-tile)) {

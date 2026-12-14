@@ -18,5 +18,7 @@
     }).join('');
     foot.insertBefore(d, foot.firstChild);
   }
-  MT.on('site:rendered', strip);
+  /* footer column titles are h4 in the shared markup; give them the right level for the page outline */
+  function heads() { if (MT.design().system !== 'signature') return; [].slice.call(document.querySelectorAll('.foot h4')).forEach(function (h) { h.setAttribute('role', 'heading'); h.setAttribute('aria-level', '2'); }); }
+  MT.on('site:rendered', strip); MT.on('site:rendered', heads);
 })();

@@ -150,3 +150,24 @@ Serve the folder with `python3 -m http.server 8000`. Check: no page errors, ever
 - **ARTEN.** Public awareness reads the section in view (`where()`), the open programme or post, `artenFeed` (staff answers, first), live programmes, news and notice, then `knowledge.md`. Greetings, thanks, "who are you", "what can you do" and requests it cannot do get warm, specific answers with links. The safety check, limits and answer-only rule are unchanged and run first. Admin ARTEN prompts follow the page and read the Complete guide.
 - **Content keys.** `blog` (list), `artenFeed` (list), `artenCfg` (object), per language. Flags: `people`.
 - **CSP.** `connect-src` now includes `blob:` (the library and the AI hand-off read the device's own picture); `frame-src` includes the three social hosts. No new script, style, font or image hosts.
+
+
+## 12. Signature design system (2026-12-14)
+**What it is.** The default front end. Scoped by `html[data-design=signature]`; Classic is untouched and selectable. Palettes: porcelain (milk white `#FCFBF7`, cards `#fff`), Midnight (dark), Mangrove. Inter type scale; four section tones (light, tint, dark, brand) as full-bleed bands.
+
+**Files.**
+- `css/sig-base.css` tokens and shared parts; `sig-nav`, `sig-hero`, `sig-work`, `sig-media`, `sig-act`, `sig-foot`, `sig-motion`, `sig-depth` per area.
+- `modules/sig/core.js` (state, tones, carousels, reveal), `nav.js`, `hero.js`, `work.js`, `media.js`, `act.js`, `foot.js`, `depth.js`.
+- Admin: `admin-modules/design.js` (Identity > Design, live preview) and `layout.js` (Website > Page layout: order, show/hide, variant, tone).
+
+**State.** `S.look.design` = `{system, palette, hero, scroll, depth, entities, scrim, ...}`. Read with `MT.design()`; write only with `MT.setDesign(path, value, label)`. `look:applied` writes `data-*` on `<html>` and calls `MT.sig.applyDepth`.
+
+**Registry (in `app.js`).** `MT.renderer(id, fn(ctx, classicHtml))` replaces a part's markup in Signature only; `MT.sectionMeta`, `MT.resolveOrder`, `MT.parts()`, `MT.setHeroHold(v)`; events `dialog:programme`, `site:rendered`. `assemble` stamps `data-part`.
+
+**To add a section with variants.** Register the part with `MT.slot`, add a `MT.renderer`, add its variants to `sectionMeta`, style under `html[data-design=signature]` with `:where()` for bare elements. Photos go through `MT.imgAllowed` only.
+
+**Scroll and depth.** Level = min(`design.scroll`, Motion cap). Effects use CSS `animation-timeline: view()` inside `@supports`; browsers without it fall back to the normal reveal. Keyframes only move and scale (never opacity). Pointer tilt for fine pointers; CSS-3D entities (cube, ring, slab) hidden under 900px.
+
+**Gotchas.** Do not put `.reveal` on horizontally scrolled cards (IntersectionObserver never fires); put it on the wrapper. Give tone elements `background: var(--tone-bg)`. Playwright audits need `bypassCSP`.
+
+**Tests.** `tools/shoot.js` (`--smoke`, `--full`, `--check-classic`, `--design`), `tools/nav.js`, `tools/admin.js`, `tools/unit.js`, `tools/scrollshots.js`. shoot.js uses port 8123: never run two at once.
