@@ -229,13 +229,20 @@ Design option `ticker`, **default off in Signature** (decorative). When on: thin
 Display L, centred, max 22ch. The words fill from `--muted` to `--ink` as they cross the viewport centre (Rich/Max: scroll-linked; Subtle: a single fade; Still: plain ink). The "Next" hint is removed in Signature.
 
 ### 4.6 Story chapters / pillars (`#story`, `#pillars`)
-- Rich/Max: the pinned chapter keeps its mechanism but changes its proportions. Total height `n × 80vh` (was ~n × 100vh+, 3,780 px). Layout: a big chapter numeral (stat scale, `--blue`) and text on the left, the pillar image on the right in a 4:5 tile. No image: a `--surface-2` tile with the pillar icon at 96 px in `--blue`, plus the rays motif. A 2 px progress rail.
-- Subtle/Still: the `#pillars` grid (2 × 2 tiles), already switched by `story.js`. Restyle it as tile cards.
+The owner has confirmed that programme areas (pillars and programmes) **will have photos**. Design photo-first; the no-photo tile is only the fallback for a photo hidden by consent, expired consent, the panic switch, or trash.
+- Rich/Max: the pinned chapter keeps its mechanism but changes its proportions. Total height `n × 80vh` (was ~n × 100vh+, 3,780 px). Layout: a big chapter numeral (stat scale, `--blue`) and text on the left; the **pillar photo is the dominant element on the right**, a 4:5 tile at ≥ 55 % of the row width, focus point applied. Chapters cross-fade photos (Rich) or crossfade + scale 1.04 → 1 (Max). The next chapter's photo is preloaded when the current one is in view. Fallback (no allowed photo): a `--surface-2` tile with the pillar icon at 96 px in `--blue` and the rays motif. A 2 px progress rail.
+- Phone: the photo goes on top, full width at 4:5, then the text.
+- Subtle/Still: the `#pillars` grid (2 × 2 tiles), already switched by `story.js`. Restyle it as photo-topped tile cards.
 
 ### 4.7 Programmes (`#programmes`)
-Variants: `gallery` (default; Apple "Get to know" horizontal carousel) · `bento` (current grid, refined) · `list` (text rows with chevrons).
-- Gallery: cards 320 × 440 (phone: 82vw). Top: the programme photo (consent-aware) or a no-photo tile with a flat colour block cycling `--blue`, `--surface-2` (+ icon) and `--sig-dark`, with a 64 px icon. Bottom: title + one line + "Learn more ›". `MT.carousel`. Keep `article[data-p]` and its tracking.
-- **Programme sheet** (`#dlg`): the §3.5 sheet. Hero media on top (with a view-transition morph from the card), then title Display M, body, then the `dialog:programme` hook content (other modules add buttons there; keep the hook), then Give and Close. Use a swipe-down close on phone.
+Photo-first. Variants: `gallery` (default; Apple "Get to know" horizontal carousel) · `bento` (current grid, refined; the first card spans 2 columns as a feature tile) · `list` (text rows with a 64 px square thumbnail and chevrons).
+- Gallery: cards 340 × 480 (phone: 82vw × 4:5). **The photo fills the whole card** (cover, focus point from the programme photo, image `scale(1.03)` on hover). Title + one line + "Learn more ›" sit on a solid caption panel at the bottom (`--surface` at 100 %, never a gradient scrim; or a flat `rgb(0 0 0 / .45)` band with white text, owner option "Card caption: Panel | Over photo"). `MT.carousel`. Keep `article[data-p]` and its tracking.
+- Fallback per card (photo not allowed): a flat colour block cycling `--blue`, `--surface-2` and `--sig-dark`, with a 64 px icon, same size and caption, so a mixed row still looks deliberate.
+- Photos come ONLY through `MT.imgUrl(p.img, '')` (consent-aware). Programme photos are set in the existing admin flow (`admin-modules/control.js`, `progImg`) and pillar photos via `p.img` in story.js. Do not add another upload path.
+- **Programme sheet** (`#dlg`): the §3.5 sheet. A full-bleed 16:9 photo on top (same image, same focus point; view-transition morph from the card photo), then title Display M, body, then the `dialog:programme` hook content (other modules add buttons there; keep the hook), then Give and Close. Use a swipe-down close on phone.
+- **Mega menu visual:** the 4th column shows the hovered programme's photo at 4:5 with its title under it. It already uses `MT.imgUrl`; restyle it to the tile radius.
+- **One upload, three crops:** card 4:5, sheet 16:9, mega 4:5, all driven by the one focus point. In the admin programme-photo row (control.js), add a small 3-crop preview so staff see all three before saving (P8). Recommended upload: ≥ 1600 px on the long side; the existing `MT.shrink` keeps file size down. Add a short section to UPLOAD-GUIDE.md: "Programme photos: landscape or portrait both work; put the subject near the centre; no front-facing faces of protected children (rule 2)".
+- Performance: card photos `loading="lazy"` except the first two visible; explicit `width`/`height`; `sizes` that match the card width.
 
 ### 4.8 Impact (`#impact`)
 Dark tone, full-bleed tile. Section header in white. A 3-up stat grid (1 column on phone) with no card chrome: big numerals, labels, and sources in small muted text.
@@ -347,7 +354,7 @@ The drill-down sidebar, breadcrumbs, Pinned/Recent and page structure are decisi
 
 `tools/shoot.js` (dev-only, Node + the preinstalled Playwright; it is never loaded by the site):
 - Starts `tools/serve.js` (CSP applied) and routes `config.js` to local mode (`window.MT_CONFIG={devOpenAdmin:true}`), as in ARCHITECTURE §8.
-- **Seed mode:** `--seed` injects 4 test images through `MT.mPut` with consent ticked (and one WITHOUT consent, which must NOT appear anywhere public, an automatic assertion), plus a test hero, 2 programmes' photos and a live blog post. It cleans up after itself. This is how "with photos" states are tested without real children's photos.
+- **Seed mode:** `--seed` gives a photo to EVERY programme and pillar (programme areas will have real photos), and injects 4 more test images through `MT.mPut` with consent ticked (and one WITHOUT consent, which must NOT appear anywhere public, an automatic assertion), plus a test hero, 2 programmes' photos and a live blog post. It cleans up after itself. This is how "with photos" states are tested without real children's photos.
 - The matrix it captures (scale 1 for checks, 2 only for images shown to the owner) to `/tmp/…/shots/<phase>/`:
   - widths 320, 390, 768, 1024, 1440, 1920 × theme light/dark × motion still/rich × design signature/classic × lang en/sw × photos none/seeded. The full matrix runs nightly-style at the end of a phase; a smoke subset (390 and 1440, light, rich, signature, en, both photo states) runs after every task.
   - Plus spot checks: morph `glass`, `brutal`, `studio`; glass off; palette Mangrove; high contrast on.
@@ -393,7 +400,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** all 3 hero variants × photo none/seeded × slider; the no-photo hero at 390 and 1440 is screenshot-reviewed by the lead (scale 2) before moving on; LCP element identified and fast.
 
 ### P4 · Story, programmes and sheet, impact (`sig/work.js`, `sig-work.css`), §4.6–4.8
-- **Accept:** chapter height ≤ n × 80vh; carousel keyboard and touch; sheet view-transition (Rich) and instant (Still); counters correct with no JS.
+- **Accept:** every programme and pillar shows its seeded photo with the focus point applied in card, sheet and mega; mixed rows (some photos withdrawn) still look deliberate; chapter height ≤ n × 80vh; carousel keyboard and touch; sheet view-transition (Rich) and instant (Still); counters correct with no JS.
 
 ### P5 · Stories, voices, media hub, blog (`sig/media.js`, `sig-media.css`), §4.9, 4.10, 4.16
 - **Accept:** the un-consented seed is never rendered; audio player keyboard scrubbing; lightbox swipe and keys; social cards still tap-to-load with "Open on …".
@@ -405,6 +412,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** the help-lines strip in the footer honours the verified gate; maintenance page with the panic switch shows help lines first; offline page renders with no network (Playwright `context.setOffline(true)` after the SW installs).
 
 ### P8 · Admin (`admin-modules/design.js`, `layout.js`, `admin3.css`), §5
+- [ ] The 3-crop preview on the programme-photo row (§4.7) and the UPLOAD-GUIDE.md programme-photo section.
 - **Accept:** every control changes the preview within 300 ms and shows "Saved hh:mm"; History undo restores the previous layout; Activity has readable lines; reorder with keyboard only; locked rows cannot be hidden by any path (also try `MT.setDesign('sections.hide.help', true)` directly: the resolver must still render help); all 41+ existing admin pages still open with no horizontal scroll at 390 px (existing check).
 
 ### P9 · Hardening and handover
