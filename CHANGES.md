@@ -1,5 +1,12 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature P4 programmes, story, impact (REDESIGN-PLAN.md)
+- **Programmes** (`modules/sig/work.js`, `css/sig-work.css`): photo-first cards in three variants (`design.sections.variant.programmes`: gallery carousel (default), bento, list). Card caption panel or over-photo (`design.cardCaption`). A programme whose photo is not allowed (consent, expiry, panic switch, trash) shows a flat colour block with its icon. Photos only via `MT.imgUrl`. Tracking and `data-p` kept.
+- **Programme sheet**: full-width photo on top, rounded sheet, bottom sheet with swipe-down on phones; the `dialog:programme` hook still fires for other modules.
+- **Story chapters**: height n x 80vh + 20vh, big numeral and text left, photo dominant right (4:5), photo on top on phones; Still and Subtle keep the photo-topped tile grid.
+- **Impact**: dark band, three plain stats with final values in the markup (screen readers get the value from the start), no card chrome.
+- `sw.js` cache `miale-shell-v23`. Open: three-crop photo preview in the admin arrives with P8; focus-point for programme photos is not stored by the existing admin, so photos are centred.
+
 ## 2026-12-14: Signature, milk-white canvas, depth and scroll effects (owner request)
 Still opt-in (`?design=signature`); Classic is unchanged.
 - **Default colour is now pure milk white** (Porcelain light: canvas `#FCFBF7`, cards pure white, warm greys). Dark theme unchanged. Colours the owner sets in Brand & colours still win.

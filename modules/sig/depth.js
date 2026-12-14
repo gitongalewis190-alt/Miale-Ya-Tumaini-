@@ -59,7 +59,7 @@
   MT.sig.scroll(drift);
 
   /* ---------- pointer tilt (a fine pointer only; never in Still; off when depth is off) ---------- */
-  var TILT = '.land-tile, .sig-hero-pic, #programmes .card.click, .fig-grid .card, .sig-tilt', cur = null, raf = 0, bound = false;
+  var TILT = '.land-tile, .sig-hero-pic, #programmes .sig-pc, #programmes .card.click, .fig-grid .card, .sig-tilt', cur = null, raf = 0, bound = false;
   function tiltOn() {
     if (bound || !matchMedia('(pointer: fine)').matches) return; bound = true;
     document.addEventListener('pointermove', function (e) {

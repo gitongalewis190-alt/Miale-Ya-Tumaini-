@@ -404,6 +404,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** all 3 hero variants × photo none/seeded × slider; the no-photo hero at 390 and 1440 is screenshot-reviewed by the lead (scale 2) before moving on; LCP element identified and fast.
 
 ### P4 · Story, programmes and sheet, impact (`sig/work.js`, `sig-work.css`), §4.6–4.8
+- [x] **DONE 2026-12-14** (smoke 8/8).
 - **Accept:** every programme and pillar shows its seeded photo with the focus point applied in card, sheet and mega; mixed rows (some photos withdrawn) still look deliberate; chapter height ≤ n × 80vh; carousel keyboard and touch; sheet view-transition (Rich) and instant (Still); counters correct with no JS.
 
 ### P5 · Stories, voices, media hub, blog (`sig/media.js`, `sig-media.css`), §4.9, 4.10, 4.16
