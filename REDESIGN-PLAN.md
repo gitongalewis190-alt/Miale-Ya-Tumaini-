@@ -396,7 +396,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** met. Kitchen sink 16/16 (contrast and overflow), the real site under Signature 8/8 (contrast, reveal, safety, overflow), Classic unchanged.
 
 ### P2 · Navigation (`sig/nav.js`, `sig-nav.css`), §4.1
-- [ ] Island and bar styles, two-control right side, Comfort popover consolidation, mega flyout, mobile sheet, section bar, Leave quickly skin, totop skin, `scroll-padding-top`.
+- [x] **DONE 2026-12-14** (`tools/nav.js` records the keyboard and Pixel 7 / iPhone 14 runs; full matrix 96/96). Island and bar styles, two-control right side, Comfort popover consolidation, mega flyout, mobile sheet, section bar, Leave quickly skin, totop skin, `scroll-padding-top`.
 - **Accept:** keyboard-only run-through (Tab order, Esc, focus return) recorded as a Playwright script; menu works on touch emulation (Pixel 7 and iPhone 14 device descriptors); Leave quickly uncovered in every open state (mega, sheet, comfort, dialog).
 
 ### P3 · Hero, landing paths, mission, ticker (`sig/hero.js`, `sig-hero.css`), §4.2–4.5

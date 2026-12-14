@@ -54,6 +54,13 @@ const CHECK = (opts) => {
   if (document.getElementById('main') && !opts.maint) add(!!help && help.offsetHeight > 0 && getComputedStyle(help).visibility !== 'hidden', '#help missing or hidden');
   const q = document.getElementById('qexit');
   if (q) { const r = q.getBoundingClientRect(); add(Math.max(r.width, r.height) >= 44 && Math.min(r.width, r.height) >= 24, 'Leave quickly too small ' + Math.round(r.width) + 'x' + Math.round(r.height)); const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); add(!!el && (el === q || q.contains(el)), 'Leave quickly covered by ' + (el && (el.id || el.className))); } else add(false, 'Leave quickly (#qexit) missing');
+  if (de.dataset.design === 'signature') {                                                  /* the Signature header: two controls and the menu button, one line, no wrapping */
+    const vis = [...document.querySelectorAll('#hdr .tools > *, #navgive')].filter(e => e.offsetParent && e.getBoundingClientRect().width > 0);
+    add(vis.length <= 3, 'header shows ' + vis.length + ' controls: ' + vis.map(e => e.id || e.className).join(','));
+    const nb = document.getElementById('navbar'); if (nb) add(nb.getBoundingClientRect().height <= 70, 'navbar is ' + Math.round(nb.getBoundingClientRect().height) + 'px tall (wrapped?)');
+    const wrapped = [...document.querySelectorAll('#nav > a, #nav > button, #navgive, .brand span')].filter(e => e.offsetParent && e.getBoundingClientRect().height > 60).map(e => e.textContent.trim().slice(0, 14));
+    add(!wrapped.length, 'header text wraps: ' + wrapped.join('|'));
+  }
   const noalt = [...document.querySelectorAll('#main img, #site img')].filter(i => !i.hasAttribute('alt')).length; add(!noalt, noalt + ' images without alt');
   const nameless = [...document.querySelectorAll('button, a[href], input, select, textarea')].filter(e => e.offsetParent && !(e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || e.textContent.trim() || e.title || (e.labels && e.labels.length) || e.getAttribute('placeholder'))).map(e => e.id || e.className || e.tagName);
   add(!nameless.length, 'no accessible name: ' + nameless.slice(0, 5).join(' | '));

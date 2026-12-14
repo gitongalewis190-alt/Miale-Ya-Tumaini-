@@ -1,2 +1,127 @@
 /* Miale ya Tumaini · css/sig-nav.css
-   Signature design system. Every rule starts with html[data-design=signature]. See REDESIGN-PLAN.md sections 2.5 and 3. */
+   Signature navigation: island or bar header, two visible controls (Give and Comfort), mega flyout, phone menu sheet, section bar,
+   and the visual skin of Leave quickly and back to top (their behaviour is unchanged). REDESIGN-PLAN.md section 4.1. */
+
+html[data-design=signature] { --sig-nav-h: 56px; }
+@media (max-width: 899px) { html[data-design=signature] { --sig-nav-h: 52px; } }
+
+/* ---------- header ---------- */
+html[data-design=signature] .hdr { padding: 10px 12px 0; }
+html[data-design=signature] .navbar { max-width: 1180px; padding: 0 8px 0 12px; border-radius: 999px; background: var(--m-hdr); border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: none; }
+html[data-design=signature][data-glass=on] .navbar { backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); background: color-mix(in srgb, var(--bg) 72%, transparent); }
+html[data-design=signature][data-glass=off] .navbar { background: var(--bg); border-color: var(--line); }
+html[data-design=signature] .hdr.solid .navbar { box-shadow: none; }
+html[data-design=signature] .hrow { min-height: var(--sig-nav-h); padding-left: 0; gap: 8px; border: 0; background: none; border-radius: 0; box-shadow: none; width: 100%; margin: 0; max-width: none; }
+/* bar style: full width, flush to the top, a hairline under it */
+html[data-design=signature][data-nav=bar] .hdr { padding: 0; }
+html[data-design=signature][data-nav=bar] .navbar { max-width: none; border-radius: 0; border: 0; border-bottom: 1px solid var(--line); padding: 0 var(--sig-gut); }
+html[data-design=signature][data-nav=bar] .hrow { max-width: var(--w-wide); margin-inline: auto; }
+
+html[data-design=signature] .brand { gap: 10px; font: 650 1.0625rem/1 var(--fd); letter-spacing: -.015em; }
+html[data-design=signature] .brand img { width: 30px; height: 30px; border: 0; }
+@media (max-width: 339px) { html[data-design=signature] .brand span { display: none; } }
+@media (max-width: 560px) and (min-width: 340px) { html[data-design=signature] .brand span { display: inline; } }
+
+html[data-design=signature] .nav { gap: 0; }
+html[data-design=signature] .nav > a, html[data-design=signature] .nav > button.mg-trig { padding: 0 14px; min-height: 44px; border-radius: 999px; font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; white-space: nowrap; color: var(--ink); }
+html[data-design=signature] .nav > a:hover, html[data-design=signature] .nav > button.mg-trig:hover, html[data-design=signature] .nav > button.mg-trig[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+html[data-design=signature] .nav > a.on { color: var(--blue); }
+html[data-design=signature] .nav > a[href="#give"] { display: none; }            /* Give is the button on the right */
+html[data-design=signature] .nav > button.mg-trig svg { width: 12px; height: 12px; }
+
+/* right side: Give and Comfort only. The other controls keep their place in the page for the scripts that use them; their jobs moved into Comfort. */
+html[data-design=signature] .tools { gap: 6px; }
+html[data-design=signature] #langbtn, html[data-design=signature] #langmenu, html[data-design=signature] #darkbtn, html[data-design=signature] #themepill, html[data-design=signature] #shnav { display: none; }
+html[data-design=signature] .tools > a.ibtn[href="#/admin"] { display: none; }
+html[data-design=signature][data-navadmin=on] .tools > a.ibtn[href="#/admin"] { display: grid; }
+html[data-design=signature] #navgive { min-height: 40px; padding: 0 18px; font-size: .9375rem; white-space: nowrap; }
+html[data-design=signature] .ibtn { width: 44px; height: 44px; background: transparent; border: 0; color: var(--ink); transition: background-color .2s, scale .2s; }
+html[data-design=signature] .ibtn:hover { transform: none; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+html[data-design=signature] .ibtn:active { scale: calc(1 - .06 * var(--mo, 1)); }
+html[data-design=signature] .ibtn[aria-expanded=true] { background: color-mix(in srgb, var(--ink) 10%, transparent); }
+
+/* ---------- Comfort: language, theme, share, then the motion, size and contrast choices ---------- */
+html[data-design=signature] .comfort { right: 0; top: calc(100% + 12px); width: min(360px, calc(100vw - 24px)); border: 0; border-radius: 28px; background: var(--surface); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .25); padding: 20px; gap: 14px; }
+html[data-design=signature] .comfort-h { font: 650 1.25rem var(--fd); letter-spacing: -.02em; }
+html[data-design=signature] .comfort .lab { font: 600 .8125rem var(--fb); letter-spacing: 0; text-transform: none; color: var(--muted); margin: 8px 0 0; }
+html[data-design=signature] .comfort .sig-seg { display: flex; width: 100%; }
+html[data-design=signature] .comfort .sig-seg label { flex: 1; padding: 0 8px; }
+html[data-design=signature] .comfort .cseg { background: color-mix(in srgb, var(--ink) 8%, var(--bg)); border: 0; border-radius: 999px; padding: 4px; }
+html[data-design=signature] .comfort .cseg button { border-radius: 999px; min-height: 40px; }
+html[data-design=signature] .comfort .cseg button[aria-pressed=true] { background: var(--bg); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+html[data-design=signature] .sig-cf-row { display: grid; gap: 6px; }
+html[data-design=signature] .sig-cf-share { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--blue); font: 600 1rem var(--fb); cursor: pointer; border-radius: 12px; }
+
+/* ---------- mega flyout ---------- */
+html[data-design=signature] .mega { top: calc(100% + 12px); left: 0; right: 0; grid-template-columns: 1.1fr 1fr .8fr 1.1fr; gap: 28px; padding: 28px; border: 0; border-radius: 28px; background: var(--surface); box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .25); backdrop-filter: none; -webkit-backdrop-filter: none; animation-duration: calc(.28s * var(--mdur, 1)); animation-timing-function: var(--sig-ease); }
+html[data-design=signature] .mega .mh { font: 600 .8125rem var(--fb); letter-spacing: 0; text-transform: none; color: var(--muted); margin: 4px 12px 10px; }
+html[data-design=signature] .mg-list a { padding: 10px 12px; font: 650 1.125rem/1.3 var(--fd); letter-spacing: -.015em; border-radius: 14px; }
+html[data-design=signature] .mg-list a:hover, html[data-design=signature] .mg-list a.on { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); transform: none; }
+html[data-design=signature] .mg-list a span { color: var(--blue); }
+html[data-design=signature] .mg-plain a { padding: 10px 12px; font-weight: 500; font-size: 1rem; }
+html[data-design=signature] .mg-plain a:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
+html[data-design=signature] .mg-vis { background: var(--surface-2); color: var(--ink); border-radius: 22px; padding: 0; min-height: 260px; overflow: hidden; align-content: stretch; gap: 0; grid-template-rows: auto 1fr auto; }
+html[data-design=signature] .mg-vis .mg-img { aspect-ratio: 4 / 3; background: var(--surface-2); overflow: hidden; }
+html[data-design=signature] .mg-vis .mg-img img { width: 100%; height: 100%; object-fit: cover; }
+html[data-design=signature] .mg-vis .ico { background: var(--blue); color: var(--blue-ink); margin: 20px 20px 0; }
+html[data-design=signature] .mg-vis h4 { color: var(--ink); font: 650 1.25rem/1.2 var(--fd); letter-spacing: -.015em; padding: 16px 20px 0; }
+html[data-design=signature] .mg-vis p { color: var(--muted); opacity: 1; padding: 6px 20px 0; font-size: .9375rem; }
+html[data-design=signature] .mg-vis .mg-go { color: var(--blue); padding: 12px 20px 18px; font-weight: 600; }
+/* the page behind the flyout dims with a flat layer (and a soft blur when glass is on) */
+html[data-design=signature]:has(#mega:not([hidden]))::before { content: ""; position: fixed; inset: 0; z-index: 110; background: rgba(0, 0, 0, .32); animation: sig-fade calc(.28s * var(--mdur, 1)) ease-out; pointer-events: none; }
+html[data-design=signature][data-glass=on]:has(#mega:not([hidden]))::before { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+
+/* ---------- phone and tablet menu: a full-screen sheet ---------- */
+@media (max-width: 1099px) {
+  html[data-design=signature] .nav { display: none; }
+  html[data-design=signature] .burger { display: grid; }
+  html[data-design=signature] .mega { display: none !important; }
+  html[data-design=signature] .nav.open { display: flex; flex-direction: column; align-items: stretch; gap: 0; position: fixed; inset: 0; z-index: 130; background: var(--bg); color: var(--ink); padding: calc(var(--sig-nav-h) + 28px) var(--sig-gut) 32px; overflow-y: auto; overscroll-behavior: contain; animation: sig-fade calc(.28s * var(--mdur, 1)) ease-out; }
+  html[data-design=signature] .nav.open::after { content: none; }
+  html[data-design=signature] .navbar .brand, html[data-design=signature] .navbar .burger, html[data-design=signature] .navbar #a11ybtn { position: relative; z-index: 140; }
+  html[data-design=signature] #nav.open > a, html[data-design=signature] #nav.open > button.mg-trig { padding: 14px 0; line-height: 1.2; min-height: 52px; }
+  html[data-design=signature] .nav.open > a, html[data-design=signature] .nav.open > button.mg-trig { min-height: 0; padding: 12px 0; border: 0; border-radius: 0; font: 650 var(--t-m)/1.15 var(--fd); letter-spacing: -.03em; color: var(--ink); background: none; justify-content: flex-start; }
+  html[data-design=signature] .nav.open > a[href="#give"] { display: flex; }
+  html[data-design=signature] .nav.open .nav-h { font: 600 .8125rem var(--fb); letter-spacing: 0; text-transform: none; color: var(--muted); margin: 24px 0 2px; }
+  html[data-design=signature] .nav.open > a, html[data-design=signature] .nav.open > button.mg-trig { animation: sig-menu-in calc(.5s * var(--mdur, 1)) var(--sig-ease) both; animation-delay: calc(var(--k, 0) * 30ms * var(--mdur, 1)); }
+  html[data-design=signature] #navgive { display: none; }
+  html[data-design=signature] .burger { display: grid; }
+  html[data-design=signature] .comfort { right: 12px; }
+}
+@media (min-width: 1100px) { html[data-design=signature] .burger { display: none; } }
+@keyframes sig-menu-in { from { opacity: 0; transform: translateY(calc(14px * var(--mo, 1))); } }
+html[data-design=signature] .sig-menu-foot { display: none; }
+@media (max-width: 1099px) {
+  html[data-design=signature] .nav.open .sig-menu-foot { display: grid; gap: var(--s5); margin-top: var(--s7); padding-top: var(--s5); border-top: 1px solid var(--line); }
+}
+html[data-design=signature] .sig-menu-foot .btn { justify-self: start; }
+html[data-design=signature] .sig-menu-help { display: grid; gap: 4px; }
+html[data-design=signature] .sig-menu-help b { font: 650 1.0625rem var(--fd); letter-spacing: -.01em; }
+html[data-design=signature] .sig-menu-help a { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 0 2px; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 500; }
+html[data-design=signature] .sig-menu-help a b { font: 650 1.125rem var(--fd); color: var(--brown); }
+html[data-design=signature] .sig-menu-foot .sig-cf-row { display: grid; gap: 6px; }
+html[data-design=signature] .sig-menu-foot .sig-seg { display: flex; }
+html[data-design=signature] .sig-menu-foot .sig-seg label { flex: 1; }
+
+/* ---------- section bar (from 768px, after the first view) ---------- */
+html[data-design=signature] .sig-bar { position: fixed; left: 0; right: 0; top: var(--sig-bar-top, 0px); z-index: 118; height: 44px; display: none; background: color-mix(in srgb, var(--bg) 80%, transparent); border-bottom: 1px solid var(--line); transform: translateY(-100%); opacity: 0; pointer-events: none; transition: transform .35s var(--sig-ease), opacity .25s, top .35s var(--sig-ease); }
+html[data-design=signature][data-glass=on] .sig-bar { backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); }
+html[data-design=signature][data-glass=off] .sig-bar { background: var(--bg); }
+html[data-design=signature] .sig-bar.on { transform: none; opacity: 1; pointer-events: auto; }
+html[data-design=signature] .sig-bar-in { max-width: var(--w-wide); height: 100%; margin-inline: auto; padding-inline: var(--sig-gut); display: flex; align-items: center; gap: var(--s5); }
+html[data-design=signature] .sig-bar-t { font: 650 .9375rem var(--fd); letter-spacing: -.01em; white-space: nowrap; margin-right: auto; }
+html[data-design=signature] .sig-bar-l { display: flex; gap: var(--s5); overflow-x: auto; scrollbar-width: none; }
+html[data-design=signature] .sig-bar-l::-webkit-scrollbar { display: none; }
+html[data-design=signature] .sig-bar-l a { position: relative; display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 500; color: var(--muted); text-decoration: none; white-space: nowrap; }
+html[data-design=signature] .sig-bar-l a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--ink); transform: scaleX(0); transition: transform .28s var(--sig-ease); }
+html[data-design=signature] .sig-bar-l a:hover { color: var(--ink); }
+html[data-design=signature] .sig-bar-l a[aria-current=true] { color: var(--ink); }
+html[data-design=signature] .sig-bar-l a[aria-current=true]::after { transform: none; }
+html[data-design=signature] .sig-bar .btn { min-height: 32px; padding: 0 16px; font-size: .875rem; }
+@media (min-width: 768px) { html[data-design=signature][data-sectionbar=on] .sig-bar { display: block; } }
+
+/* ---------- Leave quickly and back to top: skin only. Size, place, timers and the one-tap exit are unchanged (modules/exitfx.js). ---------- */
+html[data-design=signature] .qexit { background: var(--ink); color: var(--bg); border: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .22); backdrop-filter: none; -webkit-backdrop-filter: none; font-weight: 650; }
+html[data-design=signature] .qexit:hover, html[data-design=signature] .qexit:focus-visible { background: var(--bg); color: var(--ink); outline: 2px solid var(--ink); outline-offset: -2px; }
+html[data-design=signature] .totop { width: 44px; height: 44px; border-radius: 12px; background: var(--bg); border: 0; box-shadow: 0 8px 24px rgba(0, 0, 0, .18); }
+html[data-design=signature] .progress { background: var(--blue); }

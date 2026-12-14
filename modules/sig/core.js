@@ -56,7 +56,7 @@
     var d = design(), h = document.documentElement;
     h.dataset.design = d.system; h.dataset.palette = d.palette; h.dataset.density = d.density;
     h.dataset.nav = d.nav.style; h.dataset.rays = d.rays.on ? 'on' : 'off'; h.dataset.hero = d.hero.style;
-    h.dataset.accents = d.accents ? 'on' : 'off';
+    h.dataset.accents = d.accents ? 'on' : 'off'; h.dataset.navadmin = d.nav.admin ? 'on' : 'off'; h.dataset.sectionbar = d.nav.sectionBar ? 'on' : 'off';
     var sig = JSON.stringify([d.system, d.sections, d.hero.style, d.hero.height, d.hero.figs, d.rays, d.nav.sectionBar, d.ticker, d.cardCaption]);
     if (d.system === 'signature') {                    /* Signature's own defaults apply until the owner picks a shape or a font */
       var L = MT.S().look || {}, hd = $('#hdr');

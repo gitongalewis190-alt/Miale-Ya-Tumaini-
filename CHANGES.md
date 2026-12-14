@@ -1,5 +1,16 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature redesign, P2 navigation (REDESIGN-PLAN.md)
+Still opt-in (`?design=signature`); Classic is unchanged.
+- **Header** (`css/sig-nav.css`, `modules/sig/nav.js`): a floating island (or full-width bar, `design.nav.style`), glass or solid. Only the brand, the gold Give button, Comfort and the menu button show; language, theme and share moved into Comfort. Mega flyout restyled with a page dim; Esc and tap-outside close it.
+- **Comfort** now holds Language, Appearance (Light/Dark/Auto) and Share this site as segmented controls (`MT.comfortTop` hook in `modules/comfort.js`, plus `MT.comfortRefresh`).
+- **Phone menu** is a full-screen sheet below 1100px: large links, Give button, the help lines (only when switched on), language and appearance. The page behind is `inert` while it is open; Esc closes it; the burger stays visible as the close button.
+- **Section bar** (from 768px, after the first screen): built from the page's own parts, shows where you are, has a Give button, and tucks under the header. Set by `design.nav.sectionBar`.
+- Leave quickly and the back-to-top button are re-skinned only; behaviour, size and position are unchanged. Checked uncovered with Comfort, the mega menu and the phone menu open.
+- Harness: header must show at most three controls, stay on one line and not wrap.
+- `sw.js` cache `miale-shell-v20`.
+- **Open:** P3 onward. Kiswahili strings are developer-written. Not tested on a real phone.
+
 ## 2026-12-14: Signature redesign, P1 foundations (REDESIGN-PLAN.md)
 Still opt-in (`?design=signature`); Classic is unchanged.
 - **Design tokens and palettes** (`css/sig-base.css`): Porcelain (white, #1D1D1F ink, teal brand, gold for Give only) with Midnight as its dark theme; Mangrove kept. Inter type scale (Display XL to caption), spacing scale, density, four section tones (light, tint, dark, brand).

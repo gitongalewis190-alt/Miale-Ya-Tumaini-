@@ -55,6 +55,7 @@
   function panelHtml() {
     var mo = document.documentElement.dataset.motion, sz = parseInt(cur('mt-vsize', '0'), 10) || 0, hc = cur('mt-vcontrast', '') === '1';
     return '<div class="comfort-h"><b>' + esc(MT.sec('a11y_t')) + '</b><button type="button" class="ibtn" data-cf="close" aria-label="' + esc(MT.sec('priv_close')) + '">' + MT.I.close + '</button></div>' +
+      (MT.comfortTop ? MT.comfortTop() : '') +
       '<p class="lab">' + esc(MT.sec('a11y_motion')) + '</p><div class="cseg" role="group" aria-label="' + esc(MT.sec('a11y_motion')) + '">' + MOTION.map(function (m) {
         return '<button type="button" data-cf-motion="' + m[0] + '" aria-pressed="' + (mo === m[0]) + '"' + (MT.reduce ? ' disabled' : '') + '>' + esc(MT.sec(m[1])) + '</button>'; }).join('') + '</div>' +
       (MT.reduce ? '<p class="note">' + esc(MT.sec('mo_d')) + '</p>' : '') +
@@ -63,6 +64,7 @@
       '<label class="cswitch"><input type="checkbox" data-cf-contrast ' + (hc ? 'checked' : '') + '><span>' + esc(MT.sec('a11y_contrast')) + '</span></label>' +
       '<p class="note">' + esc(MT.sec('a11y_note')) + '</p><button type="button" class="btn btn-ghost btn-sm" data-cf="reset">' + esc(MT.sec('a11y_reset')) + '</button>';
   }
+  MT.comfortRefresh = function () { var p = $('#comfort'); if (p && !p.hidden) p.innerHTML = panelHtml(); };
   function openPanel(on) {
     var p = $('#comfort'), b = $('#a11ybtn'); if (!p || !b) return;
     if (on) p.innerHTML = panelHtml();
