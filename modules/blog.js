@@ -39,7 +39,7 @@
   MT.slot('after:how', function () {
     var l = posts(); if (!l.length) return '';
     return '<section class="wrap sec" id="blog"><h2 class="title reveal">' + esc(MT.sec('blog_t')) + '</h2><p class="intro reveal">' + esc(MT.sec('blog_i')) + '</p>' + MT.blogHtml(l) + '</section>';
-  }, 20);
+  }, 20, 'blog');
 
   function openPost(id, push) {
     var p = posts().filter(function (x) { return String(MT.blogId(x, x._i)) === String(id); })[0];

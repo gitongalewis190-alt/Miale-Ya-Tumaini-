@@ -80,11 +80,16 @@ async function ctx(b, c) {
 async function open(b, c) {
   const x = await ctx(b, c), p = await x.newPage(), errs = [];
   p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push('console.' + m.type() + ': ' + m.text().slice(0, 160)); });
+  p.on('requestfailed', r => errs.push('requestfailed: ' + r.url().slice(-60)));
   p.on('console', m => { const t = m.text(); if (m.type() === 'error' && /Content Security Policy|Refused to/.test(t)) errs.push('CSP: ' + t.slice(0, 140)); });
   await p.goto(BASE); await p.waitForFunction(() => window.MT && document.querySelector('#main section'), null, { timeout: 15000 });
   let secret = null;
   if (c.photos === 'seed') { secret = (await p.evaluate(SEED)).secret; await p.reload(); await p.waitForFunction(() => window.MT && document.querySelector('#main section')); }
-  await p.waitForTimeout(c.motion === 'off' ? 500 : 1800);
+  /* ready = the safety button exists and the DOM has been quiet for 400 ms (modules add their parts after the first render) */
+  await p.waitForFunction(() => document.getElementById('qexit'), null, { timeout: 8000 }).catch(() => {});
+  await p.evaluate(() => new Promise(res => { let t = setTimeout(done, 400); const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, 400); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(done, 5000); function done() { mo.disconnect(); res(); } }));
+  await p.waitForTimeout(c.motion === 'off' ? 100 : 1200);
   /* reveal everything so a full-page capture is honest (scroll through, as a visitor would) */
   await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 450) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } scrollTo(0, 0); });
   await p.waitForTimeout(600);
@@ -95,6 +100,7 @@ const name = c => [c.w, c.theme, c.motion, c.lang, c.photos].join('x');
 async function runCase(b, c, results) {
   const { x, p, errs, secret } = await open(b, c);
   const fails = errs.slice().concat(await p.evaluate(CHECK, { secret, secretBlob: c.photos === 'seed' }));
+  if (fails.length) fails.push('state: ' + JSON.stringify(await p.evaluate(() => ({ main: document.querySelector('#main').children.length, sections: [...document.querySelectorAll('#main > section')].map(s => s.id).join(','), qexit: !!document.getElementById('qexit'), ready: document.readyState, hash: location.hash }))));
   const f = path.join(OUT, name(c));
   await p.screenshot({ path: f + '-top.png' });
   await p.screenshot({ path: f + '-full.png', fullPage: true });

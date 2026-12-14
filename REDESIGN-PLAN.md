@@ -374,15 +374,16 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 
 **Parallelism:** P0 → P1 must be sequential (foundation). After P1, phases P2–P7 touch separate files (§2.4) and can run in parallel workers. P8 needs P1 (the state API) and can start in parallel with P2. P9 runs last. Only P0 touches `app.js`; any later need to touch it goes through the lead and is noted in CHANGES.md.
 
-### P0 · Groundwork (no visible change in Classic)
-- [ ] `tools/shoot.js` with seed mode, the matrix, and assertions (§7). Capture the **Classic baseline** first.
-- [ ] `app.js`: the section registry (§2.2): `parts`, ids, `MT.slot` 4th param, `MT.sectionMeta`, `MT.renderer`, order resolution, `emit('look:applied')`, the `signature` FONTS entry, the `studio` MORPHS entry. Classic output must be byte-identical HTML in default order (assert in the harness by diffing `#main.innerHTML` before and after with a fixed seed).
-- [ ] Give ids to every existing `MT.slot` call (§2.2 list) and register `sectionMeta` labels (en + sw).
-- [ ] v14 media hub anchors to the resolved position.
-- [ ] Bug fixes that apply to both systems: counters render final values in markup; reveal hides only under `html.sig-io` / when the IO is active (Classic: `html.io`, same idea).
-- [ ] `modules/sig/core.js` skeleton: `MT.design`, `MT.setDesign` (+ History and Activity), `look:applied` writer, defaults object, Reset-appearance integration.
-- [ ] Scaffold all §2.4 files (empty, with header comments), load them in `index.html`, add them to `SHELL`, bump the cache.
-- **Accept:** Classic pixel diff ≤ 0.5 % vs baseline at all captured states; `#main` HTML identical; zero errors; `MT.design()` returns defaults; toggling design updates `data-design`.
+### P0 · Groundwork (no visible change in Classic) · DONE 2026-12-14
+- [x] `tools/shoot.js` (smoke / full / baseline / check-classic, seed mode, assertions) and `tools/unit.js` (registry and design-state tests in the real page). Classic baseline in `tools/baseline/` (two `#main` HTML files and two viewport PNGs; regenerate with `--baseline` only for an intended Classic change, and say so in CHANGES.md).
+- [x] `app.js`: registry. `MT.slot(name, fn, order, id)`, `MT.fillList`, `MT.sectionMeta`, `MT.renderer`, `MT.resolveOrder` (pure), `MT.parts()` (the last render's parts in default order: `{id, empty, shown, label, lock, group}`), `assemble()`, `emit('look:applied')`, `MT.setLookLogged` (History and Activity for `S.look.*`, with undo through `restoreHist`). Classic `#main` HTML is byte-identical in default order.
+- [x] Ids on every slot: `landing ticker whatsnew story faq storiesEmpty remind help volunteer films blog`. Core ids: `hero mission programmes impact give gallery voices videos stories how visit share`. `help.js` was split into two slots (`help`, `volunteer`) with the same combined output; `retain.js` "what's new" is `whatsnew` (the plan called it `welcome`); `media2.js` films and short clips are ONE part `films`; `polish.js` empty-stories note is `storiesEmpty` (Signature renderer returns '' for it, section 4.0). Locked parts: `hero`, `give`, `help`.
+- [x] v14 media hub: no change needed. It positions itself from where the media parts land in the DOM. Page layout (P8) must keep the media group contiguous. Test it there.
+- [x] Bug fixes in BOTH systems: `.count` markup in Impact now carries the final value (Classic HTML intentionally changed; baseline regenerated); `.reveal` hides only under `html.io` (set when the observer starts, never in `data-motion=off`), so no-script, print and full-page capture see the content. The class is `io`, not `sig-io`.
+- [x] `modules/sig/core.js`: `MT.design()` (saved values merged over `MT.DESIGN_DEF`, `?design=signature|classic` overrides for testing), `MT.setDesign(path, value, label)`, `data-*` writer, and a re-render when the page structure changed. Reset the appearance clears `S.look`, so it resets the design with no extra code.
+- [x] All section 2.4 files scaffolded, loaded in `index.html`, listed in `sw.js` (cache `miale-shell-v18`).
+- **Deviations from the plan:** (1) `design.system` defaults to `classic` until P9 flips it, so every phase can be tested against an unchanged Classic. (2) The `signature` FONTS entry and the `studio` morph move to P1 because they need the CSS. (3) Leave quickly is a slim tab at rest, so the harness asserts max side >= 44 and min side >= 24, not 44 x 44.
+- **Accept:** met. Classic HTML identical, pixel diff <= 0.13 %, zero errors, `MT.design()` returns defaults, toggling the design updates `data-design`, order and hide work on the live DOM, and a locked part stays even when saved as hidden.
 
 ### P1 · Foundations (`sig-base.css`, `sig-motion.css`, core.js)
 - [ ] Palettes, tones, tokens, type scale, spacing, containers, tiles, `studio` morph CSS (§3.1–3.4).

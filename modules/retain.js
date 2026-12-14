@@ -138,7 +138,7 @@
       var link = /^https?:\/\/|^tel:|^mailto:|^#/.test(x.link || '') ? ' <a href="' + esc(x.link) + '"' + (/^https?:/.test(x.link) ? ' target="_blank" rel="noopener"' : '') + '>' + esc(x.linkText || MT.sec('notice_more')) + '</a>' : '';
       return '<li><time datetime="' + new Date(x.t).toISOString() + '">' + esc(fmtDate(x.t)) + '</time> <span>' + esc(x.text) + link + '</span></li>';
     }).join('') + '</ul></section>';
-  }, 5);
+  }, 5, 'whatsnew');
 
   /* ---- give later ---- */
   function remindHtml() {
@@ -147,7 +147,7 @@
       '<div class="rm-act">' + (fut ? '<p class="rm-set" role="status">' + esc(T('rt_rset', { d: fmtDate(t) })) + '</p><button type="button" class="btn btn-ghost btn-sm" data-rt-rm="0">' + esc(T('rt_rcancel')) + '</button>' :
         [['1', 'rt_r1'], ['7', 'rt_r7'], ['30', 'rt_r30']].map(function (x) { return '<button type="button" class="btn btn-ghost btn-sm" data-rt-rm="' + x[0] + '">' + esc(T(x[1])) + '</button>'; }).join('')) + '</div></div></section>';
   }
-  MT.slot('after:give', function () { return off ? '' : remindHtml(); }, 90);
+  MT.slot('after:give', function () { return off ? '' : remindHtml(); }, 90, 'remind');
 
   document.addEventListener('click', function (e) {
     var t = e.target.closest && e.target.closest('[data-rt-go],[data-rt-open],[data-rt-x],[data-rt-rm],[data-rt-clear]'); if (!t) return;

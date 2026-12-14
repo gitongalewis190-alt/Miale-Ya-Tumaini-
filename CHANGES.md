@@ -1,5 +1,17 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature redesign, P0 groundwork (REDESIGN-PLAN.md)
+No visible change in Classic except two bug fixes (below). Nothing about sign-in, consent, safety features or the database was touched.
+- **Section registry** in `app.js`: the page is now an ordered list of named parts (`MT.parts()`), so Page layout can reorder, hide and swap variants later. Slots take an optional id (`MT.slot(name, fn, order, id)`); `MT.sectionMeta`, `MT.renderer`, `MT.resolveOrder`, `MT.fillList`. Classic `#main` HTML is byte-identical in the default order (checked by `node tools/shoot.js --check-classic`).
+- **History and Activity for look settings**: `MT.setLookLogged(key, value, label)`; `restoreHist` can undo them.
+- **Help lines and volunteer** are now two slots (same output); **films** and short clips are one part; the empty-stories note is its own part.
+- **Bug fix, both looks:** Impact counters were written as `0` in the markup (no-script, print, search engines and screenshots saw "0 meals a month"). They now carry the real value; the count-up is only an enhancement. **Bug fix, both looks:** scroll-reveal content is hidden only while the observer that will reveal it is running (`html.io`), so it can never stay invisible.
+- **Bug fix, both looks (found by the new harness):** the first render could run *before every module script had executed* (the media database can answer between two script loads), which dropped the help lines, FAQ, landing paths and the Leave quickly button from that render on slow connections. The first render now waits for `DOMContentLoaded` (`DOMREADY` in `app.js`). Before the fix, about one full smoke run in two showed it; after, 48 of 48 cases passed.
+- **Signature scaffolding** (not visible yet): `modules/sig/*.js`, `css/sig-*.css`; `MT.design()` and `MT.setDesign()`; `data-design`, `data-palette`, `data-density`, `data-nav`, `data-rays`, `data-hero`, `data-accents` on `<html>`. The design defaults to Classic until P9; try it with `?design=signature`.
+- **Tools (development only):** `tools/shoot.js` (smoke and full matrix, seeded photos incl. one without consent, safety and layout assertions, Classic baseline check) and `tools/unit.js` (registry tests). `tools/baseline/` is the Classic reference.
+- `sw.js` cache is `miale-shell-v18`; the new files are in `SHELL`.
+- **Open:** everything from P1 on. The Kiswahili names for the page parts in `sectionMeta` were written by the developer and need a native review (CONTENT-TODO.md). Not tested on a real phone.
+
 ## 2026-12-08 (later): headquarters, place pictures, phone order, Leave quickly
 - **Headquarters** added to the Visit card and to ARTEN: "Headquarters: JQ63+8F3, Nairobi" (a Google Maps Plus Code; the map link uses it).
 - **Place pictures**: each place on the Visit card can show a picture (a map screenshot or a photo of the building) instead of the pin: Admin > Contact > Pictures for the places (`admin-modules/places.js`, content key `placeImg`). No pictures are supplied yet; the pin shows until you add them. The developer cannot take map screenshots from here, and the site loads no maps from other sites.

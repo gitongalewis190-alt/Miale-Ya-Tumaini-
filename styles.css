@@ -560,9 +560,10 @@ html[data-glass=off] .banner { backdrop-filter: none; -webkit-backdrop-filter: n
 
 /* Reveal on scroll. Intensity follows data-motion (see section 3). */
 .reveal {
-  opacity: 0; transform: translate3d(0, calc(30px * var(--mo)), 0); filter: blur(calc(10px * var(--mb)));
   transition: opacity calc(.9s * var(--mdur)) var(--out), transform calc(1s * var(--mdur)) var(--out), filter calc(.9s * var(--mdur)) var(--out), box-shadow .5s var(--out), border-color .4s;
 }
+/* Hidden only while the observer that will reveal it is running (html.io): no script, print and full-page capture see the content. */
+html.io:not([data-motion=off]) .reveal:not(.shown) { opacity: 0; transform: translate3d(0, calc(30px * var(--mo)), 0); filter: blur(calc(10px * var(--mb))); }
 .reveal.shown { opacity: 1; transform: none; filter: none; }
 .reveal.shown:not(.lift):not(.card) { transition-property: box-shadow, border-color; }
 .count { font-variant-numeric: tabular-nums; }

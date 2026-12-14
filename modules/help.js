@@ -45,12 +45,16 @@
   };
 
   MT.slot('after:how', function (c) {
+    var H = MT.get('help');
+    return H.on ? '<section class="wrap sec" id="help" style="padding-top:0">' + MT.helpHtml(H, c.C, c.telOf) + '</section>' : '';
+  }, 10, 'help');
+
+  MT.slot('after:how', function (c) {
     var H = MT.get('help'), out = '';
-    if (H.on) out += '<section class="wrap sec" id="help" style="padding-top:0">' + MT.helpHtml(H, c.C, c.telOf) + '</section>';
     if (H.volT && c.C.wa) {
       var href = 'https://wa.me/' + String(c.C.wa).replace(/\D/g, '') + '?text=' + encodeURIComponent(H.volMsg || '');
       out += '<section class="wrap sec" id="volunteer" style="padding-top:0"><div class="card volbox reveal"><div><h3>' + esc(H.volT) + '</h3><p class="muted" style="margin:0">' + esc(H.volD) + '</p></div><a class="btn btn-b" href="' + href + '" target="_blank" rel="noopener" data-track="social" data-d="whatsapp volunteer">' + esc(H.volBtn) + '</a></div></section>';
     }
     return out;
-  }, 10);
+  }, 11, 'volunteer');
 })();

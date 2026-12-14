@@ -155,8 +155,61 @@
        MT.defaults(key, en, sw)   default content for a new editable block (admins can then edit it)
        MT.strings(en, sw)         new labels. They appear in Content > Section titles automatically. */
   var SLOTS = {}, HOOKS = {};
-  function slot(name, fn, order) { (SLOTS[name] = SLOTS[name] || []).push({ fn: fn, o: order || 0 }); }
-  function fill(name, ctx) { return (SLOTS[name] || []).slice().sort(function (a, b) { return a.o - b.o; }).map(function (x) { try { return x.fn(ctx) || ''; } catch (e) { console.error('[slot ' + name + ']', e); return ''; } }).join(''); }
+  /* A slot is a piece of the page a module adds at a named position. The optional 4th argument is a stable id: with an id the piece is a
+     part of its own (the owner can move or hide it in Website > Page layout); without one it stays attached to the part before it. */
+  function slot(name, fn, order, id) { (SLOTS[name] = SLOTS[name] || []).push({ fn: fn, o: order || 0, id: id || '' }); }
+  function fillList(name, ctx) { return (SLOTS[name] || []).slice().sort(function (a, b) { return a.o - b.o; }).map(function (x) { var h = ''; try { h = x.fn(ctx) || ''; } catch (e) { console.error('[slot ' + name + ']', e); } return { id: x.id, html: h }; }); }
+  function fill(name, ctx) { return fillList(name, ctx).map(function (x) { return x.html; }).join(''); }
+  /* Page parts: the registry behind Website > Page layout.
+     sectionMeta(id, {label:{en,sw}, lock, group}): the human name; lock = can never be hidden (safety and giving).
+     renderer(id, fn): Signature replaces a part's markup with fn(ctx, classicHtml). Classic markup is never edited. */
+  var META = {}, RENDERERS = {};
+  function sectionMeta(id, m) { if (m) META[id] = Object.assign(META[id] || {}, m); return META[id] || {}; }
+  function renderer(id, fn) { RENDERERS[id] = fn; }
+  function isLocked(id) { return !!(META[id] && META[id].lock); }
+  /* Pure: given the default order, the owner's saved order and hidden ids, return the ids to show. Ids the owner has not placed keep their
+     default place (after the nearest earlier part that is already placed); locked ids are shown whatever the owner saved. */
+  function resolveOrder(ids, saved, hide, locked) {
+    var out = [];
+    if (saved && saved.length) {
+      saved.forEach(function (id) { if (ids.indexOf(id) >= 0 && out.indexOf(id) < 0) out.push(id); });
+      ids.forEach(function (id, i) {
+        if (out.indexOf(id) >= 0) return;
+        var at = 0; for (var k = i - 1; k >= 0; k--) { var j = out.indexOf(ids[k]); if (j >= 0) { at = j + 1; break; } }
+        out.splice(at, 0, id);
+      });
+    } else out = ids.slice();
+    return out.filter(function (id) { return !(hide && hide[id]) || (locked || isLocked)(id); });
+  }
+  /* Names for Website > Page layout. Kiswahili here was written by the developer and needs a native review (CONTENT-TODO.md). */
+  [['hero', 'First view', 'Mwanzo', 1], ['landing', 'What would you like to do', 'Ungependa kufanya nini', 0], ['whatsnew', 'What is new', 'Mapya', 0], ['ticker', 'What we do ticker', 'Mstari wa tunachofanya', 0],
+   ['mission', 'Mission', 'Dhamira', 0], ['story', 'What we do chapters', 'Sura za tunachofanya', 0], ['programmes', 'Programmes', 'Programu', 0], ['impact', 'Our impact', 'Athari yetu', 0],
+   ['give', 'Give', 'Toa', 1], ['faq', 'Questions', 'Maswali', 0], ['storiesEmpty', 'Stories (empty note)', 'Hadithi (ujumbe tupu)', 0], ['remind', 'Give later reminder', 'Kikumbusho cha kutoa baadaye', 0],
+   ['gallery', 'Photos', 'Picha', 0], ['voices', 'Voices', 'Sauti', 0], ['videos', 'Video links', 'Viungo vya video', 0], ['films', 'Films and short clips', 'Filamu na video fupi', 0],
+   ['stories', 'Stories', 'Hadithi', 0], ['how', 'How we work', 'Jinsi tunavyofanya kazi', 0], ['help', 'Help lines', 'Nambari za msaada', 1], ['volunteer', 'Volunteer', 'Jitolee', 0],
+   ['blog', 'News', 'Habari', 0], ['visit', 'Visit and contact', 'Tembelea na wasiliana', 0], ['share', 'Comments', 'Maoni', 0]].forEach(function (m) { sectionMeta(m[0], { label: { en: m[1], sw: m[2] }, lock: !!m[3] }); });
+  ['gallery', 'voices', 'videos', 'films'].forEach(function (id) { sectionMeta(id, { group: 'media' }); });
+  /* seq = [{id|null, html}] in default order. Pieces without an id join the piece before them. Empty parts are dropped. */
+  function assemble(seq, ctx) {
+    var parts = [], seen = {};
+    seq.forEach(function (x) {
+      if (!x.id && parts.length) { parts[parts.length - 1].html += x.html; return; }
+      var id = x.id || '_lead'; if (seen[id]) id += '#' + (++seen[id]); else seen[id] = 1;
+      parts.push({ id: id, html: x.html });
+    });
+    var DZ = window.MT && MT.design ? MT.design() : null, sig = !!(DZ && DZ.system === 'signature');
+    if (sig) parts.forEach(function (p) { var r = RENDERERS[p.id]; if (r) { try { p.html = r(ctx, p.html); } catch (e) { console.error('[renderer ' + p.id + ']', e); } } });
+    LASTPARTS = parts.map(function (p) { return { id: p.id, empty: p.html === '' }; });
+    parts = parts.filter(function (p) { return p.html !== ''; });
+    var by = {}; parts.forEach(function (p) { by[p.id] = p; });
+    var ids = parts.map(function (p) { return p.id; });
+    if (sig && DZ.sections) ids = resolveOrder(ids, DZ.sections.order, DZ.sections.hide);
+    LASTPARTS.forEach(function (p) { p.shown = ids.indexOf(p.id) >= 0; });
+    return ids.map(function (id) { return by[id].html; }).join('');
+  }
+  /* Parts of the last render in default order: [{id, empty, shown}]. Website > Page layout lists these. */
+  var LASTPARTS = [];
+  function parts() { return LASTPARTS.map(function (p) { return Object.assign({}, p, sectionMeta(p.id)); }); }
   function on(ev, fn) { (HOOKS[ev] = HOOKS[ev] || []).push(fn); }
   function emit(ev, a) { (HOOKS[ev] || []).forEach(function (fn) { try { fn(a); } catch (e) { console.error('[hook ' + ev + ']', e); } }); }
 
@@ -219,8 +272,27 @@
     S.log = S.log || []; S.log.unshift({ t: Date.now(), what: what, by: who() }); S.log.length = Math.min(S.log.length, 300); saveS();
   }
   function history() { return HIST; }
+  /* Look settings (S.look.*, e.g. the design) join History and the Activity log through this, so a design change is visible, logged and can be undone. */
+  function setLookLogged(key, val, label) {
+    var from = S.look && S.look[key] !== undefined ? clone(S.look[key]) : null, now = Date.now(), h = HIST[0];
+    if (h && h.look === key && now - h.t < 6000) { h.to = clone(val); h.t = now; }
+    else { HIST.unshift({ k: 'look:' + key, look: key, lang: lang, label: label, from: from, to: clone(val), t: now }); HIST.length = Math.min(HIST.length, 60); }
+    if (adminOn()) {
+      S.log = S.log || []; var a = S.log[0];
+      if (a && a.what === 'Edited ' + label && now - a.t < 6000) a.t = now; else S.log.unshift({ t: now, what: 'Edited ' + label, by: who() });
+      S.log.length = Math.min(S.log.length, 300);
+    }
+    setLook(key, val); flash();
+  }
   function restoreHist(i) {
     var h = HIST[i]; if (!h) return false;
+    if (h.look) {
+      var cur = S.look && S.look[h.look] !== undefined ? clone(S.look[h.look]) : null;
+      S.look = S.look || {}; if (h.from === null) delete S.look[h.look]; else S.look[h.look] = clone(h.from);
+      HIST.unshift({ k: h.k, look: h.look, lang: h.lang, label: 'Restored ' + h.label, from: cur, to: h.from === null ? null : clone(h.from), t: Date.now() });
+      S.log = S.log || []; S.log.unshift({ t: Date.now(), what: 'Restored ' + h.label }); S.log.length = Math.min(S.log.length, 100);
+      saveS(); applyLook(); flash(); return true;
+    }
     var was = lang; lang = h.lang;
     var cur = clone(S.c[lang][h.k] !== undefined ? S.c[lang][h.k] : DEF[lang][h.k]);
     S.c[lang][h.k] = clone(h.from);
@@ -277,6 +349,7 @@
     h.style.setProperty('--size', Math.max(85, Math.min(135, L.size + (IS_ADMINVIEW() ? 0 : vs * 8))) + '%');
     h.style.setProperty('--fd', f.fd); h.style.setProperty('--fb', f.fb); h.style.setProperty('--fwh', f.fwh);
     var m = $('#hdr'); if (m) m.dataset.morph = L.morph;
+    emit('look:applied', L);
   }
 
   /* focus and zoom for a photo slot: used by hero and donation banner */
@@ -631,56 +704,64 @@
     $('#fquick').innerHTML = nav.slice(0, 5).map(function (n) { return '<a href="#' + (n[0]) + '">' + esc(n[0] === 'programmes' ? sec('nav_work') : sec(n[1])) + '</a>'; }).join('');
     $('#freach').innerHTML = C.phones.map(function (p) { return '<a href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + esc(p) + '</a>'; }).join('') + '<a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>';
 
-    var h = '';
+    var h = '', seq = [];
+    function cut(id) { seq.push({ id: id, html: h }); h = ''; }
+    function slots(name) { fillList(name, ctx).forEach(function (x) { seq.push({ id: x.id || null, html: x.html }); }); }
     h += '<section class="hero wrap" id="top"><div class="hgrid lay-' + (H.layout || 'right') + ' anim-' + (H.anim || 'words') + '"><div><p class="eyebrow">' + esc(B.tag) + '</p><h1 id="h1" aria-label="' + esc(H.h1) + '">' +
       H.h1.split(' ').map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--k:' + i + '">' + esc(w) + '</span></span> '; }).join('') +
       '</h1><p class="lead">' + esc(H.lead) + '</p><div class="acts"><a class="btn btn-p" href="#give" data-track="donate" data-d="hero">' + esc(H.cta1) + '</a><a class="btn btn-s" href="#programmes">' + esc(H.cta2) + '</a></div>' +
       (F.length ? '<dl class="figs">' + F.slice(0, 3).map(function (f) { var yr = /^\d{4}$/.test(f.n); return '<div><dt class="count" data-count="' + esc(f.n) + '" data-suffix="' + esc(f.s) + '"' + (yr ? ' data-plain="1"' : '') + '>' + esc(yr ? f.n : Number(f.n).toLocaleString('en-US')) + esc(f.s) + '</dt><dd>' + esc(f.l) + '</dd></div>'; }).join('') + '</dl>' : '') + '</div>' +
       '<div class="frame-wrap"><div class="frame r-' + (H.ratio || 'portrait') + (hero ? '' : ' empty') + '">' + heroFrame(hero, focusStyle('hero'), B.name) + ovlHtml('hero') + '</div>' +
       '</div></div></section>';
-    h += fill('after:hero', ctx);
+    cut('hero'); slots('after:hero');
     h += '<section class="wrap sec" id="mission"><p class="mission" id="mtext">' + M.text.split(' ').map(function (w) { return '<span class="mw">' + esc(w) + '</span>'; }).join(' ') + '</p></section>';
-    h += fill('after:mission', ctx);
+    cut('mission'); slots('after:mission');
     h += '<section class="wrap sec" id="programmes"><h2 class="title reveal">' + esc(sec('prog_t')) + '</h2><p class="intro reveal">' + esc(sec('prog_i')) + '</p><div class="grid g3 bento">' +
       P.map(function (p, i) { return cardHtml(p, i, false); }).join('') + '</div></section>';
+    cut('programmes');
     h += '<section class="sec" id="impact"><div class="band"><div class="wrap" style="padding-block:clamp(56px,8vw,92px)"><h2 class="title reveal">' + esc(sec('imp_t')) + '</h2><p class="intro reveal">' + esc(sec('imp_i')) + '</p><div class="grid g3 fig-grid">' +
-      F.map(function (f, i) { return '<div class="card reveal" style="--i:' + i + '"><p class="fig count" data-count="' + esc(f.n) + '" data-suffix="' + esc(f.s) + '"' + (/^\d{4}$/.test(f.n) ? ' data-plain="1"' : '') + '>0</p><p class="fig-label">' + esc(f.l) + (f.src ? '<small class="fig-src">' + esc(f.src) + '</small>' : '') + '</p></div>'; }).join('') + '</div></div></div></section>';
+      F.map(function (f, i) { return '<div class="card reveal" style="--i:' + i + '"><p class="fig count" data-count="' + esc(f.n) + '" data-suffix="' + esc(f.s) + '"' + (/^\d{4}$/.test(f.n) ? ' data-plain="1"' : '') + '>' + esc(/^\d{4}$/.test(f.n) ? f.n : Number(f.n).toLocaleString('en-US')) + esc(f.s) + '</p><p class="fig-label">' + esc(f.l) + (f.src ? '<small class="fig-src">' + esc(f.src) + '</small>' : '') + '</p></div>'; }).join('') + '</div></div></div></section>';
+    cut('impact');
     h += '<section class="wrap sec" id="give"><div class="donate">' + (MT.giveHtml ? MT.giveHtml(GV, donateImg, ctx) : donateInner(GV, donateImg)).replace('class="card donate-card"', 'class="card donate-card reveal"') +
       '<div class="card reveal"><h3>' + esc(sec('give_call')) + '</h3>' + C.phones.map(function (p) { return '<a class="clink" href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + I.phone + '<span>' + esc(p) + '</span></a>'; }).join('') +
       (GV.mpesa ? '<p style="margin-top:14px"><b>M-Pesa:</b> ' + esc(GV.mpesa) + '</p>' : '') + (GV.account ? '<p><b>Account:</b> ' + esc(GV.account) + '</p>' : '') + '</div></div></section>';
-    h += fill('after:give', ctx);
+    cut('give'); slots('after:give');
     if (gal.length) {
       h += '<section class="wrap sec" id="gallery"><h2 class="title reveal">' + esc(sec('gal_t')) + '</h2><p class="intro reveal">' + esc(sec('gal_i')) + '</p><div class="gal">' +
         gal.map(function (g) { return '<figure data-src="' + urlOf(g.m) + '" data-cat="' + esc(labelOf(g.cat)) + '"><img src="' + urlOf(g.m) + '" alt="' + esc(g.m.desc || '') + '" loading="lazy" decoding="async"><figcaption>' + esc(labelOf(g.cat)) + '</figcaption></figure>'; }).join('') + '</div></section>';
     }
+    cut('gallery');
     if (voices.length) {
       h += '<section class="wrap sec" id="voices"><h2 class="title reveal">' + esc(sec('voi_t')) + '</h2><p class="intro reveal">' + esc(sec('voi_i')) + '</p><div class="grid g2">' +
         voices.map(function (a) { return '<article class="card voice reveal" data-id="' + a.id + '"><div class="vtop">' + spkHtml(a.id) + '<button class="play" aria-label="Play ' + esc(a.title) + '">' + I.play + '</button><div><h3 style="margin:0 0 4px">' + esc(a.title) + '</h3><div class="vmeta">' + (a.speaker ? '<span>' + esc(a.speaker) + '</span>' : '') + (a.lang ? '<span class="chip">' + esc(a.lang) + '</span>' : '') + '<span>' + new Date(a.date).toLocaleDateString(lang === 'sw' ? 'sw-KE' : 'en-KE', { day: 'numeric', month: 'short', year: 'numeric' }) + '</span></div></div></div>' + (a.desc ? '<p class="muted" style="margin:0">' + esc(a.desc) + '</p>' : '') + '<div class="bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div><div class="time"><span class="tc">0:00</span><span>' + fmt(a.dur) + '</span></div></article>'; }).join('') + '</div></section>';
     }
+    cut('voices');
     if (vids.length) {
       h += '<section class="wrap sec" id="videos"><h2 class="title reveal">' + esc(sec('vid_t')) + '</h2><p class="intro reveal">' + esc(sec('vid_i')) + '</p><div class="grid g2">' +
         vids.map(function (v) { var soc = isSocialVideo(v.src); return '<article class="reveal"><div class="video' + (soc ? ' social' : '') + '"' + (soc ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '">' + (v.thumb ? '<img class="vbg" src="' + v.thumb + '" alt="" loading="lazy" decoding="async">' : '') + '<button type="button" class="vposter vsoc" aria-label="Play ' + esc(v.t) + '"><span class="vplay">' + I.play + '</span><span class="vhost">' + esc(videoHost(v.src)) + '</span></button>' : v.thumb ? ' data-vsrc="' + esc(v.src) + '" data-vt="' + esc(v.t) + '"><button type="button" class="vposter" aria-label="Play ' + esc(v.t) + '"><img src="' + v.thumb + '" alt="" loading="lazy" decoding="async"><span class="vplay">' + I.play + '</span></button>' : '><iframe src="' + esc(v.src) + '" title="' + esc(v.t) + '" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>') + '</div><h3 style="margin:14px 0 4px">' + esc(v.t) + '</h3>' + (v.d ? '<p class="muted" style="margin:0">' + esc(v.d) + '</p>' : '') + (soc ? '<a class="vopen" href="' + esc(v.url) + '" target="_blank" rel="noopener noreferrer">Open on ' + esc(videoHost(v.src)) + '</a>' : '') + '</article>'; }).join('') + '</div></section>';
     }
-    h += fill('after:videos', ctx);
+    cut('videos'); slots('after:videos');
     if (stories.length) {
       h += '<section class="wrap sec" id="stories"><h2 class="title reveal">' + esc(sec('tes_t')) + '</h2><div class="rail">' + stories.map(storyHtml).join('') + '</div></section>';
     }
+    cut('stories');
     h += '<section class="wrap sec" id="how"><h2 class="title reveal">' + esc(sec('how_t')) + '</h2><div class="grid g3 how">' +
       HW.map(function (x, i) { return '<div class="card lift reveal"><span class="num">0' + (i + 1) + '</span><h3>' + esc(x.t) + '</h3><p class="muted" style="margin:0">' + esc(x.d) + '</p></div>'; }).join('') + '</div></section>';
-    h += fill('after:how', ctx);
+    cut('how'); slots('after:how');
     h += '<section class="wrap sec" id="visit"><h2 class="title reveal">' + esc(sec('vis_t')) + '</h2><div class="grid g2" style="margin-top:1.2em"><div class="card reveal">' +
       C.phones.map(function (p) { return '<a class="clink" href="' + telOf(p) + '" data-track="call" data-d="' + esc(p) + '">' + I.phone + '<span>' + esc(p) + '</span></a>'; }).join('') +
       '<a class="clink" href="mailto:' + esc(C.email) + '">' + I.mail + '<span>' + esc(C.email) + '</span></a>' +
       '<div class="csoc"><a class="soc" href="' + esc(C.fb) + '" rel="noopener" target="_blank" aria-label="Facebook" data-track="social" data-d="facebook">' + I.fb + '</a><a class="soc" href="' + esc(C.ig) + '" rel="noopener" target="_blank" aria-label="Instagram" data-track="social" data-d="instagram">' + I.ig + '</a>' + extraSocials() + '<a class="soc" href="' + wa + '" rel="noopener" target="_blank" aria-label="WhatsApp" data-track="social" data-d="whatsapp">' + I.wa + '</a></div></div>' +
       '<div class="card reveal"><h3>' + esc(sec('find')) + '</h3>' + C.places.map(function (p, i) { return placeRow(p, i); }).join('') + '</div></div></section>';
+    cut('visit');
     h += '<section class="wrap sec" id="share"><div class="card connect reveal"><div><h2>' + esc(sec('con_t')) + '</h2><p class="muted">' + esc(sec('con_i')) + '</p></div>' +
       '<form class="form" id="cform" novalidate><div class="field"><label for="cn">' + esc(sec('c_name')) + '</label><input class="in" id="cn" maxlength="40" autocomplete="given-name"></div>' +
       '<div class="field"><label for="cm">' + esc(sec('c_msg')) + '</label><textarea id="cm" rows="4" maxlength="800"></textarea><p class="err" id="cme" hidden></p></div>' +
       '<div class="field"><span class="lbl">' + esc(sec('c_sig')) + '</span><div class="sig-box"><canvas id="sig" aria-label="Signature pad"></canvas><button type="button" class="sig-clear" id="sigclr">' + esc(sec('c_sig_clear')) + '</button></div><p class="err" id="sige" hidden></p></div>' +
       '<div class="check"><input type="checkbox" id="cc"><label for="cc">' + esc(sec('c_consent')) + '</label><span></span><p class="err" id="cce" hidden></p></div>' +
       '<button class="btn btn-b" type="submit" style="justify-self:start">' + esc(sec('c_send')) + '</button></form></div></section>';
-    h += fill('after:share', ctx);
-    $('#main').innerHTML = h;
+    cut('share'); slots('after:share');
+    $('#main').innerHTML = assemble(seq, ctx);
     $('#topslot').innerHTML = fill('top', ctx);
     $('#h1').classList.add('x');
     langMenu();
@@ -689,6 +770,7 @@
 
   function afterRender() {
     if (io) io.disconnect();
+    document.documentElement.classList.add('io');
     io = new IntersectionObserver(function (en) {
       en.forEach(function (x) {
         if (!x.isIntersecting) return;
@@ -946,15 +1028,18 @@
     PALETTES: PALETTES, CATS: CATS, CONSENT_CATS: CONSENT_CATS, MORPHS: MORPHS, FONTS: FONTS, MOTIONS: MOTIONS, SOUND_EV: SOUND_EV, SOUND_DEF: SOUND_DEF,
     get: get, saveS: saveS, setG: setG, flash: flash, toast: toast, getLang: getLang, setLang: setLang, lang: function () { return lang; },
     ovlHtml: ovlHtml, setItemImg: setItemImg, setOverlay: setOverlay, getIn: getIn, setSpeakerPic: setSpeakerPic, speakerPic: speakerPic, MEDIA: function () { return MEDIA; }, loadMedia: loadMedia, byId: byId, urlOf: urlOf, imgUrl: imgUrl, mPut: mPut, mDel: mDel, shrink: shrink, fmt: fmt, uid: uid,
-    applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, loadFont: loadFont, focusStyle: focusStyle,
+    applyColors: applyColors, applyTheme: applyTheme, applyLook: applyLook, look: look, setLook: setLook, setLookLogged: setLookLogged, loadFont: loadFont, focusStyle: focusStyle,
     themeSeg: themeSeg, placeSeg: placeSeg, langMenu: langMenu, labelOf: labelOf, reduce: reduce, phone: phone, IS_PREVIEW: IS_PREVIEW,
     vt: vt, cardHtml: cardHtml, storyHtml: storyHtml, openDlg: openDlg, parseVideo: parseVideo, videoHost: videoHost, isSocialVideo: isSocialVideo, track: track, events: events, visits: visits, dayKey: dayKey,
-    logAct: logAct, who: who, publicCopy: publicCopy, flag: flag, live: live, imgAllowed: imgAllowed, showsPeople: showsPeople, heroCfg: heroCfg, heroSched: heroSched, slot: slot, fill: fill, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
+    logAct: logAct, who: who, publicCopy: publicCopy, flag: flag, live: live, imgAllowed: imgAllowed, showsPeople: showsPeople, heroCfg: heroCfg, heroSched: heroSched, slot: slot, fill: fill, fillList: fillList, sectionMeta: sectionMeta, parts: parts, renderer: renderer, resolveOrder: resolveOrder, on: on, emit: emit, defaults: defaults, strings: strings, history: history, restoreHist: restoreHist, keyLabel: keyLabel, heroGo: heroGo, setHeroHold: function (v) { heroHold = !!v; }, SEC_EN: SEC_EN, SEC_SW: SEC_SW,
     renderSite: renderSite, route: route, adminOn: adminOn, syncDarkBtn: syncDarkBtn, savePrefs: savePrefs, uuid: uuid,
     comments: function () { return window.__MT_ADMIN_COMMENTS || jget('mt-comments', []); }, sec: sec, SECS: SECS, setHidden: setHidden, deviceId: deviceId, svgp: svgp, PICO: PICO
   };
 
-  openDB().then(loadRemote).then(loadMedia).then(function () {
+  /* The first render waits until every script (modules, admin) has run. The media database can answer between two script loads on a slow
+     connection, and a render before the modules register would miss their parts (help lines, FAQ, landing paths, the Leave quickly button). */
+  var DOMREADY = new Promise(function (res) { if (document.readyState !== 'loading') res(); else document.addEventListener('DOMContentLoaded', function () { res(); }); });
+  openDB().then(loadRemote).then(loadMedia).then(function () { return DOMREADY; }).then(function () {
     applyColors();
     applyLook();
     $('#themepill').innerHTML = themeSeg();

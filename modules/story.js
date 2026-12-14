@@ -14,7 +14,7 @@
     if (!c.PL.length) return '';
     var one = c.PL.map(function (p) { return '<span>' + esc(p.t) + '</span>'; }).join('');
     return '<div class="ticker" aria-label="' + esc(MT.sec('ticker_label')) + '"><div class="trk">' + one + one.replace(/<span>/g, '<span class="d" aria-hidden="true">') + '</div></div>';
-  }, 10);
+  }, 10, 'ticker');
 
   function pilImg(p) { return p.img && MT.imgUrl(p.img, '') ? '<img class="pil-img" src="' + MT.imgUrl(p.img, '') + '" alt="" loading="lazy">' : ''; }
 
@@ -27,7 +27,7 @@
     var grid = '<section class="wrap sec pilgrid" id="pillars" aria-label="' + esc(MT.sec('pil_t')) + '"><div class="grid g2">' + PL.map(function (p, i) {
       return '<div class="card lift reveal" style="--i:' + i + '">' + (pilImg(p) || '<div class="ico">' + MT.svgp(MT.PICO[i % 6]) + '</div>') + '<h3>' + esc(p.t) + '</h3><p class="muted" style="margin:0">' + esc(p.d) + '</p></div>'; }).join('') + '</div></section>';
     return story + grid;
-  }, 10);
+  }, 10, 'story');
 
   var CH = -1;
   function update(force) {

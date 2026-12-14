@@ -62,3 +62,7 @@ The three impact figures (17,000+ meals a month, 350+ children a day, working si
 
 - Headquarters line and the Plus Code JQ63+8F3, Nairobi (supplied by the owner in chat): confirm the spelling and that Google Maps shows the right spot. Add the map screenshot or building photo for each place in Admin > Contact.
 - Phone order was changed on the owner's instruction (director's number last). WhatsApp has only the director's number; if there is another WhatsApp number, add it in Contact.
+
+
+## Signature redesign (2026-12-14): new words that are placeholders
+- Page part names in `app.js` (`sectionMeta`), English and Kiswahili: "First view / Mwanzo", "What would you like to do / Ungependa kufanya nini", "What is new / Mapya", "Mission / Dhamira", "Our impact / Athari yetu", "Questions / Maswali", "Give later reminder / Kikumbusho cha kutoa baadaye", "Films and short clips / Filamu na video fupi", "Help lines / Nambari za msaada", "Comments / Maoni", and the rest of that list. Written by the developer; a native Kiswahili speaker should review them before they are shown to the owner's staff in Website > Page layout.

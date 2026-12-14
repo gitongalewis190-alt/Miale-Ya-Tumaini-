@@ -30,7 +30,7 @@
     var f = MT.get('faq').filter(function (x) { return x && x.q && x.a; });
     if (!f.length) return '';
     return '<section class="wrap sec" id="faq" style="padding-top:0"><h2 class="title reveal">' + esc(MT.sec('faq_t')) + '</h2><p class="intro reveal">' + esc(MT.sec('faq_i')) + '</p><div class="faq reveal">' + MT.faqHtml(f) + '</div></section>';
-  }, 10);
+  }, 10, 'faq');
 
   MT.on('site:rendered', function () {
     var f = MT.get('faq').filter(function (x) { return x && x.q && x.a; }), el = $('#ld-faq');

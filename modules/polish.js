@@ -30,7 +30,7 @@
   MT.slot('after:give', function (c) {
     if (c.stories.length) return '';
     return '<section class="wrap sec" id="stories" style="padding-top:0"><div class="card empty reveal"><h3>' + esc(MT.sec('st_empty_t')) + '</h3><p class="muted" style="margin:0">' + esc(MT.sec('st_empty_d')) + '</p></div></section>';
-  }, 30);
+  }, 30, 'storiesEmpty');
 
   /* scroll-spy */
   var spy = false;

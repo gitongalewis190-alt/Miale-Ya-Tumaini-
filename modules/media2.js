@@ -57,7 +57,7 @@
         }).join('') + '</div><div class="sv-sheet" id="svsheet" hidden></div></div></section>';
     }
     return h;
-  }, 5);
+  }, 5, 'films');
 
   /* ---------- behaviour ---------- */
   var io = null, liked = {};

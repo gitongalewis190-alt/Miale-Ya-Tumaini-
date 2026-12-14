@@ -26,7 +26,7 @@
     if (!MT.get('help').on) tiles.splice(1, 1);
     return '<section class="wrap sec land" aria-labelledby="landt" style="padding-top:0"><h2 class="land-t" id="landt">' + esc(MT.sec('land_t')) + '</h2><div class="land-grid">' +
       tiles.map(function (t) { return '<a class="land-tile" href="' + t[1] + '"' + (t[4] ? ' data-track="donate" data-d="landing"' : '') + '><img src="icons/svg/' + t[0] + '.svg" alt="" width="48" height="48" decoding="async"><b>' + esc(MT.sec(t[2])) + '</b><span>' + esc(MT.sec(t[3])) + '</span></a>'; }).join('') + '</div></section>';
-  }, 1);
+  }, 1, 'landing');
 
   function foot() {
     var g = document.querySelector('.foot .fgrid'); if (!g) return;
