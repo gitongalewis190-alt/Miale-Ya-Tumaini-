@@ -128,3 +128,25 @@ dialog.libdlg::backdrop { background: rgba(14, 20, 32, .55); }
 .hero-info { display: grid; min-width: 0; } .hero-info b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .hero-info small { color: var(--muted); } .hero-info small.warn { color: #9A5B00; font-weight: 700; }
 .hero-sec { display: grid; gap: 2px; font-size: .75rem; font-weight: 700; color: var(--muted); } .hero-sec .in { padding: 6px 8px; }
 @media (max-width: 760px) { .hero-row { grid-template-columns: 24px 56px minmax(0, 1fr); } .hero-sec, .hero-row .item-a { grid-column: 2 / -1; } .hero-mode { grid-template-columns: 1fr; } }
+
+/* ---------- Design and Page layout pages (P8) ---------- */
+.dsrow { display: grid; gap: 8px 20px; grid-template-columns: 1fr; padding: 14px 0; border-top: 1px solid var(--line); align-items: center; }
+.dsrow:first-of-type { border-top: 0; }
+@media (min-width: 720px) { .dsrow { grid-template-columns: minmax(0, 1fr) auto; } }
+.dsrow input[type=range] { width: min(260px, 100%); accent-color: var(--blue); min-height: 44px; }
+.dspv { display: grid; gap: 12px; }
+.dspv .seg { justify-self: start; }
+.dsstage { position: relative; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); }
+.dsstage iframe { border: 0; transform-origin: 0 0; background: #fff; display: block; pointer-events: none; }
+.lay { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lay .lay-r { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.lay .lay-r.on { border-color: var(--blue); }
+.lay .lay-r.off .lay-name { text-decoration: line-through; color: var(--muted); }
+.lay .lay-n { color: var(--muted); font-variant-numeric: tabular-nums; width: 24px; text-align: center; flex: 0 0 auto; }
+.lay .lay-name { flex: 1 1 180px; text-align: left; background: none; border: 0; box-shadow: none; border-radius: 8px; font: 650 1rem var(--fb); color: var(--ink); padding: 8px 4px; min-height: 44px; cursor: pointer; }
+.lay .lay-name:hover { background: var(--surface-2); }
+.lay .lay-tog { flex: 0 0 auto; }
+.lay .lay-lock { flex: 0 0 auto; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.lay .lay-r select { flex: 0 0 auto; min-height: 40px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); padding: 0 8px; }
+.lay .lay-mv { display: flex; flex-direction: row; gap: 4px; flex: 0 0 auto; margin-left: auto; }
+.lay .lay-mv .ibtn { width: 44px; height: 44px; }

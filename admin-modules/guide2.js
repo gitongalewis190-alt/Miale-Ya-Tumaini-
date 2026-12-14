@@ -47,6 +47,8 @@
       { id: 'activity', t: 'Activity log', a: 'A record of changes, with who made them when People is on.', b: 'Read from the top, newest first.', c: 'Kept on this device; the person-by-person record is kept privately for 180 days.' }
     ]],
     ['Look and feel', [
+      { id: 'design', t: 'Design', a: 'The whole look of the site: palette, first view, depth, scrolling effects and navigation.', b: 'Change an option and watch the live preview. Pick Phone, Tablet or Desktop to see each size.', c: 'Scrolling effects never go beyond your Motion setting. Every change can be undone from History.' },
+      { id: 'layout', t: 'Page layout', a: 'The order of the home page, which parts show, and each part\'s background.', b: 'Use the arrows to move a part, the Show switch to hide one, and pick a name to see it in the preview.', c: 'First view, Give and Help lines can be moved but are always shown. Photos and videos move together.' },
       { id: 'brand', t: 'Organisation and colours', a: 'Name, logo and colours.', b: 'Pick a palette and preview it. "Reset the appearance" goes back to the default look.', c: 'Surfaces stay solid. The blue stays flat.' },
       { id: 'shapes', t: 'Shapes and glass', a: 'Fifteen corner styles, and glass on or off.', b: 'Choose a shape and see cards, buttons and panels change.', c: 'Glass is optional and can be switched off.' },
       { id: 'motion', t: 'Motion', a: 'Still, Subtle, Rich or Maximum. Visitors can change it for themselves under Comfort.', b: 'Pick the default for everyone.', c: 'Everything works in Still. A device that asks for reduced motion is always treated as Still.' },

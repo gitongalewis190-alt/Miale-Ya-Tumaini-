@@ -420,6 +420,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** the help-lines strip in the footer honours the verified gate; maintenance page with the panic switch shows help lines first; offline page renders with no network (Playwright `context.setOffline(true)` after the SW installs).
 
 ### P8 · Admin (`admin-modules/design.js`, `layout.js`, `admin3.css`), §5
+- [x] **DONE 2026-12-14** (`tools/admin.js` passes).
 - [ ] The 3-crop preview on the programme-photo row (§4.7) and the UPLOAD-GUIDE.md programme-photo section.
 - **Accept:** every control changes the preview within 300 ms and shows "Saved hh:mm"; History undo restores the previous layout; Activity has readable lines; reorder with keyboard only; locked rows cannot be hidden by any path (also try `MT.setDesign('sections.hide.help', true)` directly: the resolver must still render help); all 41+ existing admin pages still open with no horizontal scroll at 390 px (existing check).
 

@@ -1,5 +1,13 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature P8, admin: Design and Page layout
+- **Identity > Design** (`admin-modules/design.js`): every Signature option in one page with a live preview of the real site (Phone, Tablet or Desktop width): design system, palette, accents, density, first-view style, height, photo darkening (with a live contrast readout), figures, scrolling-effects level (shows the Motion cap), 3D depth, floating shapes, rays, navigation style, section bar, Admin link in the header, ticker, programme card style, card captions, and a Reset (a restore point is saved first). Every change goes through `MT.setDesign`: Saved label, History, Activity, undoable.
+- **Website > Page layout** (`admin-modules/layout.js`): move parts up and down, show or hide them, choose each part's style and background; the full order is always saved; First view, Give and Help lines are locked (never hidden); Photos and videos move as one row; picking a row scrolls the preview to it.
+- Sidebar: Design under Identity; a new "Pages and layout" level under Website (Page layout, Blog, Site notice, Questions) so no level has more than seven items. Added to the guide and to the Kiswahili admin labels.
+- **`_headers` `frame-src` now includes `'self'`.** The admin's own Preview and the new live previews are same-origin frames, which the old policy blocked when served. This is not an outside host; the outside list is unchanged.
+- `tools/admin.js` is the acceptance run for both pages. `sw.js` cache `miale-shell-v26`.
+- **Open:** the device toggle is on these two pages only; the shared preview pane on other pages is unchanged.
+
 ## 2026-12-14: Signature P6 and P7 (give, help, how, FAQ, visit, share, footer)
 - **Give** keeps the one gold surface and takes no money (unchanged). **Help** is locked and now held to 7:1 text contrast in every tone and theme (harness asserts it). **How we work** is four across or two by two; **FAQ** is a centred quiet accordion; Visit, Share and the contact form take the solid card family.
 - **Phone give bar** (`modules/sig/act.js`): a Give button at the bottom after the first screen, hidden while the Give card or a dialog is on screen; Leave quickly stays uncovered.

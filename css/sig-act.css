@@ -32,7 +32,7 @@ html[data-design=signature] .helpline b { color: var(--blue); }
 html[data-design=signature] .hl-own { color: var(--brown); }
 
 /* ============ Volunteer: the brand tone ============ */
-html[data-design=signature] .volbox { border: 0; border-radius: var(--sig-r-tile); background: color-mix(in srgb, #000 24%, var(--bg)); padding: var(--s7); }
+html[data-design=signature] .volbox { border: 0; border-radius: var(--sig-r-tile); background: color-mix(in srgb, #000 42%, var(--bg)); padding: var(--s7); }
 html[data-design=signature] [data-tone=brand] .volbox .muted { color: color-mix(in srgb, var(--ink) 94%, var(--bg)); }
 
 /* ============ FAQ: a quiet accordion, centred ============ */
