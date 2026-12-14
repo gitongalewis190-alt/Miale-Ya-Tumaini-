@@ -1,5 +1,11 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature P5 stories, voices, media hub, blog
+- Stories become a one-quote-per-slide carousel with large type; voices get minimal players (48px play button, language chip, thin progress bar); the media hub is a segmented jump bar over one band, photos an even 4:5 grid, films a 16:9 poster with a 72px gold play button, shorts and social cards keep their tap-to-load and "Open on ..." links; the lightbox swipes left and right; the blog has a lead tile then the rest.
+- Markup is Classic's own for photos, films, clips and audio, so consent, tap-to-load and the photo list (`visibleGal`) are untouched.
+- `tools/shoot.js`: `SHOTSEL=#gallery,#voices` takes a viewport screenshot of a part after the seed.
+- `sw.js` cache `miale-shell-v24`.
+
 ## 2026-12-14: Signature P4 programmes, story, impact (REDESIGN-PLAN.md)
 - **Programmes** (`modules/sig/work.js`, `css/sig-work.css`): photo-first cards in three variants (`design.sections.variant.programmes`: gallery carousel (default), bento, list). Card caption panel or over-photo (`design.cardCaption`). A programme whose photo is not allowed (consent, expiry, panic switch, trash) shows a flat colour block with its icon. Photos only via `MT.imgUrl`. Tracking and `data-p` kept.
 - **Programme sheet**: full-width photo on top, rounded sheet, bottom sheet with swipe-down on phones; the `dialog:programme` hook still fires for other modules.

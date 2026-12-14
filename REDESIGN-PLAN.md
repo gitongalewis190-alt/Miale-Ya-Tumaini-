@@ -408,6 +408,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** every programme and pillar shows its seeded photo with the focus point applied in card, sheet and mega; mixed rows (some photos withdrawn) still look deliberate; chapter height ≤ n × 80vh; carousel keyboard and touch; sheet view-transition (Rich) and instant (Still); counters correct with no JS.
 
 ### P5 · Stories, voices, media hub, blog (`sig/media.js`, `sig-media.css`), §4.9, 4.10, 4.16
+- [x] **DONE 2026-12-14** (smoke 8/8).
 - **Accept:** the un-consented seed is never rendered; audio player keyboard scrubbing; lightbox swipe and keys; social cards still tap-to-load with "Open on …".
 
 ### P6 · Give, remind, how, help, volunteer, FAQ, visit, share (`sig/act.js`, `sig-act.css`), §4.11–4.15, 4.17

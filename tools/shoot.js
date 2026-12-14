@@ -138,6 +138,12 @@ const name = c => [c.w, c.theme, c.motion, c.lang, c.photos].join('x');
 async function runCase(b, c, results) {
   const { x, p, errs, secret } = await open(b, c);
   const sigOn = await p.evaluate(() => document.documentElement.dataset.design === 'signature');
+  if (process.env.SHOTSEL) {                                                                  /* SHOTSEL=#gallery: one viewport screenshot of that part, after its pictures have loaded */
+    for (const sel of process.env.SHOTSEL.split(',')) {
+      await p.evaluate(s => { const e = document.querySelector(s); if (e) e.scrollIntoView({ behavior: 'instant', block: 'start' }); }, sel); await p.waitForTimeout(1400);
+      await p.screenshot({ path: path.join(OUT, name(c) + '-' + sel.replace(/\W/g, '') + '.png') });
+    }
+  }
   const fails = errs.slice().concat(await p.evaluate(CHECK, { secret, secretBlob: c.photos === 'seed' }), sigOn ? (await p.evaluate(CONTRAST)).map(x => 'contrast: ' + x) : []);
   if (fails.length) fails.push('state: ' + JSON.stringify(await p.evaluate(() => ({ main: document.querySelector('#main').children.length, sections: [...document.querySelectorAll('#main > section')].map(s => s.id).join(','), qexit: !!document.getElementById('qexit'), ready: document.readyState, hash: location.hash }))));
   const f = path.join(OUT, name(c));
