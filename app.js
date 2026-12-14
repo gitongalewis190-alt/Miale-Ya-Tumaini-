@@ -37,7 +37,8 @@
     ['stitch', 'Stitched', 'Dashed seams, like hand-sewn cloth.'],
     ['sticker', 'Sticker', 'Thick white border, lifted off the page.'],
     ['bevel', 'Chrome bevel', 'Raised edges with a metal-like bevel.'],
-    ['editorial', 'Editorial', 'Open layout. Only a thick accent rule marks each block.']
+    ['editorial', 'Editorial', 'Open layout. Only a thick accent rule marks each block.'],
+    ['studio', 'Studio', 'Soft tinted panels, no borders, large corners. The Signature default.']
   ];
   var FONTS = [
     { id: 'bricolage', n: 'Bricolage & Figtree', fd: '"Bricolage Grotesque"', fb: 'Figtree', fwh: 800, d: 'Warm and modern. The current default.' },
@@ -45,7 +46,8 @@
     { id: 'fraunces', n: 'Fraunces & Inter', fd: 'Fraunces', fb: 'Inter', fwh: 600, d: 'Soft serif headings with a clear text face.' },
     { id: 'dm', n: 'DM Serif & DM Sans', fd: '"DM Serif Display"', fb: '"DM Sans"', fwh: 400, d: 'Classic display serif, friendly sans for reading.' },
     { id: 'jakarta', n: 'Plus Jakarta Sans', fd: '"Plus Jakarta Sans"', fb: '"Plus Jakarta Sans"', fwh: 800, d: 'One family, confident and simple.' },
-    { id: 'manrope', n: 'Manrope', fd: 'Manrope', fb: 'Manrope', fwh: 800, d: 'Geometric and precise. Good for data-heavy pages.' }
+    { id: 'manrope', n: 'Manrope', fd: 'Manrope', fb: 'Manrope', fwh: 800, d: 'Geometric and precise. Good for data-heavy pages.' },
+    { id: 'signature', n: 'Signature (Inter & Instrument Serif)', fd: '"Inter", "Inter Fallback"', fb: '"Inter", "Inter Fallback"', fwh: 700, d: 'Precise and modern, like a product page. The Signature default.' }
   ];
   var MOTIONS = [
     ['off', 'Still', 'No movement. Everything appears at once.'],
@@ -198,7 +200,10 @@
       parts.push({ id: id, html: x.html });
     });
     var DZ = window.MT && MT.design ? MT.design() : null, sig = !!(DZ && DZ.system === 'signature');
-    if (sig) parts.forEach(function (p) { var r = RENDERERS[p.id]; if (r) { try { p.html = r(ctx, p.html); } catch (e) { console.error('[renderer ' + p.id + ']', e); } } });
+    if (sig) parts.forEach(function (p) {
+      var r = RENDERERS[p.id]; if (r) { try { p.html = r(ctx, p.html); } catch (e) { console.error('[renderer ' + p.id + ']', e); } }
+      if (p.html) p.html = p.html.replace(/^(\s*<[a-zA-Z][\w-]*)/, '$1 data-part="' + p.id.replace(/#.*/, '') + '"');   /* core.js reads this to set the tone */
+    });
     LASTPARTS = parts.map(function (p) { return { id: p.id, empty: p.html === '' }; });
     parts = parts.filter(function (p) { return p.html !== ''; });
     var by = {}; parts.forEach(function (p) { by[p.id] = p; });

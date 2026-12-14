@@ -1,5 +1,14 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature redesign, P1 foundations (REDESIGN-PLAN.md)
+Still opt-in (`?design=signature`); Classic is unchanged.
+- **Design tokens and palettes** (`css/sig-base.css`): Porcelain (white, #1D1D1F ink, teal brand, gold for Give only) with Midnight as its dark theme; Mangrove kept. Inter type scale (Display XL to caption), spacing scale, density, four section tones (light, tint, dark, brand).
+- **Components:** buttons, text link with chevron, section header, tile, stat, segmented control, accordion, sheet, carousel, and the **rays** brand motif (`MT.rays`), all with Still versions.
+- **16th shape "Studio"** and the **Signature font** (Inter with an Instrument Serif accent) were added to the admin lists (last in each list). New: `MT.sig.scroll`, `MT.carousel`, `MT.segment`, `MT.sheet`, `MT.rays`.
+- **Tools:** `node tools/shoot.js --kitchen`; the contrast and reveal checks run on the real site.
+- `sw.js` cache `miale-shell-v19`.
+- **Open:** P2 onward. Not tested on a real phone or with sound.
+
 ## 2026-12-14: Signature redesign, P0 groundwork (REDESIGN-PLAN.md)
 No visible change in Classic except two bug fixes (below). Nothing about sign-in, consent, safety features or the database was touched.
 - **Section registry** in `app.js`: the page is now an ordered list of named parts (`MT.parts()`), so Page layout can reorder, hide and swap variants later. Slots take an optional id (`MT.slot(name, fn, order, id)`); `MT.sectionMeta`, `MT.renderer`, `MT.resolveOrder`, `MT.fillList`. Classic `#main` HTML is byte-identical in the default order (checked by `node tools/shoot.js --check-classic`).

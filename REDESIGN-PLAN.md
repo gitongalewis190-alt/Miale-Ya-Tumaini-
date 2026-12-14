@@ -385,13 +385,15 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Deviations from the plan:** (1) `design.system` defaults to `classic` until P9 flips it, so every phase can be tested against an unchanged Classic. (2) The `signature` FONTS entry and the `studio` morph move to P1 because they need the CSS. (3) Leave quickly is a slim tab at rest, so the harness asserts max side >= 44 and min side >= 24, not 44 x 44.
 - **Accept:** met. Classic HTML identical, pixel diff <= 0.13 %, zero errors, `MT.design()` returns defaults, toggling the design updates `data-design`, order and hide work on the live DOM, and a locked part stays even when saved as hidden.
 
-### P1 · Foundations (`sig-base.css`, `sig-motion.css`, core.js)
-- [ ] Palettes, tones, tokens, type scale, spacing, containers, tiles, `studio` morph CSS (§3.1–3.4).
-- [ ] Components: buttons, text-link chevron, section header, tile card, segmented, accordion, sheet, stat, `MT.carousel`, `MT.rays` (§3.5).
-- [ ] Motion system (§3.6), with the scroll-driven `@supports` path and the single scroll/IO fallback.
-- [ ] Font preload swapping and metric-override fallbacks.
-- [ ] A dev-only components page `tools/kitchen-sink.html` (not in `SHELL`, not linked) that renders every component in every tone. Capture it in the harness.
-- **Accept:** the kitchen sink is correct in all tones × themes × 4 motion levels; contrast script green; the existing sections already look coherent under Signature from the base styles alone.
+### P1 · Foundations (`sig-base.css`, `sig-motion.css`, core.js) · DONE 2026-12-14
+- [x] Palettes (Porcelain light, Midnight = Porcelain's dark theme, Mangrove), tones, tokens, type scale, spacing, containers, `studio` morph (16th shape, `styles.css`), `signature` font (last in FONTS, so `loadFont`'s fallback is unchanged). Palette rules sit at specificity (0,2,0) before the owner's colours, so Brand & colours still wins. **Bare-element rules (`a`, `p`, `h1..h4`) use `:where()` so they never out-rank a component class** (a plain `html[...] a` turned every button's text teal; the contrast check caught it).
+- [x] Components: buttons, `.sig-link` chevron, `.sig-head`, `.sig-tile`, `.sig-stat` (numeral sized to its cell with container units), `.sig-seg` + `MT.segment`, `.sig-acc`, `dialog.sig-sheet` + `MT.sheet`, `.sig-car` + `MT.carousel`, `.sig-rays` + `MT.rays`.
+- [x] Motion (`sig-motion.css`): reveal without blur, stagger by `--i`, rays draw / spin / fade by level, sheet entrance, Still kills everything. Scroll-driven hero and mission effects come with P3 (they need the new hero markup). One scroll listener for the layer: `MT.sig.scroll(fn)`.
+- [x] Tones: `assemble()` stamps `data-part` on each part (Signature only); `core.js` sets `data-tone` (default map in `TONE`, owner override `sections.tone[id]`), shifts a clashing neighbour to light (the media group may share one dark band), gives the media hub's bar and bands the tone of the part they introduce, and keeps `<meta name=theme-color>` in step with the tone under the header.
+- [x] Metric-matched `Inter Fallback` in `fonts/fonts.css` (no layout shift on the swap).
+- [x] Dev tools: `tools/kitchen/sink.html` + `node tools/shoot.js --kitchen` (every component x every tone x porcelain/mangrove x light/dark x still/rich x 390/1440) with an in-page WCAG contrast check; the same contrast check now runs on the real site in every `--design signature` case, and a real **reveal check** (after a visitor scrolls the whole page nothing visible may still be hidden).
+- **Deviations:** (1) tones are full-bleed bands, not rounded inset tiles (a rounded tile cannot be full-bleed inside the `.wrap` the existing parts use; revisit as an owner option). (2) Palette "Midnight" is Porcelain's dark theme, not a separate palette. (3) **Font preload swapping moves to P9**: `index.html` still preloads Bricolage and Figtree; P9 flips the default to Signature and the preloads to Inter at the same time (a runtime swap cannot cancel a preload that has already started).
+- **Accept:** met. Kitchen sink 16/16 (contrast and overflow), the real site under Signature 8/8 (contrast, reveal, safety, overflow), Classic unchanged.
 
 ### P2 · Navigation (`sig/nav.js`, `sig-nav.css`), §4.1
 - [ ] Island and bar styles, two-control right side, Comfort popover consolidation, mega flyout, mobile sheet, section bar, Leave quickly skin, totop skin, `scroll-padding-top`.

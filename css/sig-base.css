@@ -1,2 +1,233 @@
 /* Miale ya Tumaini · css/sig-base.css
-   Signature design system. Every rule starts with html[data-design=signature]. See REDESIGN-PLAN.md sections 2.5 and 3. */
+   Signature design system: tokens, palettes, type, spacing, tones and components. Read REDESIGN-PLAN.md sections 2.5 and 3.
+   Rules: every rule starts with html[data-design=signature] (Classic is never touched); solid colours only (no gradients on brand surfaces);
+   existing token names are kept so palettes, owner colours, dark mode, high contrast and the shape styles keep working. */
+
+/* ============ 1 · PALETTES ============
+   Specificity is deliberate. Light tokens sit at (0,2,0) and come BEFORE the owner's custom colours (#dyn, appended later at (0,2,0)), so Brand & colours still wins.
+   "Midnight" is Porcelain's dark theme. Mangrove keeps the Classic tokens and only adds the Signature extras. */
+:root:where([data-design=signature]) {
+  --sig-dark: #0B0B0C; --sig-on-dark: #F5F5F7; --sig-muted-on-dark: #A1A1A6; --sig-line-on-dark: #3A3A3C;
+  --sig-blue-on-dark: #4FB8BD; --sig-blue-ink-on-dark: #03221F; --sig-card-on-dark: #1C1C1E;
+  --sig-r-tile: 28px; --dens: 1; --sig-nav-h: 56px; --sig-bar-h: 0px;
+  --w-text: 980px; --w-wide: 1280px; --sig-gut: clamp(20px, 5vw, 64px);
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px; --s10: 128px; --s11: 160px;
+  --sig-ease: cubic-bezier(.16, 1, .3, 1);
+}
+:root:where([data-design=signature])[data-palette=porcelain] {
+  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F5F5F7; --ink: #1D1D1F; --muted: #6E6E73; --line: #D2D2D7; --line-strong: #AEAEB2;
+  --blue: #0B6B6F; --blue-ink: #FFFFFF; --accent: #E0A526; --accent-ink: #2A1500; --brown: #A8402C; --sun: #F6E2B0;
+  --shadow: rgba(0, 0, 0, .12); --focus: #0B6B6F; color-scheme: light;
+}
+:root:where([data-design=signature])[data-palette=porcelain][data-theme=dark] {
+  --bg: #000000; --surface: #161617; --surface-2: #1D1D1F; --ink: #F5F5F7; --muted: #A1A1A6; --line: #424245; --line-strong: #6E6E73;
+  --blue: #4FB8BD; --blue-ink: #03221F; --accent: #F0B93A; --accent-ink: #2A1500; --brown: #E27A62; --sun: #3A2E17;
+  --shadow: rgba(0, 0, 0, .6); --focus: #4FB8BD; --sig-dark: #1A1A1C; --sig-card-on-dark: #2C2C2E; color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where([data-design=signature])[data-palette=porcelain]:not([data-theme=light]):not([data-theme=dark]) {
+    --bg: #000000; --surface: #161617; --surface-2: #1D1D1F; --ink: #F5F5F7; --muted: #A1A1A6; --line: #424245; --line-strong: #6E6E73;
+    --blue: #4FB8BD; --blue-ink: #03221F; --accent: #F0B93A; --accent-ink: #2A1500; --brown: #E27A62; --sun: #3A2E17;
+    --shadow: rgba(0, 0, 0, .6); --focus: #4FB8BD; --sig-dark: #1A1A1C; --sig-card-on-dark: #2C2C2E; color-scheme: dark;
+  }
+}
+:root:where([data-design=signature])[data-palette=mangrove] { --sig-dark: #14201F; --focus: #0B6B6F; }
+:root:where([data-design=signature])[data-palette=mangrove][data-theme=dark] { --focus: #4FB8BD; }
+html[data-design=signature][data-density=airy] { --dens: 1.2; }
+html[data-design=signature][data-density=compact] { --dens: .8; }
+
+/* ============ 2 · TYPE ============ */
+html[data-design=signature] {
+  --t-xl: clamp(2.75rem, 1.2rem + 6.2vw, 6.5rem);
+  --t-l: clamp(2.25rem, 1.4rem + 3.6vw, 4.5rem);
+  --t-m: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  --t-eyebrow: clamp(1.0625rem, 1rem + .3vw, 1.25rem);
+  --t-title: 1.375rem;
+  --t-lead: clamp(1.125rem, 1rem + .5vw, 1.375rem);
+  --t-body: 1.0625rem;
+  --t-small: .875rem;
+  --t-stat: clamp(3rem, 2rem + 5vw, 6rem);
+  scroll-padding-top: calc(var(--sig-nav-h) + var(--sig-bar-h) + 24px);
+  text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+}
+html[data-design=signature] body { font-size: var(--t-body); line-height: 1.6; font-weight: 400; }
+html[data-design=signature] body::before { display: none; }           /* no paper texture */
+/* bare elements use :where() so they never out-rank a component class */
+:where(html[data-design=signature]) :is(h1, h2, h3, h4) { font-family: var(--fd); overflow-wrap: break-word; text-wrap: balance; }
+:where(html[data-design=signature]) h1 { font-size: var(--t-xl); line-height: 1.02; letter-spacing: -.045em; font-weight: var(--fwh, 700); margin-bottom: .4em; }
+:where(html[data-design=signature]) h2, html[data-design=signature] .title { font-size: var(--t-l); line-height: 1.05; letter-spacing: -.035em; font-weight: var(--fwh, 700); margin-bottom: .35em; }
+:where(html[data-design=signature]) h3 { font-size: var(--t-title); line-height: 1.2; letter-spacing: -.015em; font-weight: 650; margin-bottom: .4em; }
+:where(html[data-design=signature]) p { text-wrap: pretty; }
+html[data-design=signature] .lead, html[data-design=signature] .intro { font-size: var(--t-lead); line-height: 1.5; letter-spacing: -.005em; font-weight: 450; color: var(--muted); max-width: 40ch; opacity: 1; }
+html[data-design=signature] .intro { margin-bottom: var(--s8); }
+/* The Classic hero is two columns, so its h1 is sized to the column until the Signature hero (P3) replaces it */
+html[data-design=signature] .hero h1 { font-size: clamp(2.75rem, 1rem + 4.4vw, 5.25rem); max-width: 12ch; }
+html[data-design=signature] .eyebrow { display: block; font-size: var(--t-eyebrow); line-height: 1.3; letter-spacing: -.01em; font-weight: 600; color: var(--blue); text-transform: none; margin-bottom: var(--s3); }
+html[data-design=signature] .eyebrow::before { display: none; }
+:where(html[data-design=signature]) small, html[data-design=signature] .small { font-size: var(--t-small); line-height: 1.45; font-weight: 500; }
+html[data-design=signature] .muted { color: var(--muted); }
+:where(html[data-design=signature]) a { color: var(--blue); text-underline-offset: 3px; }
+html[data-design=signature] :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 8px; }
+html[data-design=signature] .sig-em { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; letter-spacing: -.01em; color: var(--blue); }
+html[data-design=signature][data-accents=off] .sig-em { font-family: inherit; font-weight: inherit; letter-spacing: inherit; color: inherit; }
+html[data-design=signature] .fig, html[data-design=signature] .sig-stat-n { font-size: var(--t-stat); line-height: 1; letter-spacing: -.04em; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* ============ 3 · LAYOUT ============ */
+html[data-design=signature] .wrap { max-width: var(--w-wide); padding-inline: var(--sig-gut); }
+html[data-design=signature] .sec { padding-block: calc(clamp(80px, 11vw, 160px) * var(--dens)); }
+html[data-design=signature] .sec > .title, html[data-design=signature] .sec > .intro { text-align: center; margin-inline: auto; }
+html[data-design=signature] .sig-text { max-width: var(--w-text); margin-inline: auto; }
+html[data-design=signature] .grid { gap: var(--s5); }
+
+/* Section header: eyebrow, title, lead, links. Centred by default; add .left to align left. */
+html[data-design=signature] .sig-head { display: grid; justify-items: center; text-align: center; margin: 0 auto var(--s8); max-width: var(--w-text); }
+html[data-design=signature] .sig-head.left { justify-items: start; text-align: left; margin-inline: 0; }
+html[data-design=signature] .sig-head .eyebrow { margin-bottom: var(--s3); }
+html[data-design=signature] .sig-head h2 { margin-bottom: var(--s5); }
+html[data-design=signature] .sig-head .lead { margin: 0; }
+html[data-design=signature] .sig-head .sig-links { margin-top: var(--s5); display: flex; flex-wrap: wrap; gap: var(--s3) var(--s6); justify-content: center; }
+html[data-design=signature] .sig-head.left .sig-links { justify-content: flex-start; }
+
+/* ============ 4 · TONES: the stacked-tile rhythm ============
+   data-tone is set by core.js on every top-level part. Each tone resets the tokens locally, so components inside need no changes.
+   The band is painted with a spread shadow clipped to the part's own height: full width, no horizontal scroll, no extra wrapper. */
+html[data-design=signature] [data-tone] { --tone-bg: var(--bg); position: relative; background-color: var(--tone-bg); color: var(--ink); box-shadow: 0 0 0 100vmax var(--tone-bg); clip-path: inset(0 -100vmax); }
+html[data-design=signature] [data-tone=tint] { --tone-bg: var(--surface-2); --surface: var(--bg); --m-bg: var(--surface); }
+html[data-design=signature] [data-tone=dark] {
+  --tone-bg: var(--sig-dark); --bg: var(--sig-dark); --ink: var(--sig-on-dark); --muted: var(--sig-muted-on-dark); --line: var(--sig-line-on-dark); --line-strong: #636366;
+  --surface: var(--sig-card-on-dark); --surface-2: color-mix(in srgb, #fff 9%, var(--sig-card-on-dark)); --m-bg: var(--sig-card-on-dark); --blue: var(--sig-blue-on-dark); --blue-ink: var(--sig-blue-ink-on-dark); --focus: var(--sig-blue-on-dark); color-scheme: dark;
+}
+html[data-design=signature] [data-tone=brand] {
+  --tone-bg: var(--blue); --bg: var(--blue); --ink: var(--blue-ink); --muted: color-mix(in srgb, var(--blue-ink) 94%, var(--blue)); --line: color-mix(in srgb, var(--blue-ink) 30%, var(--blue));
+  --line-strong: color-mix(in srgb, var(--blue-ink) 55%, var(--blue)); --surface: color-mix(in srgb, var(--blue-ink) 8%, var(--blue)); --surface-2: color-mix(in srgb, var(--blue-ink) 12%, var(--blue)); --m-bg: var(--surface); --focus: var(--blue-ink);
+}
+html[data-design=signature] [data-tone=brand] a:not(.btn), html[data-design=signature] [data-tone=brand] .eyebrow, html[data-design=signature] [data-tone=brand] .sig-em { color: var(--blue-ink); }
+html[data-design=signature] [data-tone=brand] .btn-b { background: var(--blue-ink); color: var(--blue); }
+html[data-design=signature] [data-tone=brand] .btn-s { color: var(--blue-ink); border-color: var(--blue-ink); }
+html[data-design=signature] [data-tone=brand] .btn-s:hover { background: var(--blue-ink); color: var(--blue); }
+html[data-design=signature] [data-tone=dark] .btn-b { background: var(--blue); color: var(--blue-ink); }
+
+/* ============ 5 · SURFACES ============ */
+html[data-design=signature] .card, html[data-design=signature] .item, html[data-design=signature] .panel, html[data-design=signature] .slot, html[data-design=signature] .dlg, html[data-design=signature] .stat, html[data-design=signature] .tcard {
+  padding: clamp(24px, 3vw, 40px); backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+html[data-design=signature] .card.lift:hover { transform: none; }
+html[data-design=signature] .card.click:active { scale: calc(1 - .015 * var(--mo, 1)); }
+html[data-design=signature] .frame.empty { background: var(--surface-2); }
+html[data-design=signature] .frame.empty::after { display: none; }
+html[data-design=signature] .frame-fallback { color: var(--muted); }
+
+/* ============ 6 · COMPONENTS ============ */
+/* Buttons: primary (blue), give (gold, .btn-p), secondary (outline, .btn-s), text link with chevron (.sig-link) */
+html[data-design=signature] .btn {
+  min-height: 48px; padding: 0 24px; font-size: var(--t-body); font-weight: 600; letter-spacing: -.01em; line-height: 1;
+  border-radius: var(--m-btn-r); box-shadow: none;
+  transition: transform .28s var(--sig-ease), background-color .2s, color .2s, border-color .2s, filter .2s;
+}
+html[data-design=signature] .btn:hover { transform: none; filter: brightness(.94); }
+html[data-design=signature] .btn:active { scale: calc(1 - .03 * var(--mo, 1)); filter: brightness(.9); }
+html[data-design=signature] .btn-s { border: 1.5px solid currentColor; background: transparent; }
+html[data-design=signature] .btn-s:hover { filter: none; background: var(--blue); color: var(--blue-ink); border-color: var(--blue); }
+html[data-design=signature] .btn-sm { min-height: 44px; padding: 0 20px; font-size: .9375rem; }
+html[data-design=signature] .sig-link { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: var(--t-body); font-weight: 500; letter-spacing: -.01em; color: var(--blue); text-decoration: none; }
+html[data-design=signature] .sig-link::after { content: ""; width: .5em; height: .5em; border-top: 2px solid currentColor; border-right: 2px solid currentColor; transform: rotate(45deg) translate(0, 0); transition: transform .28s var(--sig-ease); margin-left: 2px; }
+html[data-design=signature] .sig-link:hover { text-decoration: underline; }
+html[data-design=signature] .sig-link:hover::after { transform: rotate(45deg) translate(calc(3px * var(--mo, 1)), calc(-3px * var(--mo, 1))); }
+
+/* Tile card: media on top in a fixed-ratio box (no layout shift), text below */
+html[data-design=signature] .sig-tile { position: relative; display: grid; align-content: start; overflow: hidden; background: var(--m-bg); border: var(--m-bd); border-radius: var(--sig-r-tile); color: var(--ink); text-decoration: none; }
+html[data-design=signature] .sig-tile-media { aspect-ratio: var(--ratio, 4 / 5); background: var(--surface-2); overflow: hidden; display: grid; place-items: center; }
+html[data-design=signature] .sig-tile-media img { width: 100%; height: 100%; object-fit: cover; transform-origin: var(--fx, 50%) var(--fy, 50%); transform: scale(var(--fz, 1)); transition: transform .9s var(--sig-ease); }
+html[data-design=signature] .sig-tile:hover .sig-tile-media img { transform: scale(calc(var(--fz, 1) * (1 + .03 * var(--mo, 1)))); }
+html[data-design=signature] .sig-tile-body { padding: clamp(20px, 2.4vw, 32px); display: grid; gap: var(--s2); background: var(--surface); }
+html[data-design=signature] .sig-tile-body h3 { margin: 0; }
+html[data-design=signature] .sig-tile-body p { margin: 0; color: var(--muted); }
+
+/* Stat: the numeral is in the markup; the count-up only enhances it */
+html[data-design=signature] .sig-stat { display: grid; gap: var(--s2); align-content: start; }
+@supports (container-type: inline-size) {
+  html[data-design=signature] .sig-stat { container-type: inline-size; }
+  html[data-design=signature] .sig-stat-n { font-size: min(var(--t-stat), 19cqi); }       /* the numeral never outgrows its cell */
+}
+html[data-design=signature] .sig-stat-l { margin: 0; color: var(--muted); font-size: var(--t-body); font-weight: 500; }
+html[data-design=signature] .sig-stat-s { margin: 0; color: var(--muted); font-size: var(--t-small); }
+
+/* Segmented control (radio group with a sliding thumb; MT.segment(el) sets --seg-x and --seg-w) */
+html[data-design=signature] .sig-seg { position: relative; display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); isolation: isolate; max-width: 100%; }
+html[data-design=signature] .sig-seg::before { content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 0; width: var(--seg-w, 0); transform: translateX(var(--seg-x, 4px)); border-radius: 999px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); transition: transform .28s var(--sig-ease), width .28s var(--sig-ease); }
+html[data-design=signature] .sig-seg label { position: relative; display: grid; place-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px; font-size: .9375rem; font-weight: 600; color: color-mix(in srgb, var(--ink) 70%, var(--bg)); cursor: pointer; white-space: nowrap; }
+html[data-design=signature] .sig-seg input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+html[data-design=signature] .sig-seg label:has(input:checked) { color: var(--ink); }
+html[data-design=signature] .sig-seg label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+html[data-design=signature] [data-tone=dark] .sig-seg::before, html[data-design=signature] [data-tone=dark] .sig-seg[data-ready=no] label:has(input:checked) { background: color-mix(in srgb, var(--ink) 18%, var(--bg)); }
+html[data-design=signature] [data-tone=brand] .sig-seg::before, html[data-design=signature] [data-tone=brand] .sig-seg[data-ready=no] label:has(input:checked) { background: var(--blue-ink); }
+html[data-design=signature] [data-tone=brand] .sig-seg label { color: color-mix(in srgb, var(--ink) 94%, var(--bg)); }
+html[data-design=signature] [data-tone=brand] .sig-seg label:has(input:checked) { color: var(--blue); }
+html[data-design=signature] .sig-seg[data-ready=no]::before { display: none; }
+html[data-design=signature] .sig-seg[data-ready=no] label:has(input:checked) { background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+
+/* Accordion: native details, full-width rows, a plus that turns into a cross */
+html[data-design=signature] .sig-acc { max-width: var(--w-text); margin-inline: auto; border-top: 1px solid var(--line); }
+html[data-design=signature] .sig-acc details { border-bottom: 1px solid var(--line); }
+html[data-design=signature] .sig-acc summary { display: flex; align-items: center; justify-content: space-between; gap: var(--s5); min-height: 64px; padding: var(--s4) 0; font: 600 var(--t-lead)/1.3 var(--fd); letter-spacing: -.015em; cursor: pointer; list-style: none; }
+html[data-design=signature] .sig-acc summary::-webkit-details-marker { display: none; }
+html[data-design=signature] .sig-acc summary::after { content: "+"; flex: none; width: 32px; height: 32px; display: grid; place-items: center; font: 300 1.75rem/1 var(--fb); color: var(--muted); transition: transform .28s var(--sig-ease); }
+html[data-design=signature] .sig-acc details[open] summary::after { transform: rotate(45deg); }
+html[data-design=signature] .sig-acc details > :not(summary) { margin: 0; padding: 0 0 var(--s5); color: var(--muted); max-width: 66ch; }
+@supports (interpolate-size: allow-keywords) {
+  html[data-design=signature] .sig-acc { interpolate-size: allow-keywords; }
+  html[data-design=signature] .sig-acc details::details-content { block-size: 0; overflow: clip; transition: block-size .35s var(--sig-ease), content-visibility .35s allow-discrete; }
+  html[data-design=signature] .sig-acc details[open]::details-content { block-size: auto; }
+}
+
+/* Sheet: bottom sheet under 768px, centred modal above. MT.sheet(dialog) adds swipe-down to close. */
+html[data-design=signature] dialog.sig-sheet { border: 0; padding: 0; background: var(--surface); color: var(--ink); max-width: none; max-height: none; overflow: auto; overscroll-behavior: contain; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .25); }
+html[data-design=signature] dialog.sig-sheet::backdrop { background: rgba(0, 0, 0, .4); }
+html[data-design=signature] dialog.sig-sheet .sig-grab { display: block; width: 40px; height: 5px; margin: 10px auto 0; border-radius: 3px; background: var(--line-strong); touch-action: none; cursor: grab; }
+@media (max-width: 767px) {
+  html[data-design=signature] dialog.sig-sheet { position: fixed; inset: auto 0 0 0; margin: 0; width: 100%; max-height: 92svh; border-radius: 28px 28px 0 0; }
+}
+@media (min-width: 768px) {
+  html[data-design=signature] dialog.sig-sheet { width: min(880px, calc(100vw - 48px)); max-height: min(90svh, 860px); border-radius: var(--sig-r-tile); }
+  html[data-design=signature] dialog.sig-sheet .sig-grab { display: none; }
+}
+
+/* Carousel: native scroll snap. MT.carousel(el) adds the buttons, roles and keyboard. */
+html[data-design=signature] .sig-car { position: relative; }
+html[data-design=signature] .sig-car-track { display: flex; gap: var(--s5); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--sig-gut); padding-inline: var(--sig-gut); padding-block: 4px var(--s5); scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+html[data-design=signature] .sig-car-track::-webkit-scrollbar { display: none; }
+html[data-design=signature] .sig-car-track:focus-visible { outline-offset: -3px; }
+html[data-design=signature] .sig-car-slide { flex: 0 0 var(--slide-w, min(82vw, 340px)); scroll-snap-align: start; min-width: 0; }
+html[data-design=signature] .sig-car-nav { display: flex; justify-content: flex-end; gap: var(--s3); padding-inline: var(--sig-gut); margin-top: var(--s3); }
+html[data-design=signature] .sig-car-btn { width: 44px; height: 44px; border: 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 9%, var(--bg)); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background-color .2s, opacity .2s, scale .2s; }
+html[data-design=signature] .sig-car-btn:hover:not(:disabled) { background: color-mix(in srgb, var(--ink) 16%, var(--bg)); }
+html[data-design=signature] .sig-car-btn:active:not(:disabled) { scale: calc(1 - .06 * var(--mo, 1)); }
+html[data-design=signature] .sig-car-btn:disabled { opacity: .35; cursor: default; }
+html[data-design=signature] .sig-car-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-design=signature] .sig-car-dots { display: flex; gap: 8px; justify-content: center; margin-top: var(--s3); }
+html[data-design=signature] .sig-car-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+html[data-design=signature] .sig-car-dots i.on { background: var(--ink); }
+
+/* Rays: the brand motif (MT.rays). Thin flat strokes from a point; quiet behind text. */
+html[data-design=signature] .sig-rays { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--blue); opacity: var(--rays-o, .14); pointer-events: none; z-index: 0; overflow: visible; }
+html[data-design=signature] .sig-rays.rc-gold { color: var(--accent); }
+html[data-design=signature] .sig-rays.rc-ink { color: var(--ink); }
+html[data-design=signature] .sig-rays line { stroke: currentColor; stroke-width: 1.25; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+html[data-design=signature][data-rays=off] .sig-rays { display: none; }
+
+/* Chips and small helpers */
+html[data-design=signature] .chip { display: inline-flex; align-items: center; align-self: center; min-height: 28px; background: color-mix(in srgb, var(--ink) 8%, var(--bg)); color: var(--ink); font-size: var(--t-small); padding: 4px 12px; }
+html[data-design=signature] .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Classic parts that the Signature renderers (P3 to P7) will replace. Until then they must stay readable on every tone. */
+html[data-design=signature] .nx { display: none; }                                         /* the "Next: ..." hints are Classic only */
+html[data-design=signature] .band { background: transparent; color: var(--ink); border-radius: 0; margin-inline: 0; }
+html[data-design=signature] .band .title { color: var(--ink); }
+html[data-design=signature] .band .intro { color: var(--muted); opacity: 1; }
+html[data-design=signature] .fig-grid .card { background: var(--surface); border: 0; color: var(--ink); }
+html[data-design=signature] .fig { color: var(--ink); }
+html[data-design=signature] .fig-label { color: var(--muted); opacity: 1; }
+html[data-design=signature] .fig-label .fig-src { color: var(--muted); }
+
+/* Safety: the Leave quickly tab, the help lines and the Privacy text never take a tone that hides them */
+html[data-design=signature] #qexit { z-index: 400; }

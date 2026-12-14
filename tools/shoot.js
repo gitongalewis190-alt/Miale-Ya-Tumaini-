@@ -60,6 +60,31 @@ const CHECK = (opts) => {
   return out;
 };
 
+/* ---------- contrast, run inside the page against every [data-tone] part: WCAG ratios, 4.5 for text (3 for display sizes) ---------- */
+const CONTRAST = () => {
+  const parse = c => { let m = c.match(/rgba?\(([^)]+)\)/); if (m) { const p = m[1].split(/[ ,\/]+/).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; } m = c.match(/color\(srgb ([^)]+)\)/); if (m) { const p = m[1].split(/[ \/]+/).map(Number); return [p[0] * 255, p[1] * 255, p[2] * 255, p[3] === undefined ? 1 : p[3]]; } return null; };
+  const lum = ([r, g, b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const ratio = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + .05) / (Math.min(la, lb) + .05); };
+  const bgOf = el => { const layers = []; for (let e = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } } let out = [255, 255, 255]; for (let i = layers.length - 1; i >= 0; i--) { const c = layers[i]; out = out.map((v, k) => c[k] * c[3] + v * (1 - c[3])); } return out; };
+  const fgOf = (el, bg) => { const c = parse(getComputedStyle(el).color); return c[3] < 1 ? c.slice(0, 3).map((v, k) => v * c[3] + bg[k] * (1 - c[3])) : c.slice(0, 3); };
+  const bad = [], seen = new Set();
+  document.querySelectorAll('[data-tone]').forEach(sec => {
+    const tone = sec.dataset.tone;
+    sec.querySelectorAll('h1, h2, h3, .eyebrow, .lead, .intro, .mission, .title, .fig, .fig-label, .num, .sig-link, .btn, .chip, .muted, .card p, .land-tile b, .land-tile span, .faq summary, .sig-stat-n, .sig-stat-l, .sig-stat-s, .sig-acc summary, .sig-acc p, .sig-seg label, .field label, .in, .sig-tile-body p, .clink').forEach(el => {
+      if (!el.offsetParent && el.tagName !== 'BODY') return;
+      const seg = el.matches('.sig-seg label:has(input:checked)') && el.closest('.sig-seg');         /* the thumb is a pseudo-element: check the checked label against it */
+      const thumb = seg && seg.dataset.ready === 'yes' ? parse(getComputedStyle(seg, '::before').backgroundColor) : null;
+      const bg = thumb ? thumb.slice(0, 3) : bgOf(el), fg = fgOf(el, bg), px = parseFloat(getComputedStyle(el).fontSize), w = +getComputedStyle(el).fontWeight, large = px >= 24 || (px >= 18.66 && w >= 700);
+      const need = large ? 3 : 4.5, r = ratio(fg, bg);
+      if (r < need) { const key = tone + (el.className || el.tagName); if (!seen.has(key)) { seen.add(key); bad.push(tone + ' ' + (el.className || el.tagName) + ' "' + el.textContent.trim().slice(0, 18) + '" ' + r.toFixed(2) + ':1 < ' + need); } }
+      if (el.matches('.btn-s')) { const b = parse(getComputedStyle(el).borderTopColor), rb = ratio(b.slice(0, 3), bg); if (rb < 3) bad.push(tone + ' outline button border ' + rb.toFixed(2) + ':1 < 3'); }
+    });
+    const fc = parse(getComputedStyle(sec).getPropertyValue('--focus').trim() ? (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(sec).getPropertyValue('--focus'); sec.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })() : 'rgb(0,0,0)');
+    if (fc && ratio(fc.slice(0, 3), bgOf(sec)) < 3) bad.push(tone + ' focus ring ' + ratio(fc.slice(0, 3), bgOf(sec)).toFixed(2) + ':1 < 3');
+  });
+  return bad;
+};
+
 /* ---------- helpers ---------- */
 let server;
 async function up() { server = spawn('node', [path.join(__dirname, 'serve.js'), String(PORT)], { stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900)); }
@@ -70,11 +95,11 @@ async function ctx(b, c) {
     try {
       if (!sessionStorage.getItem('mt-seeded-init')) { sessionStorage.setItem('mt-seeded-init', '1'); }
       let s = {}; try { s = JSON.parse(localStorage.getItem('mt-s') || '{}') || {}; } catch (e) {}
-      s.look = Object.assign({}, s.look || {}, { motion: c.motion }); if (design) s.look.design = Object.assign({}, s.look.design || {}, { system: design });
+      s.look = Object.assign({}, s.look || {}, { motion: c.motion }); if (design || c.palette) s.look.design = Object.assign({}, s.look.design || {}, design ? { system: design } : {}, c.palette ? { palette: c.palette } : {});
       localStorage.setItem('mt-s', JSON.stringify(s)); localStorage.setItem('mt-theme', c.theme); localStorage.setItem('mt-lang', c.lang);
       localStorage.setItem('mt-welcomed', '1'); localStorage.setItem('mt-motion-asked', '1');
     } catch (e) {}
-  }, { c, design: DESIGN === 'classic' ? 'classic' : DESIGN === 'signature' ? 'signature' : '' });
+  }, { c, design: c.kitchen ? 'signature' : DESIGN === 'classic' ? 'classic' : DESIGN === 'signature' ? 'signature' : '' });
   return x;
 }
 async function open(b, c) {
@@ -91,15 +116,22 @@ async function open(b, c) {
   await p.evaluate(() => new Promise(res => { let t = setTimeout(done, 400); const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(done, 400); }); mo.observe(document.body, { childList: true, subtree: true }); setTimeout(done, 5000); function done() { mo.disconnect(); res(); } }));
   await p.waitForTimeout(c.motion === 'off' ? 100 : 1200);
   /* reveal everything so a full-page capture is honest (scroll through, as a visitor would) */
-  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 450) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } scrollTo(0, 0); });
-  await p.waitForTimeout(600);
+  await p.evaluate(async () => { const go = y => scrollTo({ top: y, behavior: 'instant' });   /* the page is smooth-scrolling; a visitor's wheel is not */
+    for (let y = 0; y < document.body.scrollHeight; y += 300) { go(y); await new Promise(r => setTimeout(r, 90)); } go(document.body.scrollHeight); await new Promise(r => setTimeout(r, 300)); go(0); });
+  await p.waitForTimeout(500);
+  /* a real check of the reveal system: after a visitor has scrolled the whole page, nothing visible may still be waiting to appear */
+  const stuck = await p.evaluate(() => [...document.querySelectorAll('.reveal:not(.shown)')].filter(e => e.offsetParent).map(e => (e.id || e.className).toString().slice(0, 30)));
+  if (stuck.length && c.motion !== 'off') errs.push('reveal never fired for ' + stuck.length + ' elements: ' + stuck.slice(0, 3).join(' | '));
+  await p.evaluate(() => document.querySelectorAll('.reveal').forEach(e => e.classList.add('shown')));   /* so the screenshot shows layout, whatever happened above */
+  await p.waitForTimeout(900);
   return { x, p, errs, secret };
 }
 const name = c => [c.w, c.theme, c.motion, c.lang, c.photos].join('x');
 
 async function runCase(b, c, results) {
   const { x, p, errs, secret } = await open(b, c);
-  const fails = errs.slice().concat(await p.evaluate(CHECK, { secret, secretBlob: c.photos === 'seed' }));
+  const sigOn = await p.evaluate(() => document.documentElement.dataset.design === 'signature');
+  const fails = errs.slice().concat(await p.evaluate(CHECK, { secret, secretBlob: c.photos === 'seed' }), sigOn ? (await p.evaluate(CONTRAST)).map(x => 'contrast: ' + x) : []);
   if (fails.length) fails.push('state: ' + JSON.stringify(await p.evaluate(() => ({ main: document.querySelector('#main').children.length, sections: [...document.querySelectorAll('#main > section')].map(s => s.id).join(','), qexit: !!document.getElementById('qexit'), ready: document.readyState, hash: location.hash }))));
   const f = path.join(OUT, name(c));
   await p.screenshot({ path: f + '-top.png' });
@@ -120,11 +152,29 @@ async function classicState(b, w) {
 }
 const diffPct = (a, b2) => { const r = spawnSync('python3', ['-I', '-c', 'import sys\nfrom PIL import Image, ImageChops\na=Image.open(sys.argv[1]).convert("RGB");b=Image.open(sys.argv[2]).convert("RGB")\nif a.size!=b.size: print(100.0)\nelse:\n  d=ImageChops.difference(a,b).convert("L").point(lambda v:255 if v>8 else 0);print(100.0*sum(d.histogram()[255:])/(a.size[0]*a.size[1]))', a, b2]); return parseFloat(r.stdout.toString()); };
 
+/* Kitchen sink: every Signature component in every tone, in the real page (real CSS and JS), for each theme x palette x motion x width */
+async function runKitchen(b, results) {
+  const frag = fs.readFileSync(path.join(__dirname, 'kitchen', 'sink.html'), 'utf8');
+  for (const palette of ['porcelain', 'mangrove']) for (const theme of ['light', 'dark']) for (const motion of ['off', 'rich']) for (const w of [390, 1440]) {
+    const c = { w, theme, motion, lang: 'en', photos: 'none', palette, kitchen: true }, x = await ctx(b, c), p = await x.newPage(), errs = [];
+    p.on('pageerror', e => errs.push('pageerror: ' + e.message));
+    await p.goto(BASE + '?design=signature'); await p.waitForFunction(() => window.MT && MT.carousel && document.getElementById('qexit'), null, { timeout: 15000 });
+    await p.evaluate(h => { document.getElementById('main').innerHTML = h; document.querySelectorAll('.sig-seg').forEach(MT.segment); document.querySelectorAll('[data-car]').forEach(e => MT.carousel(e, { label: 'Demo' })); document.querySelectorAll('[data-tone]').forEach(s => { if (s.dataset.tone === 'tint' || s.dataset.tone === 'brand') MT.rays(s, { from: [50, 0], arc: [25, 155] }); }); MT.sheet(document.getElementById('k-sheet')); }, frag);
+    await p.waitForTimeout(400);
+    const bad = errs.concat(await p.evaluate(CONTRAST), await p.evaluate(() => { const o = []; const de = document.documentElement; if (de.scrollWidth > innerWidth + 1) o.push('horizontal scroll ' + de.scrollWidth + ' > ' + innerWidth); document.querySelectorAll('.sig-car-btn').forEach(b => { if (b.offsetParent && b.getBoundingClientRect().width < 44) o.push('carousel button < 44px'); }); return o; }));
+    const f = path.join(OUT, 'kitchen-' + [palette, theme, motion, w].join('x'));
+    await p.screenshot({ path: f + '.png', fullPage: true });
+    results.push({ c: f, fails: bad }); console.log((bad.length ? 'FAIL ' : 'ok   ') + 'kitchen ' + [palette, theme, motion, w].join(' ') + (bad.length ? '\n   - ' + bad.join('\n   - ') : ''));
+    await x.close();
+  }
+}
+
 (async () => {
   await up();
   const b = await chromium.launch(); const results = [];
   try {
-    if (arg('baseline', false)) {
+    if (arg('kitchen', false)) { await runKitchen(b, results); }
+    else if (arg('baseline', false)) {
       fs.mkdirSync(BASEDIR, { recursive: true });
       for (const w of [1440, 390]) { const s = await classicState(b, w); fs.writeFileSync(path.join(BASEDIR, 'classic-main-' + w + '.html'), s.html); fs.copyFileSync(s.shot, path.join(BASEDIR, 'classic-' + w + '.png')); console.log('baseline written for', w, s.html.length, 'chars'); }
     } else if (arg('check-classic', false)) {

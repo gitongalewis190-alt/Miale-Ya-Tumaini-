@@ -122,6 +122,11 @@ html {
   --m-sh: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--line), 2px 2px 0 var(--line-strong);
   --m-btn-r: 8px; --m-btn-sh: inset 1px 1px 0 #fff, inset -1px -1px 0 var(--line-strong), 1px 1px 0 var(--line-strong); --m-btn-bd: 1px solid var(--line-strong); --m-ibtn-r: 8px;
 }
+[data-morph=studio], .mp[data-morph=studio] {
+  --m-bg: var(--surface-2); --m-bd: 0; --m-r: 28px; --m-sh: none; --m-blur: none;
+  --m-btn-r: 999px; --m-btn-bd: 2px solid transparent; --m-btn-sh: none; --m-ibtn-r: 50%;
+  --m-hdr: color-mix(in srgb, var(--bg) 72%, transparent);
+}
 [data-morph=editorial], .mp[data-morph=editorial] {
   --m-bg: transparent; --m-bd: 0; --m-r: 0; --m-sh: none;
   --m-btn-r: 0; --m-btn-bd: 0; --m-btn-sh: none; --m-ibtn-r: 0;
