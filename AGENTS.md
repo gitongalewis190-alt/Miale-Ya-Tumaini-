@@ -61,3 +61,6 @@ A premium, calm website and admin for a Kenyan children's and family charity. Vi
 - Photos and Videos are one ordered part of the public page (`modules/v14.js`). The blog (`modules/blog.js`), ARTEN awareness and Feed ARTEN (`modules/arten-aware.js`, `admin-modules/arten-feed.js`), the AI hand-off (`admin-modules/aihand.js`), the guide and tour (`admin-modules/guide2.js`) and People (`admin-modules/people.js`) are modules; keep them that way.
 - Who made a change (`by`) is stripped from the public content row (`MT.publicCopy`); it is kept locally and, with People on, in the private `staff_activity` table. Never put a person's name, phone or email in `site_settings`.
 - The child-safety pattern in `modules/arten-public.js` (`SAFE`) was widened (beats, slaps, scared of ...). It returns help lines only. Widen, never narrow.
+
+## Current project (2026-12-14): Signature redesign
+The front end is being redesigned as "Signature" (Classic stays selectable until the owner signs off). The full plan, phases, design tokens, DOM contract and acceptance gates are in **REDESIGN-PLAN.md**. Follow it phase by phase and tick its checkboxes. These rules still win over the plan.
