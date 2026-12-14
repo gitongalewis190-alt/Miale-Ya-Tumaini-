@@ -1,2 +1,24 @@
 /* Miale ya Tumaini · css/sig-foot.css
-   Signature design system. Every rule starts with html[data-design=signature]. See REDESIGN-PLAN.md sections 2.5 and 3. */
+   Signature design system, P7: footer, notice, toasts, offline and maintenance, print. Every rule starts with html[data-design=signature]. */
+html[data-design=signature] .foot { background: var(--surface-2); border-top: 0; padding-block: clamp(48px, 7vw, 96px) var(--s6); }
+html[data-design=signature] .foot h4 { font: 600 var(--t-small) var(--fb); letter-spacing: 0; text-transform: none; color: var(--muted); }
+html[data-design=signature] .foot a { color: var(--ink); text-decoration: none; }
+html[data-design=signature] .foot a:hover { text-decoration: underline; }
+html[data-design=signature] .fbase { border-top: 1px solid var(--line); }
+html[data-design=signature] .fbase .linkbtn, html[data-design=signature] .fbase a { color: var(--muted); }
+html[data-design=signature] .sig-foot-help { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); padding: var(--s5) var(--s6); margin-bottom: var(--s7); border-radius: var(--sig-r-tile); background: var(--surface); box-shadow: var(--sig-e1); }
+html[data-design=signature] .sig-foot-help b { font: 650 1.0625rem var(--fd); }
+html[data-design=signature] .sig-foot-help a { display: inline-flex; gap: 8px; align-items: baseline; min-height: 44px; align-items: center; color: var(--ink); }
+html[data-design=signature] .sig-foot-help strong { color: #7E2A1A; font: 700 1.125rem var(--fd); font-variant-numeric: tabular-nums; }
+html[data-design=signature][data-theme=dark] .sig-foot-help strong { color: #F0A38F; }
+@media (prefers-color-scheme: dark) { html[data-design=signature]:not([data-theme=light]) .sig-foot-help strong { color: #F0A38F; } }
+
+/* notices, toasts and the motion prompt: one calm family of solid cards */
+html[data-design=signature] .toast, html[data-design=signature] .notice, html[data-design=signature] .moask, html[data-design=signature] .offbar { border-radius: 16px; box-shadow: var(--sig-e3); border: 0; }
+html[data-design=signature] .moask { background: var(--surface); }
+
+@media print {
+  html[data-design=signature] .sig-bar, html[data-design=signature] .sig-givebar, html[data-design=signature] .sig-ents, html[data-design=signature] .sig-hero-pause, html[data-design=signature] .sig-hero-down, html[data-design=signature] .sig-rays { display: none !important; }
+  html[data-design=signature] * { animation: none !important; transform: none !important; box-shadow: none !important; text-shadow: none !important; }
+  html[data-design=signature] .sig-hero { min-height: 0 !important; }
+}

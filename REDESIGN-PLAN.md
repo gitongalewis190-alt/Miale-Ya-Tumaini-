@@ -412,9 +412,11 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** the un-consented seed is never rendered; audio player keyboard scrubbing; lightbox swipe and keys; social cards still tap-to-load with "Open on …".
 
 ### P6 · Give, remind, how, help, volunteer, FAQ, visit, share (`sig/act.js`, `sig-act.css`), §4.11–4.15, 4.17
+- [x] **DONE 2026-12-14** (smoke 8/8).
 - **Accept:** give flow end-to-end in local mode records "I have sent it" exactly as before (compare the `mt-events` entry); give bar hides over `#give` and never covers Leave quickly or ARTEN; help lines ≥ 7:1; comment form submits and validates as before, with errors still using the error sound path.
 
 ### P7 · Footer, notice, offline, maintenance, print, toasts (`sig/foot.js`, `sig-foot.css`), §4.17–4.19
+- [x] **DONE 2026-12-14** (smoke 8/8).
 - **Accept:** the help-lines strip in the footer honours the verified gate; maintenance page with the panic switch shows help lines first; offline page renders with no network (Playwright `context.setOffline(true)` after the SW installs).
 
 ### P8 · Admin (`admin-modules/design.js`, `layout.js`, `admin3.css`), §5

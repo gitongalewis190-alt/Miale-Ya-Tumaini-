@@ -89,6 +89,11 @@ const CONTRAST = () => {
     const fc = parse(getComputedStyle(sec).getPropertyValue('--focus').trim() ? (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(sec).getPropertyValue('--focus'); sec.appendChild(d); const v = getComputedStyle(d).color; d.remove(); return v; })() : 'rgb(0,0,0)');
     if (fc && ratio(fc.slice(0, 3), bgOf(sec)) < 3) bad.push(tone + ' focus ring ' + ratio(fc.slice(0, 3), bgOf(sec)).toFixed(2) + ':1 < 3');
   });
+  const hp = document.getElementById('help');                                                  /* Help lines are a safety feature: at least 7:1, in every tone and theme */
+  if (hp) hp.querySelectorAll('h2, p, a, span, b, small').forEach(el => {
+    if (!el.offsetParent || ![...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) return;
+    const bg = bgOf(el), r = ratio(fgOf(el, bg), bg); if (r < 7) bad.push('help text "' + el.textContent.trim().slice(0, 18) + '" ' + r.toFixed(2) + ':1 < 7');
+  });
   return bad;
 };
 

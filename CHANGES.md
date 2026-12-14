@@ -1,5 +1,11 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature P6 and P7 (give, help, how, FAQ, visit, share, footer)
+- **Give** keeps the one gold surface and takes no money (unchanged). **Help** is locked and now held to 7:1 text contrast in every tone and theme (harness asserts it). **How we work** is four across or two by two; **FAQ** is a centred quiet accordion; Visit, Share and the contact form take the solid card family.
+- **Phone give bar** (`modules/sig/act.js`): a Give button at the bottom after the first screen, hidden while the Give card or a dialog is on screen; Leave quickly stays uncovered.
+- **Footer** (`modules/sig/foot.js`): a help-lines strip at the top (same lines as Help, shown only when Help is on), then the existing columns on a quiet surface. Print hides the Signature extras.
+- `sw.js` cache `miale-shell-v25`. Kiswahili ("Mtoto akiwa hatarini, piga simu") is developer-written.
+
 ## 2026-12-14: Signature P5 stories, voices, media hub, blog
 - Stories become a one-quote-per-slide carousel with large type; voices get minimal players (48px play button, language chip, thin progress bar); the media hub is a segmented jump bar over one band, photos an even 4:5 grid, films a 16:9 poster with a 72px gold play button, shorts and social cards keep their tap-to-load and "Open on ..." links; the lightbox swipes left and right; the blog has a lead tile then the rest.
 - Markup is Classic's own for photos, films, clips and audio, so consent, tap-to-load and the photo list (`visibleGal`) are untouched.

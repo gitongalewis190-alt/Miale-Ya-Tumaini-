@@ -1,2 +1,61 @@
 /* Miale ya Tumaini · css/sig-act.css
-   Signature design system. Every rule starts with html[data-design=signature]. See REDESIGN-PLAN.md sections 2.5 and 3. */
+   Signature design system, P6: give, remind, how we work, help, volunteer, FAQ, visit, share. Every rule starts with html[data-design=signature]. REDESIGN-PLAN.md 4.11 to 4.18. */
+
+/* ============ Give: the one gold surface ============ */
+html[data-design=signature] #give .donate { gap: var(--s5); }
+html[data-design=signature] .donate-card { border: 0; border-radius: var(--sig-r-tile); padding: clamp(28px, 4vw, 56px); }
+html[data-design=signature] .donate-card .title { font: 650 var(--t-m)/1.05 var(--fd); letter-spacing: -.03em; }
+html[data-design=signature] #give .card { border: 0; border-radius: var(--sig-r-tile); background: var(--surface); box-shadow: var(--sig-e1); }
+html[data-design=signature] .clink { min-height: 48px; }
+
+/* ============ Remind ============ */
+html[data-design=signature] .remind, html[data-design=signature] #remind .card { border: 0; border-radius: var(--sig-r-tile); }
+
+/* ============ How we work: four across, or two by two ============ */
+html[data-design=signature] .how { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: var(--s4); }
+html[data-design=signature] .how > * { border: 0; border-radius: var(--sig-r-tile); background: var(--surface-2); padding: var(--s6); }
+html[data-design=signature] .how h3 { font: 650 1.25rem/1.2 var(--fd); letter-spacing: -.02em; }
+
+/* ============ Help: locked, always at least 7:1. Darker brand and brown are set here so the lines stay readable in every tone and palette. ============ */
+html[data-design=signature] #help { --blue: #0A5256; --brown: #7E2A1A; --muted: #4A4A4D; --ink: #111113; }
+html[data-design=signature][data-theme=dark] #help, html[data-design=signature][data-theme=dark] #help * { --blue: #7FD4D8; --brown: #F0A38F; --muted: #C7C7CC; --ink: #F5F5F7; }
+@media (prefers-color-scheme: dark) { html[data-design=signature]:not([data-theme=light]) #help { --blue: #7FD4D8; --brown: #F0A38F; --muted: #C7C7CC; --ink: #F5F5F7; } }
+html[data-design=signature] .helpbox { border: 2px solid var(--ink); border-radius: var(--sig-r-tile); background: var(--surface); padding: clamp(24px, 4vw, 56px); box-shadow: var(--sig-e1); }
+html[data-design=signature] .helpbox .title { font: 650 var(--t-m)/1.05 var(--fd); letter-spacing: -.03em; color: var(--ink); }
+html[data-design=signature] .helpbox .intro { color: var(--muted); }
+html[data-design=signature] .helpline { min-height: 64px; border: 1.5px solid var(--line-strong); border-radius: 18px; background: var(--surface); color: var(--ink); }
+html[data-design=signature] .helpline:hover { border-color: var(--ink); transform: none; }
+html[data-design=signature] .helpline:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+html[data-design=signature] .helpline .hl-n { color: var(--ink); }
+html[data-design=signature] .helpline small { color: var(--muted); }
+html[data-design=signature] .helpline b { color: var(--blue); }
+html[data-design=signature] .hl-own { color: var(--brown); }
+
+/* ============ Volunteer: the brand tone ============ */
+html[data-design=signature] .volbox { border: 0; border-radius: var(--sig-r-tile); background: color-mix(in srgb, #000 24%, var(--bg)); padding: var(--s7); }
+html[data-design=signature] [data-tone=brand] .volbox .muted { color: color-mix(in srgb, var(--ink) 94%, var(--bg)); }
+
+/* ============ FAQ: a quiet accordion, centred ============ */
+html[data-design=signature] .faq { max-width: var(--w-text); margin-inline: auto; }
+html[data-design=signature] .faq details { border-top: 1px solid var(--line); }
+html[data-design=signature] .faq details:last-child { border-bottom: 1px solid var(--line); }
+html[data-design=signature] .faq summary { min-height: 64px; display: flex; align-items: center; justify-content: space-between; gap: var(--s5); font: 600 var(--t-lead)/1.3 var(--fd); letter-spacing: -.015em; padding: var(--s4) 0; cursor: pointer; list-style: none; }
+html[data-design=signature] .faq summary::-webkit-details-marker { display: none; }
+html[data-design=signature] .faq summary::after { content: "+"; color: var(--ink); font-weight: 400; font-size: 1.75rem; transition: transform .3s var(--sig-ease); }
+html[data-design=signature] .faq details[open] summary::after { transform: rotate(45deg); }
+html[data-design=signature] .faq summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+html[data-design=signature] .faq details p { margin: 0 0 var(--s5); color: var(--muted); max-width: 60ch; }
+
+/* ============ Visit and share ============ */
+html[data-design=signature] #visit .card, html[data-design=signature] #share .card, html[data-design=signature] .connect { border: 0; border-radius: var(--sig-r-tile); background: var(--surface); box-shadow: var(--sig-e1); }
+html[data-design=signature] #cform .in, html[data-design=signature] #cform textarea, html[data-design=signature] .field .in, html[data-design=signature] .field textarea { border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--bg); min-height: 48px; }
+html[data-design=signature] #cform .in:focus-visible, html[data-design=signature] #cform textarea:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ============ Phone give bar: appears after the first screen, never over the Give card, never over Leave quickly ============ */
+html[data-design=signature] .sig-givebar { display: none; }
+@media (max-width: 767px) {
+  html[data-design=signature] .sig-givebar { display: flex; position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 117; justify-content: center; transform: translateY(160%); transition: transform .4s var(--sig-ease); pointer-events: none; }
+  html[data-design=signature] .sig-givebar.on { transform: none; pointer-events: auto; }
+  html[data-design=signature] .sig-givebar .btn { width: min(100%, 320px); min-height: 52px; box-shadow: var(--sig-e3); }
+  html[data-design=signature] .sig-givebar.on ~ .totop, html[data-design=signature] .totop { bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
+}
