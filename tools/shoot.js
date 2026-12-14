@@ -107,7 +107,7 @@ async function ctx(b, c) {
     try {
       if (!sessionStorage.getItem('mt-seeded-init')) { sessionStorage.setItem('mt-seeded-init', '1'); }
       let s = {}; try { s = JSON.parse(localStorage.getItem('mt-s') || '{}') || {}; } catch (e) {}
-      s.look = Object.assign({}, s.look || {}, { motion: c.motion }); if (design || c.palette) s.look.design = Object.assign({}, s.look.design || {}, design ? { system: design } : {}, c.palette ? { palette: c.palette } : {});
+      s.look = Object.assign({}, s.look || {}, { motion: c.motion }); if (design || c.palette) s.look.design = Object.assign({}, s.look.design || {}, design ? { system: design, v: 2 } : {}, c.palette ? { palette: c.palette, v: 2 } : {});
       localStorage.setItem('mt-s', JSON.stringify(s)); localStorage.setItem('mt-theme', c.theme); localStorage.setItem('mt-lang', c.lang);
       localStorage.setItem('mt-welcomed', '1'); localStorage.setItem('mt-motion-asked', '1');
     } catch (e) {}

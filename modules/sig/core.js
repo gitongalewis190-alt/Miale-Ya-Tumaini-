@@ -36,7 +36,10 @@
   }
   var urlDesign = (/[?&]design=(signature|classic)\b/.exec(location.search) || [])[1] || '';
   function design() {
-    var S = MT.S(), d = merge(DEF, S.look && S.look.design);
+    var S = MT.S(), st = S.look && S.look.design, d;
+    /* A design saved before v2 (earlier testing, Classic as default) never chose the milk-white Signature look on purpose: ignore its system and palette. Any choice made from now on is stamped v:2 and kept. */
+    if (st && !st.v) { st = Object.assign({}, st); delete st.system; delete st.palette; }
+    d = merge(DEF, st);
     if (urlDesign) d.system = urlDesign;
     return d;
   }
@@ -47,6 +50,7 @@
     var S = MT.S(), next = JSON.parse(JSON.stringify((S.look && S.look.design) || {})), p = String(path).split('.'), o = next;
     for (var i = 0; i < p.length - 1; i++) { if (!o[p[i]] || typeof o[p[i]] !== 'object') o[p[i]] = {}; o = o[p[i]]; }
     o[p[p.length - 1]] = value;
+    if (!next.v) { next.v = 2; if (!next.system) next.system = 'signature'; if (!next.palette) next.palette = DEF.palette; }
     MT.setLookLogged('design', next, label || ('Design: ' + path));
   }
   MT.setDesign = setDesign;

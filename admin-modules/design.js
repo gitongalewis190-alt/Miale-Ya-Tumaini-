@@ -87,7 +87,7 @@
     if (dv) { DEV = dv.dataset.dsdev; $$('[data-dsdev]').forEach(function (x) { x.setAttribute('aria-pressed', x === dv); }); MT.placeSeg(); fit(); return; }
     if (e.target.closest && e.target.closest('[data-ds-reset]')) {
       if (!confirm('Put every Design option back to the Signature defaults? A restore point is saved first.')) return;
-      var go = function () { MT.setLookLogged('design', Object.assign({}, JSON.parse(JSON.stringify(MT.DESIGN_DEF)), { system: 'signature' }), 'Design: reset to Signature defaults'); A.panel('design'); MT.flash && MT.flash(); MT.toast('Design reset', 'ok'); };
+      var go = function () { MT.setLookLogged('design', Object.assign({}, JSON.parse(JSON.stringify(MT.DESIGN_DEF)), { system: 'signature', v: 2 }), 'Design: reset to Signature defaults'); A.panel('design'); MT.flash && MT.flash(); MT.toast('Design reset', 'ok'); };
       if (A.snapshot) { try { A.snapshot('Before Design reset').then(go, go); } catch (er) { go(); } } else go();
     }
   });
