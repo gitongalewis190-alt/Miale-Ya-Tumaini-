@@ -442,3 +442,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 ## 10. Hand-off prompt (paste this to the implementation agent)
 
 > You are implementing the Signature redesign of Miale ya Tumaini. Read AGENTS.md, ARCHITECTURE.md and REDESIGN-PLAN.md in full before writing code. Work phase by phase in the order of §8, starting at P0. Tick the checkboxes in REDESIGN-PLAN.md as you finish tasks. After each phase: run the §7 harness, run `node --check` on every changed JS file, bump `CACHE_NAME`, update CHANGES.md and CONTENT-TODO.md, then commit and push to the working branch. Do not skip the Classic baseline in P0. Do not move to P2+ before P1's acceptance passes. If a rule in AGENTS.md conflicts with this plan, AGENTS.md wins: stop and note it. When everything through P9 is green, report the Lighthouse scores, the harness summary, and the list of things that still need a human with a real phone.
+
+
+## Addendum 2026-12-14 (owner request): milk white, depth, scroll
+Default canvas is milk white (#FCFBF7, white cards). New design options: `scroll` (off|refined|immersive|extreme, capped by Motion), `depth` (3D tilt, raised icons/figures, set-in photos), `entities` (floating CSS 3D shapes). P8's Design page must expose all three with live preview; the scroll level control must show the cap when Motion is lower than the chosen level. Built in `modules/sig/depth.js` and `css/sig-depth.css`.

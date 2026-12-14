@@ -19,6 +19,9 @@
     rays: { on: true, n: 48, color: 'brand' },                        /* color: brand | gold | ink */
     nav: { style: 'island', sectionBar: true, admin: false },         /* style: island | bar */
     ticker: false,
+    scroll: 'immersive',                     /* off | refined | immersive | extreme: how much the page reacts to scrolling (capped by the Motion level) */
+    depth: true,                             /* 3D tilt, raised icons and figures, photos set into cards */
+    entities: true,                          /* floating 3D shapes in the first view and Impact */
     sections: { order: [], hide: {}, variant: {}, tone: {} },         /* Website > Page layout */
     cardCaption: 'panel'                     /* panel | photo */
   };
@@ -57,7 +60,8 @@
     h.dataset.design = d.system; h.dataset.palette = d.palette; h.dataset.density = d.density;
     h.dataset.nav = d.nav.style; h.dataset.rays = d.rays.on ? 'on' : 'off'; h.dataset.hero = d.hero.style;
     h.dataset.accents = d.accents ? 'on' : 'off'; h.dataset.navadmin = d.nav.admin ? 'on' : 'off'; h.dataset.sectionbar = d.nav.sectionBar ? 'on' : 'off';
-    var sig = JSON.stringify([d.system, d.sections, d.hero.style, d.hero.height, d.hero.figs, d.rays, d.nav.sectionBar, d.ticker, d.cardCaption]);
+    if (MT.sig.applyDepth) MT.sig.applyDepth(d);
+    var sig = JSON.stringify([d.system, d.sections, d.hero.style, d.hero.height, d.hero.figs, d.entities, d.rays, d.nav.sectionBar, d.ticker, d.cardCaption]);
     if (d.system === 'signature') {                    /* Signature's own defaults apply until the owner picks a shape or a font */
       var L = MT.S().look || {}, hd = $('#hdr');
       if (!L.morph) { h.dataset.morph = 'studio'; if (hd) hd.dataset.morph = 'studio'; }

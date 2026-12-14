@@ -1,5 +1,15 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature, milk-white canvas, depth and scroll effects (owner request)
+Still opt-in (`?design=signature`); Classic is unchanged.
+- **Default colour is now pure milk white** (Porcelain light: canvas `#FCFBF7`, cards pure white, warm greys). Dark theme unchanged. Colours the owner sets in Brand & colours still win.
+- **Depth** (`css/sig-depth.css`, `modules/sig/depth.js`): layered warm shadows (three elevation levels, no gradients), 3D pointer tilt on tiles and cards (fine pointers only), raised icons (stacked outline shadows) and extruded numerals, photos set into their cards with a rim and inner edge, a stacked-paper depth behind the split hero photo.
+- **Floating 3D entities**: cubes, rings and slabs built from CSS, in the first view and in Impact. Decorative, hidden from assistive tech, hidden on phones, drift with scroll.
+- **Scroll effects, four levels** (`design.scroll`): Off, Refined (the calm reveal), Immersive (sections rise out of depth, pictures drift in their frames, the first view recedes), Extreme (steeper depth with alternating sides, icons flip in, figures roll up, headlines scale into place, the hero photo zooms away). Built on CSS scroll-driven animation (runs off the main thread); a browser without it keeps the normal reveal. The level is **capped by Motion**: Still = off, Subtle = Refined, Rich = up to Immersive, Maximum = up to Extreme. Content is never hidden by these effects.
+- New owner options `design.scroll`, `design.depth`, `design.entities` (controls arrive with the Design page, P8). `tools/scrollshots.js` takes review screenshots at each level.
+- `sw.js` cache `miale-shell-v22`.
+- **Open:** needs a real phone and a real GPU to judge smoothness of Extreme; Safari and Firefox support for scroll-driven animation varies (they fall back to the normal reveal).
+
 ## 2026-12-14: Signature redesign, P3 hero, landing paths, mission (REDESIGN-PLAN.md)
 Still opt-in (`?design=signature`); Classic is unchanged.
 - **First view** (`modules/sig/hero.js`, `css/sig-hero.css`): three styles, set by `design.hero.style` (auto picks cinematic with a photo, type without). Cinematic = full-bleed photo with a flat adjustable scrim and white type; type = centred headline with the rays motif; split = text and photo side by side. A photo style never shows an empty frame. The photo, slider, focus point and consent all come from the Classic markup (`MT.imgAllowed`), nothing new builds a photo URL.

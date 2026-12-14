@@ -15,7 +15,7 @@
   --sig-ease: cubic-bezier(.16, 1, .3, 1);
 }
 :root:where([data-design=signature])[data-palette=porcelain] {
-  --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #F5F5F7; --ink: #1D1D1F; --muted: #6E6E73; --line: #D2D2D7; --line-strong: #AEAEB2;
+  --bg: #FCFBF7; --surface: #FFFFFF; --surface-2: #F4F2EC; --ink: #1D1D1F; --muted: #6B6A66; --line: #E2DFD6; --line-strong: #B4B0A5;   /* milk white canvas, pure white cards */
   --blue: #0B6B6F; --blue-ink: #FFFFFF; --accent: #E0A526; --accent-ink: #2A1500; --brown: #A8402C; --sun: #F6E2B0;
   --shadow: rgba(0, 0, 0, .12); --focus: #0B6B6F; color-scheme: light;
 }

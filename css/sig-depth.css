@@ -1,0 +1,108 @@
+/* Miale ya Tumaini · css/sig-depth.css
+   Signature design system: depth, 3D and scroll. Solid colours and shadows only (no gradients). Every rule starts with html[data-design=signature].
+   Switches (set by modules/sig/depth.js): data-depth on|off, data-entities on|off, data-scroll off|refined|immersive|extreme, data-still on|off. */
+
+/* ============ 1 · Elevation: warm layered shadows on the milk canvas ============ */
+html[data-design=signature] {
+  --sig-sh: 40 30 10;
+  --sig-e1: 0 1px 2px rgb(var(--sig-sh) / .06), 0 3px 8px rgb(var(--sig-sh) / .05);
+  --sig-e2: 0 1px 2px rgb(var(--sig-sh) / .05), 0 6px 14px rgb(var(--sig-sh) / .07), 0 16px 32px rgb(var(--sig-sh) / .06);
+  --sig-e3: 0 2px 4px rgb(var(--sig-sh) / .05), 0 12px 24px rgb(var(--sig-sh) / .08), 0 32px 64px rgb(var(--sig-sh) / .10);
+}
+html[data-design=signature][data-theme=dark] { --sig-sh: 0 0 0; }
+@media (prefers-color-scheme: dark) { html[data-design=signature]:not([data-theme=light]) { --sig-sh: 0 0 0; } }
+html[data-design=signature][data-depth=on] .land-tile, html[data-design=signature][data-depth=on] #programmes .card, html[data-design=signature][data-depth=on] .donate-card,
+html[data-design=signature][data-depth=on] .sig-tile { background: var(--surface); box-shadow: var(--sig-e1), inset 0 1px 0 rgb(255 255 255 / .9); }
+html[data-design=signature][data-depth=on] .land-tile:hover, html[data-design=signature][data-depth=on] #programmes .card:hover { box-shadow: var(--sig-e3), inset 0 1px 0 rgb(255 255 255 / .9); }
+html[data-design=signature][data-depth=on] .btn-p { box-shadow: 0 1px 0 rgb(255 255 255 / .45) inset, 0 -2px 0 rgb(0 0 0 / .12) inset, 0 6px 14px rgb(var(--sig-sh) / .18); }
+html[data-design=signature][data-depth=on] .btn-p:active { transform: translateY(1px); box-shadow: 0 1px 0 rgb(255 255 255 / .3) inset, 0 2px 6px rgb(var(--sig-sh) / .2); }
+html[data-design=signature][data-depth=on] .comfort, html[data-design=signature][data-depth=on] .mega-in { box-shadow: var(--sig-e3); }
+html[data-design=signature][data-depth=on] .navbar { box-shadow: var(--sig-e1); }
+
+/* ============ 2 · 3D: tilt, raised icons, raised figures, photos set into the card ============ */
+html[data-design=signature][data-depth=on] :is(.land-tile, #programmes .card.click, .fig-grid .card, .sig-tilt) { transform-style: preserve-3d; }
+html[data-design=signature][data-depth=on][data-still=off] :is(.land-tile, .sig-hero-pic, #programmes .card.click, .fig-grid .card, .sig-tilt):not(.reveal:not(.shown)) {
+  transform: perspective(900px) translateY(var(--lift, 0px)) rotateX(calc(var(--ty, 0) * -5deg)) rotateY(calc(var(--tx, 0) * 6deg)); will-change: transform;
+}
+html[data-design=signature][data-depth=on][data-still=off] :is(.land-tile, #programmes .card.click, .fig-grid .card, .sig-tilt):hover { --lift: calc(-4px * var(--mo, 1)); }
+html[data-design=signature][data-depth=on] .is-tilt { transition: transform .12s linear, box-shadow .25s !important; }
+html[data-design=signature][data-depth=on][data-motion=subtle] .is-tilt { transform: none !important; }
+
+/* icons stand off the card: stacked drop-shadows follow the icon's own outline, so it reads as a thick object */
+html[data-design=signature][data-depth=on] .land-tile img, html[data-design=signature][data-depth=on] .sig-ico {
+  filter: drop-shadow(0 1px 0 rgb(0 0 0 / .20)) drop-shadow(0 2px 0 rgb(0 0 0 / .16)) drop-shadow(0 3px 0 rgb(0 0 0 / .12)) drop-shadow(0 10px 10px rgb(var(--sig-sh) / .22));
+  transform: translateZ(36px);
+}
+/* the programme icon square is a raised key */
+html[data-design=signature][data-depth=on] #programmes .card .ico { box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 1px 0 color-mix(in srgb, var(--blue) 60%, #000), 0 2px 0 color-mix(in srgb, var(--blue) 55%, #000), 0 3px 0 color-mix(in srgb, var(--blue) 50%, #000), 0 10px 16px rgb(var(--sig-sh) / .2); transform: translateZ(30px); }
+/* figures are extruded type */
+html[data-design=signature][data-depth=on] :is(.fig, .sig-stat-n, .sig-hero .figs dt) { text-shadow: 0 1px 0 color-mix(in srgb, currentColor 78%, #fff), 0 2px 0 color-mix(in srgb, currentColor 70%, #fff), 0 8px 14px rgb(var(--sig-sh) / .16); }
+html[data-design=signature][data-depth=on] [data-tone=dark] :is(.fig, .sig-stat-n) { text-shadow: 0 1px 0 rgb(255 255 255 / .22), 0 2px 0 rgb(0 0 0 / .45), 0 3px 0 rgb(0 0 0 / .4), 0 12px 22px rgb(0 0 0 / .55); }
+/* photos sit in the card, not on it: a rim and an inner edge over the picture */
+html[data-design=signature][data-depth=on] :is(.pthumb, .gal figure, .gal > *, .sig-hero-pic .frame) { position: relative; }
+html[data-design=signature][data-depth=on] :is(.pthumb, .sig-hero-pic .frame)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 3; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08), inset 0 2px 8px rgb(0 0 0 / .16), inset 0 -1px 0 rgb(255 255 255 / .25); }
+html[data-design=signature][data-depth=on] .sig-hero-pic .frame { box-shadow: var(--sig-e3); }
+html[data-design=signature][data-depth=on] .sig-hero-pic::before, html[data-design=signature][data-depth=on] .sig-hero-pic::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: var(--m-r, 24px); background: var(--surface-2); box-shadow: var(--sig-e1); }
+html[data-design=signature][data-depth=on] .sig-hero-pic::before { transform: translate3d(14px, 14px, -20px) scale(.98); }
+html[data-design=signature][data-depth=on] .sig-hero-pic::after { transform: translate3d(28px, 28px, -40px) scale(.96); opacity: .7; }
+
+/* ============ 3 · Entities: floating 3D shapes made of CSS ============ */
+html[data-design=signature] .sig-ents { position: absolute; inset: 0; z-index: -1; pointer-events: none; perspective: 1100px; overflow: hidden; display: none; }
+html[data-design=signature][data-entities=on] .sig-ents { display: block; }
+@media (max-width: 899px) { html[data-design=signature] .sig-ents { display: none !important; } }       /* phones: calm and fast */
+html[data-design=signature] .sig-ent { position: absolute; left: var(--x); top: var(--y); width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); transform-style: preserve-3d;
+  --c: var(--blue); transform: translate3d(0, calc(var(--p, 0) * var(--sp) * -1px), 0) rotateX(calc(-18deg + var(--p, 0) * var(--rx) * 1deg)) rotateY(calc(28deg + var(--p, 0) * var(--ry) * 1deg)); }
+html[data-design=signature] .sig-ent.c-gold { --c: var(--accent); }
+html[data-design=signature] .sig-ent.c-white { --c: var(--surface); }
+html[data-design=signature] .sig-ent i { position: absolute; inset: 0; background: var(--c); border-radius: 12%; backface-visibility: hidden; }
+html[data-design=signature] .e-cube .f1 { transform: translateZ(calc(var(--s) / 2)); }
+html[data-design=signature] .e-cube .f2 { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--c) 62%, #000); }
+html[data-design=signature] .e-cube .f3 { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--c) 78%, #000); }
+html[data-design=signature] .e-cube .f4 { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--c) 70%, #000); }
+html[data-design=signature] .e-cube .f5 { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--c) 78%, #fff); }
+html[data-design=signature] .e-cube .f6 { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); background: color-mix(in srgb, var(--c) 50%, #000); }
+html[data-design=signature] .e-ring { border-radius: 50%; border: calc(var(--s) * .13) solid var(--c); box-shadow: 0 calc(var(--s) * .06) 0 color-mix(in srgb, var(--c) 60%, #000), 0 calc(var(--s) * .12) 0 color-mix(in srgb, var(--c) 50%, #000), 0 calc(var(--s) * .3) calc(var(--s) * .3) rgb(var(--sig-sh) / .18); }
+html[data-design=signature] .e-slab { height: calc(var(--s) * .62); border-radius: 18px; background: var(--c); box-shadow: var(--sig-e3), 0 4px 0 color-mix(in srgb, var(--c) 82%, #000); }
+html[data-design=signature] [data-tone=dark] .sig-ent.c-white { --c: color-mix(in srgb, #fff 14%, var(--sig-dark)); }
+html[data-design=signature] .sig-hero.v-type .sig-ents { z-index: -1; }
+
+/* ============ 4 · Scroll: the page reacts to scrolling (CSS scroll-driven animation, off the main thread) ============
+   refined   : the normal calm reveal (nothing extra)
+   immersive : sections rise out of depth, pictures drift inside their frames, the first view recedes
+   extreme   : steeper depth, alternating sides, icons flip in, figures roll up, headline type scales into place, the hero photo zooms away
+   Content is never hidden by these effects: the start state keeps at least 35% opacity and the end state is the page itself. */
+@supports (animation-timeline: view()) {
+  html.io[data-design=signature]:is([data-scroll=immersive], [data-scroll=extreme]) .reveal:not(.shown) { opacity: 1; transform: none; }   /* the scroll timeline reveals these instead */
+
+  @keyframes sig-rise { from { opacity: .35; transform: perspective(1200px) translate3d(0, 64px, -110px) rotateX(9deg) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes sig-rise-x { from { opacity: .35; transform: perspective(1200px) translate3d(0, 120px, -320px) rotateX(22deg) rotateY(var(--sd, 10deg)) scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes sig-type { from { opacity: .35; transform: perspective(1200px) translate3d(0, 50px, -240px) scale(1.18); } to { opacity: 1; transform: none; } }
+  @keyframes sig-flip { from { transform: perspective(600px) rotateY(-100deg) translateZ(36px); } to { transform: perspective(600px) rotateY(0) translateZ(36px); } }
+  @keyframes sig-roll { from { opacity: .35; transform: perspective(700px) rotateX(70deg) translateY(36px); transform-origin: 50% 100%; } to { opacity: 1; transform: none; transform-origin: 50% 100%; } }
+  @keyframes sig-par { from { transform: translate3d(0, -7%, 0) scale(1.16); } to { transform: translate3d(0, 7%, 0) scale(1.16); } }
+  @keyframes sig-away { to { transform: translate3d(0, -70px, 0); opacity: .0; } }
+  @keyframes sig-zoom { to { transform: scale(1.25); } }
+
+  html[data-design=signature][data-scroll=immersive] :is(#main > [data-part]:not([data-part=hero]) :is(h2.title, .intro, .sig-head, .mission, .land-tile, #programmes .card, .fig-grid .card, .sig-stat, .donate-card, .gal > *, .sig-tile)) {
+    animation: sig-rise linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 3%) entry calc(60% + var(--i, 0) * 3%);
+  }
+  html[data-design=signature][data-scroll=extreme] :is(#main > [data-part]:not([data-part=hero]) :is(.intro, .sig-head, .land-tile, #programmes .card, .fig-grid .card, .sig-stat, .donate-card, .gal > *, .sig-tile)) {
+    animation: sig-rise-x linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 4%) entry calc(75% + var(--i, 0) * 4%);
+  }
+  html[data-design=signature][data-scroll=extreme] :is(#programmes .card, .gal > *, .land-tile):nth-child(odd) { --sd: 14deg; }
+  html[data-design=signature][data-scroll=extreme] :is(#programmes .card, .gal > *, .land-tile):nth-child(even) { --sd: -14deg; }
+  html[data-design=signature][data-scroll=extreme] #main > [data-part]:not([data-part=hero]) :is(h2.title, .mission) { animation: sig-type linear both; animation-timeline: view(); animation-range: entry 0% entry 80%; transform-origin: 50% 100%; }
+  html[data-design=signature][data-scroll=extreme][data-depth=on] .land-tile img { animation: sig-flip linear both; animation-timeline: view(); animation-range: entry 10% entry 80%; }
+  html[data-design=signature][data-scroll=extreme] :is(.sig-stat-n, .fig-grid .fig) { display: inline-block; animation: sig-roll linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  /* pictures drift inside their frames (the frame keeps its size, the picture moves a little and is scaled up so no edge shows) */
+  html[data-design=signature]:is([data-scroll=immersive], [data-scroll=extreme]) :is(.pthumb img, .gal img, .sig-hero-pic .frame img) { animation: sig-par linear both; animation-timeline: view(); animation-range: cover; }
+  /* the first view recedes as you leave it */
+  html[data-design=signature]:is([data-scroll=immersive], [data-scroll=extreme]) .sig-hero .sig-hero-in { animation: sig-away linear both; animation-timeline: scroll(root); animation-range: 0 90vh; }
+  html[data-design=signature][data-scroll=immersive] .sig-hero .sig-hero-in { animation-name: sig-away-soft; }
+  @keyframes sig-away-soft { to { transform: translate3d(0, -40px, 0); } }
+  html[data-design=signature][data-scroll=extreme] .sig-hero-bg { animation: sig-zoom linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+}
+/* Still and a device that asks for reduced motion: no scroll effects at all (data-scroll is "off", and this is the second guard) */
+html[data-design=signature][data-motion=off] .sig-ent { animation: none !important; }
+html[data-design=signature][data-motion=off] .sig-ent { transform: rotateX(-18deg) rotateY(28deg); }
+@media (prefers-reduced-motion: reduce) { html[data-design=signature] :is(.sig-ent, .land-tile, .card, .sig-hero-in) { animation: none !important; } }
