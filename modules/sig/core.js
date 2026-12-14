@@ -92,6 +92,7 @@
         var g = MT.sectionMeta(id).group || '';
         /* two neighbouring parts never share a non-light tone (the media group is one band, so it may) */
         if (tone !== 'light' && tone === prev && !(g && g === prevGroup)) tone = 'light';
+        if (id === 'hero' && el.dataset.hero === 'cinematic' && !saved.hero) tone = 'dark';   /* white type on the photo */
         prev = tone; prevGroup = g;
       } else if (el.matches && el.matches('.mhub, .mhub-band')) {       /* the media hub's bar and bands take the tone of the part they introduce */
         var nx = kids.slice(i + 1).filter(function (k) { return partOf(k); })[0];

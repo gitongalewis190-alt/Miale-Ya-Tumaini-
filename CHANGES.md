@@ -1,5 +1,15 @@
 # CHANGES · this version
 
+## 2026-12-14: Signature redesign, P3 hero, landing paths, mission (REDESIGN-PLAN.md)
+Still opt-in (`?design=signature`); Classic is unchanged.
+- **First view** (`modules/sig/hero.js`, `css/sig-hero.css`): three styles, set by `design.hero.style` (auto picks cinematic with a photo, type without). Cinematic = full-bleed photo with a flat adjustable scrim and white type; type = centred headline with the rays motif; split = text and photo side by side. A photo style never shows an empty frame. The photo, slider, focus point and consent all come from the Classic markup (`MT.imgAllowed`), nothing new builds a photo URL.
+- Slider gets a pause/play button (WCAG 2.2.2). In cinematic the figures move to Impact.
+- **Landing paths** are four solid tiles (2x2 / 4 across); Get help keeps the brown accent and is never hideable.
+- **Mission** words fill from muted to ink as they cross the screen (Rich/Max); Subtle and Still show plain ink.
+- **Ticker** is off in Signature unless `design.ticker` is on.
+- `sw.js` cache `miale-shell-v21`.
+- **Open:** P4 onward. Kiswahili strings (Pause photos, Play photos, Scroll) are developer-written.
+
 ## 2026-12-14: Signature redesign, P2 navigation (REDESIGN-PLAN.md)
 Still opt-in (`?design=signature`); Classic is unchanged.
 - **Header** (`css/sig-nav.css`, `modules/sig/nav.js`): a floating island (or full-width bar, `design.nav.style`), glass or solid. Only the brand, the gold Give button, Comfort and the menu button show; language, theme and share moved into Comfort. Mega flyout restyled with a page dim; Esc and tap-outside close it.

@@ -400,6 +400,7 @@ Each phase ends with: harness pass → `sw.js` `CACHE_NAME` bump + `SHELL` addit
 - **Accept:** keyboard-only run-through (Tab order, Esc, focus return) recorded as a Playwright script; menu works on touch emulation (Pixel 7 and iPhone 14 device descriptors); Leave quickly uncovered in every open state (mega, sheet, comfort, dialog).
 
 ### P3 · Hero, landing paths, mission, ticker (`sig/hero.js`, `sig-hero.css`), §4.2–4.5
+- [x] **DONE 2026-12-14** (smoke 8/8). Hero variants, pause control, landing tiles, mission fill, ticker switch.
 - **Accept:** all 3 hero variants × photo none/seeded × slider; the no-photo hero at 390 and 1440 is screenshot-reviewed by the lead (scale 2) before moving on; LCP element identified and fast.
 
 ### P4 · Story, programmes and sheet, impact (`sig/work.js`, `sig-work.css`), §4.6–4.8
